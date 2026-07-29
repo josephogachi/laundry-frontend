@@ -87,9 +87,9 @@ export default function DashboardPage() {
             <h2 className="text-3xl font-bold text-gray-900">My Orders</h2>
             <p className="text-gray-500 mt-1">Track and manage your laundry</p>
           </div>
-          <button className="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors shadow-sm">
-            + New Order
-          </button>
+          <Link href="/dashboard/new" className="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors shadow-sm inline-block">
+  + New Order
+</Link>
         </div>
 
         {loading ? (

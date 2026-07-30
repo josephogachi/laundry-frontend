@@ -27,7 +27,7 @@ export default function StaffLoginPage() {
 
       if (token) {
         localStorage.setItem('auth_token', token);
-        router.push('/dashboard'); // Redirect to the protected layout
+        router.push('/admin/services'); // Redirect to the new admin layout
       } else {
         setError('Authentication failed: No token received from server.');
       }

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { AxiosError } from 'axios';
 import api from '@/lib/api';
 
 export default function StaffLoginPage() {
@@ -17,8 +18,9 @@ export default function StaffLoginPage() {
     setLoading(true);
 
     try {
+      // .trim() prevents accidental spaces from breaking the login
       const response = await api.post('/staff/login', {
-        email,
+        email: email.trim(),
         password,
       });
 
@@ -31,14 +33,18 @@ export default function StaffLoginPage() {
       } else {
         setError('Authentication failed: No token received from server.');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Login error', err);
       
-      // Look for Laravel's specific ValidationException format first
-      const errorMessage = 
-        err.response?.data?.errors?.email?.[0] || 
-        err.response?.data?.message || 
-        'Invalid credentials. Please try again.';
+      let errorMessage = 'Invalid credentials. Please try again.';
+
+      // Safely extract Laravel's error messages using Axios typings
+      if (err instanceof AxiosError && err.response) {
+        errorMessage = 
+          err.response.data?.errors?.email?.[0] || 
+          err.response.data?.message || 
+          errorMessage;
+      }
         
       setError(errorMessage);
     } finally {
@@ -71,6 +77,7 @@ export default function StaffLoginPage() {
               placeholder="admin@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              disabled={loading}
             />
           </div>
 
@@ -83,6 +90,7 @@ export default function StaffLoginPage() {
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              disabled={loading}
             />
           </div>
 

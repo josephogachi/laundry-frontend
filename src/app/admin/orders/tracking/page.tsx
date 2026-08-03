@@ -54,6 +54,14 @@ export default function OrderTrackingPage() {
 
   useEffect(() => {
     fetchOrders();
+
+    // Auto-refresh the board every 30 seconds to catch new online orders
+    const interval = setInterval(() => {
+      fetchOrders();
+    }, 30000);
+
+    // Cleanup interval on component unmount
+    return () => clearInterval(interval);
   }, []);
 
   const handleStatusChange = async (orderId: number, newStatus: string) => {

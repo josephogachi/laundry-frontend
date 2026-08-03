@@ -29,3 +29,13 @@ body {
   /* Smoothly animate background changes when the theme toggle is clicked */
   transition: background-color 0.3s ease, color 0.3s ease; 
 }
+
+@layer utilities {
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}

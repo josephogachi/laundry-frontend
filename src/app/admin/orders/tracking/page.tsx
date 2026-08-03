@@ -6,6 +6,7 @@ import api from '@/lib/api';
 interface Order {
   id: number;
   order_number: string;
+  tracking_barcode: string;
   status: string;
   payment_status: string;
   total_amount: number;
@@ -16,6 +17,8 @@ interface Order {
   };
   items: {
     quantity: number;
+    unit_price?: string;
+    subtotal?: string;
     pricing_rule: {
       item_name: string;
     }
@@ -32,6 +35,11 @@ export default function OrderTrackingPage() {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [paymentPhone, setPaymentPhone] = useState('');
   const [isSendingPayment, setIsSendingPayment] = useState(false);
+
+  // Barcode Scanner State
+  const [barcodeInput, setBarcodeInput] = useState('');
+  const [isScanning, setIsScanning] = useState(false);
+  const [scannedOrderModalOpen, setScannedOrderModalOpen] = useState(false);
 
   const fetchOrders = async () => {
     try {
@@ -54,8 +62,12 @@ export default function OrderTrackingPage() {
       await api.put(`/staff/pos/orders/${orderId}/status`, { status: newStatus });
       if (newStatus === 'delivered' || newStatus === 'cancelled') {
         setOrders(orders.filter(o => o.id !== orderId));
+        if (selectedOrder?.id === orderId) setScannedOrderModalOpen(false);
       } else {
         setOrders(orders.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
+        if (selectedOrder?.id === orderId) {
+          setSelectedOrder({ ...selectedOrder, status: newStatus });
+        }
       }
     } catch (err) {
       alert('Failed to update status.');
@@ -65,6 +77,26 @@ export default function OrderTrackingPage() {
     }
   };
 
+  // --- SCANNER LOGIC ---
+  const handleScanSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!barcodeInput.trim()) return;
+
+    setIsScanning(true);
+    try {
+      // Re-uses your Laravel scanBarcode controller function
+      const response = await api.get(`/staff/orders/barcode/${barcodeInput.trim()}`);
+      setSelectedOrder(response.data);
+      setScannedOrderModalOpen(true);
+      setBarcodeInput(''); // Clear input for the next scan
+    } catch (err: any) {
+      alert(err.response?.data?.message || 'Order not found for this barcode');
+    } finally {
+      setIsScanning(false);
+    }
+  };
+
+  // --- M-PESA LOGIC ---
   const openPaymentModal = (order: Order) => {
     setSelectedOrder(order);
     setPaymentPhone(order.customer.phone);
@@ -104,17 +136,40 @@ export default function OrderTrackingPage() {
 
   return (
     <div className="w-full flex flex-col gap-6 relative">
-      <div className="flex justify-between items-end">
+      
+      {/* Header & Scanner Area */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
         <div>
           <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Order Tracking</h2>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Manage active orders and update their progress.</p>
         </div>
-        <button onClick={fetchOrders} className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 transition-colors flex items-center gap-2">
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-          Refresh Board
-        </button>
+        
+        <div className="flex items-center gap-4 w-full md:w-auto">
+          {/* Barcode Scanner Input */}
+          <form onSubmit={handleScanSubmit} className="relative w-full md:w-72">
+            <input 
+              type="text" 
+              autoFocus
+              placeholder="Scan Barcode here..." 
+              value={barcodeInput}
+              onChange={(e) => setBarcodeInput(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 rounded-lg shadow-inner focus:ring-2 focus:ring-indigo-500 text-sm font-mono uppercase"
+              disabled={isScanning}
+            />
+            <div className="absolute left-3 top-2.5 text-slate-400">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
+            </div>
+            {isScanning && <span className="absolute right-3 top-2.5 text-[10px] font-bold text-indigo-500 uppercase">Scanning...</span>}
+          </form>
+
+          <button onClick={fetchOrders} className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 transition-colors flex items-center gap-2 whitespace-nowrap">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            Refresh
+          </button>
+        </div>
       </div>
 
+      {/* Grid of Active Orders */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {orders.length === 0 ? (
           <div className="col-span-full p-12 text-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 border-dashed rounded-xl">
@@ -187,6 +242,56 @@ export default function OrderTrackingPage() {
           ))
         )}
       </div>
+
+      {/* Scanned Order Modal */}
+      {scannedOrderModalOpen && selectedOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl overflow-hidden w-full max-w-2xl flex flex-col max-h-[90vh]">
+            
+            <div className="p-6 border-b border-slate-100 dark:border-slate-700 flex justify-between items-start bg-slate-50 dark:bg-slate-800/50">
+              <div>
+                <h3 className="text-xl font-black text-slate-900 dark:text-white">{selectedOrder.order_number}</h3>
+                <p className="text-sm text-slate-500 mt-1">
+                  Customer: <span className="font-bold text-slate-700 dark:text-slate-300">{selectedOrder.customer?.name}</span> ({selectedOrder.customer?.phone})
+                </p>
+              </div>
+              <span className={`px-3 py-1 rounded-md text-xs font-bold uppercase border bg-slate-100 text-slate-700 border-slate-200`}>
+                {selectedOrder.status}
+              </span>
+            </div>
+
+            <div className="p-6 overflow-y-auto flex-1">
+              <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Update Status</h4>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
+                {statuses.map((s) => (
+                  <button
+                    key={s.value}
+                    disabled={updatingId === selectedOrder.id || selectedOrder.status === s.value}
+                    onClick={() => handleStatusChange(selectedOrder.id, s.value)}
+                    className={`p-3 rounded-lg border text-sm font-bold uppercase transition-all
+                      ${selectedOrder.status === s.value 
+                        ? 'bg-slate-100 dark:bg-slate-700 text-slate-400 dark:text-slate-500 border-slate-200 dark:border-slate-600 cursor-not-allowed' 
+                        : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-600 hover:border-indigo-500 hover:text-indigo-600 hover:shadow-sm'
+                      }`}
+                  >
+                    {s.label.split(' ')[0]}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="p-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-700 flex justify-end">
+              <button 
+                onClick={() => setScannedOrderModalOpen(false)}
+                className="px-6 py-2 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50"
+              >
+                Close Scanner
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
 
       {/* M-Pesa Payment Modal */}
       {paymentModalOpen && selectedOrder && (

@@ -140,7 +140,6 @@ export default function POSPage() {
       });
       
       setReceiptOrder(response.data.order);
-      // Clear the form for the next order
       setCart([]);
       setCustomerName('');
       setCustomerPhone('');
@@ -163,7 +162,6 @@ export default function POSPage() {
     <>
       <div className="w-full flex flex-col lg:flex-row gap-6 h-[calc(100vh-8rem)] print:hidden">
         
-        {/* Left Side: Services & Items */}
         <div className="flex-1 bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col">
           <div className="p-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">Service Menu</h2>
@@ -185,7 +183,6 @@ export default function POSPage() {
           </div>
         </div>
 
-        {/* Right Side: Cart & Checkout Form */}
         <div className="w-full lg:w-96 bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 flex flex-col">
           <div className="p-4 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
             <h2 className="text-lg font-bold">Current Ticket</h2>
@@ -299,50 +296,24 @@ export default function POSPage() {
       {/* RECEIPT MODAL */}
       {receiptOrder && (
         <>
-          {/* 
-            This style block forces the printer into POS Thermal mode (58mm). 
-            It hides the admin sidebar, header, and removes browser URL margins.
-          */}
           <style type="text/css" media="print">{`
             @page { 
               size: 58mm auto; 
-              margin: 0; 
-            }
-            body { 
-              margin: 0; 
-              padding: 0; 
-            }
-            body * { 
-              visibility: hidden; 
-            }
-            #pos-receipt, #pos-receipt * { 
-              visibility: visible; 
-            }
-            #pos-receipt { 
-              position: absolute; 
-              left: 0; 
-              top: 0; 
-              width: 58mm; 
-              padding: 4mm;
-              margin: 0;
-            }
-            .hide-on-print { 
-              display: none !important; 
+              margin: 0mm; 
             }
           `}</style>
 
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm hide-on-print">
-            <div className="bg-white shadow-xl overflow-hidden text-black w-80">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm print:static print:bg-transparent print:p-0 print:block">
+            <div className="bg-white shadow-xl overflow-hidden text-black w-80 print:shadow-none print:w-[58mm] print:m-0 print:p-0">
               
-              {/* This is the actual printable area */}
-              <div id="pos-receipt" className="p-6">
+              <div className="p-6 print:p-1">
                 <div className="text-center border-b border-dashed border-gray-400 pb-3 mb-3">
-                  <h2 className="text-xl font-black uppercase">Decale Laundry</h2>
-                  <p className="text-[11px] mt-1 font-semibold">Order: {receiptOrder.order_number}</p>
-                  <p className="text-[11px]">{new Date(receiptOrder.created_at).toLocaleString()}</p>
+                  <h2 className="text-xl print:text-lg font-black uppercase">Decale Laundry</h2>
+                  <p className="text-[11px] print:text-[10px] mt-1 font-semibold">Order: {receiptOrder.order_number}</p>
+                  <p className="text-[11px] print:text-[9px]">{new Date(receiptOrder.created_at).toLocaleString()}</p>
                 </div>
 
-                <div className="mb-3 text-[12px] border-b border-dashed border-gray-400 pb-3">
+                <div className="mb-3 text-[12px] print:text-[10px] border-b border-dashed border-gray-400 pb-3">
                   <p><span className="font-bold">Customer:</span> {receiptOrder.customer?.name}</p>
                   <p><span className="font-bold">Phone:</span> {receiptOrder.customer?.phone}</p>
                   {receiptOrder.customer?.referral_code && (
@@ -356,7 +327,7 @@ export default function POSPage() {
                     <span>Amt</span>
                   </div>
                   {receiptOrder.items?.map((item: any, idx: number) => (
-                    <div key={idx} className="flex justify-between items-start text-[12px] mb-1 leading-tight">
+                    <div key={idx} className="flex justify-between items-start text-[12px] print:text-[10px] mb-1 leading-tight">
                       <div className="pr-2">
                         <p className="font-bold">{item.pricing_rule?.item_name || 'Service Item'}</p>
                         <p className="text-[9px]">x{item.quantity} @ {Number(item.unit_price).toLocaleString()}</p>
@@ -366,7 +337,7 @@ export default function POSPage() {
                   ))}
                 </div>
 
-                <div className="border-b border-dashed border-gray-400 pb-3 mb-3 text-[12px]">
+                <div className="border-b border-dashed border-gray-400 pb-3 mb-3 text-[12px] print:text-[10px]">
                   <div className="flex justify-between mb-1">
                     <span>Subtotal:</span>
                     <span>{(Number(receiptOrder.total_amount) + Number(receiptOrder.discount)).toLocaleString()}</span>
@@ -379,27 +350,24 @@ export default function POSPage() {
                   )}
                   <div className="flex justify-between items-end mt-2">
                     <span className="font-bold uppercase">Total:</span>
-                    <span className="text-lg font-black">KES {Number(receiptOrder.total_amount).toLocaleString()}</span>
+                    <span className="text-lg print:text-base font-black">KES {Number(receiptOrder.total_amount).toLocaleString()}</span>
                   </div>
                 </div>
 
-                <div className="text-center bg-gray-100 border border-black p-2 mb-4 rounded-md">
+                <div className="text-center bg-gray-100 print:bg-transparent border border-black p-2 mb-4 rounded-md print:rounded-none">
                   <p className="text-[10px] font-bold uppercase mb-1">Please Collect On:</p>
-                  <p className="text-[13px] font-black">
-                    {new Date(receiptOrder.collection_time).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                  </p>
+                  <p className="text-[13px] print:text-[11px] font-black">{new Date(receiptOrder.collection_time).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
                 </div>
 
                 <div className="flex flex-col items-center justify-center">
                   <p className="text-[9px] font-bold uppercase mb-1">Scan at Pickup</p>
-                  <div className="scale-75 origin-top">
+                  <div className="scale-75 print:scale-50 origin-top">
                     <Barcode value={receiptOrder.tracking_barcode || '123456789'} width={2} height={40} fontSize={14} margin={0} displayValue={true} />
                   </div>
                 </div>
               </div>
 
-              {/* Action Buttons (Hidden on print) */}
-              <div className="p-4 bg-slate-50 flex gap-2 hide-on-print">
+              <div className="p-4 bg-slate-50 flex gap-2 print:hidden">
                 <button type="button" onClick={() => setReceiptOrder(null)} className="flex-1 py-2 rounded font-bold text-slate-600 bg-white border border-slate-200">Close</button>
                 <button type="button" onClick={() => window.print()} className="flex-1 py-2 rounded font-bold text-white bg-indigo-600">Print</button>
               </div>

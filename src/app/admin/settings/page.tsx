@@ -4,13 +4,8 @@ import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 
 export default function AdminSettingsPage() {
-  const [settings, setSettings] = useState({
-    hero_headline: '',
-    hero_subheadline: '',
-    hero_image_url: '',
-    promo_banner_text: '',
-    promo_button_text: '',
-  });
+  const [activeTab, setActiveTab] = useState('general');
+  const [settings, setSettings] = useState<any>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -18,8 +13,7 @@ export default function AdminSettingsPage() {
     const fetchSettings = async () => {
       try {
         const res = await api.get('/settings');
-        // Merge fetched settings with default structure to prevent undefined inputs
-        setSettings(prev => ({ ...prev, ...res.data }));
+        setSettings(res.data || {});
       } catch (err) {
         console.error('Failed to fetch settings', err);
       } finally {
@@ -29,16 +23,33 @@ export default function AdminSettingsPage() {
     fetchSettings();
   }, []);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setSettings({ ...settings, [e.target.name]: e.target.value });
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files.length > 0) {
+      setSettings({ ...settings, [e.target.name]: e.target.files[0] });
+    }
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     try {
-      await api.post('/admin/settings', settings);
-      alert('Website content updated successfully!');
+      const formData = new FormData();
+      Object.keys(settings).forEach(key => {
+        if (settings[key] !== null && settings[key] !== undefined) {
+          formData.append(key, settings[key]);
+        }
+      });
+
+      await api.post('/admin/settings', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      alert('CMS content updated successfully!');
     } catch (err) {
       alert('Failed to save settings.');
       console.error(err);
@@ -47,94 +58,273 @@ export default function AdminSettingsPage() {
     }
   };
 
-  // Fixed the syntax error here by wrapping the text in proper HTML tags
   if (loading) {
-    return (
-      <div className="p-8 text-slate-500 animate-pulse font-medium">
-        Loading CMS...
-      </div>
-    );
+    return <div className="p-8 text-slate-500 animate-pulse font-medium">Loading Enterprise CMS...</div>;
   }
 
+  const tabs = [
+    { 
+      id: 'general', 
+      label: 'General & Branding', 
+      icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+    },
+    { 
+      id: 'hero', 
+      label: 'Hero & Media', 
+      icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg> 
+    },
+    { 
+      id: 'promotions', 
+      label: 'Banners & Popups', 
+      icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg> 
+    },
+    { 
+      id: 'whatsapp', 
+      label: 'WhatsApp Templates', 
+      icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg> 
+    },
+    { 
+      id: 'navigation', 
+      label: 'Navigation & Links', 
+      icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg> 
+    },
+    { 
+      id: 'documents', 
+      label: 'Documents', 
+      icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg> 
+    },
+  ];
+
   return (
-    <div className="max-w-4xl pb-12">
-      <div className="mb-8">
-        <h1 className="text-2xl font-black text-slate-900 dark:text-white">Website CMS</h1>
-        <p className="text-sm text-slate-500 mt-1">Update the public website content in real-time.</p>
+    <div className="w-full h-full pb-12">
+      
+      {/* Page Header */}
+      <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
+        <div>
+          <h1 className="text-2xl font-black text-slate-900 dark:text-white">Settings CMS</h1>
+          <p className="text-sm text-slate-500 mt-1">Manage your storefront, promotions, and automated communications.</p>
+        </div>
+        <button 
+          onClick={handleSave}
+          disabled={saving}
+          className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-6 rounded-lg transition-all shadow-sm flex items-center gap-2 whitespace-nowrap"
+        >
+          {saving ? (
+            <><svg className="animate-spin w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Saving...</>
+          ) : 'Save All Changes'}
+        </button>
       </div>
 
-      <form onSubmit={handleSave} className="space-y-8">
+      {/* Main Content Card - Fills Width */}
+      <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col min-h-[70vh]">
         
-        {/* Hero Section Settings */}
-        <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-            <span className="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 flex items-center justify-center text-sm">1</span>
-            Hero Section
-          </h2>
-          
-          <div className="space-y-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Headline</label>
-              <input 
-                name="hero_headline" value={settings.hero_headline || ''} onChange={handleChange}
-                className="w-full border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 rounded-lg p-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
-                placeholder="e.g. Better Care For Your Clothes"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Sub-headline text</label>
-              <textarea 
-                name="hero_subheadline" value={settings.hero_subheadline || ''} onChange={handleChange} rows={3}
-                className="w-full border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 rounded-lg p-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Background Image URL</label>
-              <input 
-                name="hero_image_url" value={settings.hero_image_url || ''} onChange={handleChange}
-                className="w-full border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 rounded-lg p-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
-                placeholder="https://images.unsplash.com/..."
-              />
-            </div>
-          </div>
+        {/* Horizontal Tabs Header - Dark Blue Sidebar Match */}
+        <div className="bg-slate-900 dark:bg-slate-950 rounded-t-xl overflow-x-auto hide-scrollbar border-b border-slate-800">
+          <nav className="flex px-2" aria-label="Tabs">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-2 py-4 px-5 text-sm font-semibold border-b-2 transition-all whitespace-nowrap outline-none
+                  ${activeTab === tab.id 
+                    ? 'border-indigo-500 text-white bg-white/10' 
+                    : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/5'
+                  }`}
+              >
+                {tab.icon}
+                {tab.label}
+              </button>
+            ))}
+          </nav>
         </div>
 
-        {/* Promo Banner Settings */}
-        <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-            <span className="w-8 h-8 rounded-lg bg-yellow-100 dark:bg-yellow-500/20 text-yellow-600 flex items-center justify-center text-sm">2</span>
-            Yellow Promo Banner
-          </h2>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Banner Text</label>
-              <input 
-                name="promo_banner_text" value={settings.promo_banner_text || ''} onChange={handleChange}
-                className="w-full border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 rounded-lg p-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Button Text</label>
-              <input 
-                name="promo_button_text" value={settings.promo_button_text || ''} onChange={handleChange}
-                className="w-full border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 rounded-lg p-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
-              />
-            </div>
-          </div>
-        </div>
+        {/* Tab Content Body */}
+        <div className="p-6 sm:p-8 flex-1">
+          <form id="cms-form" onSubmit={handleSave}>
+            
+            {/* 1. GENERAL & BRANDING */}
+            {activeTab === 'general' && (
+              <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                <div className="mb-6">
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">General Information</h2>
+                  <p className="text-sm text-slate-500">Your public-facing business details.</p>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Business Name</label>
+                    <input name="business_name" value={settings.business_name || ''} onChange={handleChange} className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Business Reg / KRA PIN</label>
+                    <input name="business_reg_no" value={settings.business_reg_no || ''} onChange={handleChange} className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Public Contact Phone</label>
+                    <input name="contact_phone" value={settings.contact_phone || ''} onChange={handleChange} className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Public Contact Email</label>
+                    <input name="contact_email" value={settings.contact_email || ''} onChange={handleChange} className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                </div>
 
-        {/* Save Action */}
-        <div className="flex justify-end pt-4">
-          <button 
-            type="submit" 
-            disabled={saving}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-xl transition-all shadow-md flex items-center gap-2"
-          >
-            {saving ? 'Saving...' : 'Save & Publish to Website'}
-          </button>
+                <div className="pt-6 border-t border-slate-100 dark:border-slate-700">
+                  <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Logo Upload (File / URL)</label>
+                  <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
+                    <input type="file" name="logo_file" onChange={handleFileChange} accept="image/*" className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" />
+                    <span className="text-slate-400 text-sm font-medium">OR</span>
+                    <input name="logo_url" value={settings.logo_url || ''} onChange={handleChange} placeholder="Paste Image URL" className="flex-1 border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* 2. HERO & MEDIA */}
+            {activeTab === 'hero' && (
+              <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                <div className="mb-6">
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">Hero Section</h2>
+                  <p className="text-sm text-slate-500">The main header text and background on your homepage.</p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Hero Headline</label>
+                  <input name="hero_headline" value={settings.hero_headline || ''} onChange={handleChange} placeholder="e.g. Better Care For Your Clothes" className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Sub-headline text</label>
+                  <textarea name="hero_subheadline" value={settings.hero_subheadline || ''} onChange={handleChange} rows={3} placeholder="A short description under the headline..." className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div className="pt-4 border-t border-slate-100 dark:border-slate-700">
+                  <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Hero Background (Upload Media or Paste URL)</label>
+                  <input type="file" name="hero_media_file" onChange={handleFileChange} accept="video/*,image/*" className="block w-full mb-3 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" />
+                  <input name="hero_media_url" value={settings.hero_media_url || ''} onChange={handleChange} placeholder="Or paste YouTube/MP4/JPG URL here" className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+              </div>
+            )}
+
+            {/* 3. BANNERS & POPUPS */}
+            {activeTab === 'promotions' && (
+              <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                <div className="mb-6">
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">Scheduled Promotions</h2>
+                  <p className="text-sm text-slate-500">Manage the yellow promotion banner below the hero section.</p>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-50 dark:bg-slate-900/50 p-6 rounded-xl border border-slate-200 dark:border-slate-700">
+                  <div className="md:col-span-2">
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Banner Type</label>
+                    <select name="promo_banner_type" value={settings.promo_banner_type || 'none'} onChange={handleChange} className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                      <option value="none">Disabled</option>
+                      <option value="discount">Discount Banner</option>
+                      <option value="holiday">Holiday Banner</option>
+                      <option value="freepickup">Free Pickup Banner</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Start Date</label>
+                    <input type="datetime-local" name="promo_start_date" value={settings.promo_start_date || ''} onChange={handleChange} className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">End Date</label>
+                    <input type="datetime-local" name="promo_end_date" value={settings.promo_end_date || ''} onChange={handleChange} className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Banner Text / Message</label>
+                    <input name="promo_banner_text" value={settings.promo_banner_text || ''} onChange={handleChange} placeholder="e.g. 20% off all dry cleaning this weekend!" className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Call to Action Button Text</label>
+                    <input name="promo_button_text" value={settings.promo_button_text || ''} onChange={handleChange} placeholder="e.g. Claim Offer" className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* 4. WHATSAPP TEMPLATES */}
+            {activeTab === 'whatsapp' && (
+              <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                <div className="mb-6">
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">Automated WhatsApp Messages</h2>
+                  <p className="text-sm text-slate-500 mt-1">Use variables like <code className="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded font-mono text-xs">{'{name}'}</code>, <code className="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded font-mono text-xs">{'{order_number}'}</code>, and <code className="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded font-mono text-xs">{'{amount}'}</code> to dynamically personalize messages.</p>
+                </div>
+                
+                <div className="space-y-5">
+                  <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500 transition-all">
+                    <div className="bg-slate-50 dark:bg-slate-900/50 px-4 py-2 border-b border-slate-200 dark:border-slate-700">
+                      <label className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase">Order Received</label>
+                    </div>
+                    <textarea name="wa_template_received" value={settings.wa_template_received || 'Hello {name}, we have received your order {order_number}.'} onChange={handleChange} rows={2} className="w-full p-4 text-sm outline-none resize-none bg-white dark:bg-slate-900" />
+                  </div>
+                  
+                  <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500 transition-all">
+                    <div className="bg-slate-50 dark:bg-slate-900/50 px-4 py-2 border-b border-slate-200 dark:border-slate-700">
+                      <label className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase">Ready for Collection</label>
+                    </div>
+                    <textarea name="wa_template_ready" value={settings.wa_template_ready || 'Hello {name}, your laundry {order_number} is ready! Amount due: KES {amount}.'} onChange={handleChange} rows={2} className="w-full p-4 text-sm outline-none resize-none bg-white dark:bg-slate-900" />
+                  </div>
+                  
+                  <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500 transition-all">
+                    <div className="bg-slate-50 dark:bg-slate-900/50 px-4 py-2 border-b border-slate-200 dark:border-slate-700">
+                      <label className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase">Payment Received</label>
+                    </div>
+                    <textarea name="wa_template_paid" value={settings.wa_template_paid || 'Thank you {name}, we have received your payment of KES {amount} for order {order_number}.'} onChange={handleChange} rows={2} className="w-full p-4 text-sm outline-none resize-none bg-white dark:bg-slate-900" />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* 5. NAVIGATION */}
+            {activeTab === 'navigation' && (
+              <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                <div className="mb-6">
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">Navigation & External Links</h2>
+                  <p className="text-sm text-slate-500">Configure where your buttons and social media links redirect users.</p>
+                </div>
+                
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Header Call-to-Action Link</label>
+                    <input name="nav_cta_link" value={settings.nav_cta_link || '/customer/new-order'} onChange={handleChange} className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Footer Facebook Link</label>
+                    <input name="social_facebook" value={settings.social_facebook || ''} onChange={handleChange} placeholder="https://facebook.com/..." className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Footer Instagram Link</label>
+                    <input name="social_instagram" value={settings.social_instagram || ''} onChange={handleChange} placeholder="https://instagram.com/..." className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* 6. DOCUMENTS */}
+            {activeTab === 'documents' && (
+              <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                <div className="mb-6">
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">Downloadable Documents</h2>
+                  <p className="text-sm text-slate-500">Upload PDFs for pricing, company profiles, and policies.</p>
+                </div>
+                
+                <div className="space-y-4">
+                  <div className="bg-slate-50 dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                    <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-2">Company Profile (PDF)</label>
+                    <input type="file" name="company_profile_pdf" onChange={handleFileChange} accept=".pdf" className="block w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" />
+                  </div>
+                  
+                  <div className="bg-slate-50 dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                    <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-2">Terms & Conditions (PDF)</label>
+                    <input type="file" name="terms_conditions_pdf" onChange={handleFileChange} accept=".pdf" className="block w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" />
+                  </div>
+                </div>
+              </div>
+            )}
+            
+          </form>
         </div>
-      </form>
+      </div>
     </div>
   );
 }

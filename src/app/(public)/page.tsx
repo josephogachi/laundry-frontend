@@ -23,14 +23,14 @@ export default function HomePage() {
   const [services, setServices] = useState<ServiceType[]>([]);
   const [loading, setLoading] = useState(true);
   
-  // NEW: State to hold the dynamic CMS settings
+  // State to hold the dynamic CMS settings
   const [siteContent, setSiteContent] = useState<any>({});
 
   // Form State
   const [pickupDate, setPickupDate] = useState('');
   const [pickupAddress, setPickupAddress] = useState('');
 
-  // UPDATED: Fetch live services AND settings simultaneously
+  // Fetch live services AND settings simultaneously
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -53,7 +53,18 @@ export default function HomePage() {
     e.preventDefault();
     router.push(`/customer/new-order?date=${pickupDate}&address=${encodeURIComponent(pickupAddress)}`);
   };
+if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white">
+        <div className="animate-pulse flex flex-col items-center gap-4">
+          <div className="w-12 h-12 border-4 border-indigo-200 border-t-[#1a1c4b] rounded-full animate-spin"></div>
+          <p className="text-slate-500 font-bold text-sm uppercase tracking-widest">Loading Decale...</p>
+        </div>
+      </div>
+    );
+  }
 
+  
   return (
     <div className="w-full font-sans text-slate-800 bg-white">
       
@@ -61,11 +72,11 @@ export default function HomePage() {
           1. HERO SECTION (Dark Blue Split Layout)
       ========================================= */}
       <section className="relative bg-[#1a1c4b] pt-12 pb-24 lg:pt-24 lg:pb-32 overflow-hidden">
-        {/* Background Image Overlay - Now Dynamic! */}
+        {/* Background Image Overlay - Connected to CMS */}
         <div 
           className="absolute inset-0 bg-cover bg-center opacity-20 mix-blend-overlay"
           style={{ 
-            backgroundImage: `url('${siteContent.hero_image_url || 'https://images.unsplash.com/photo-1582735689146-28114f885be9?q=80&w=2000&auto=format&fit=crop'}')` 
+            backgroundImage: `url('${siteContent.hero_media_url || 'https://images.unsplash.com/photo-1582735689146-28114f885be9?q=80&w=2000&auto=format&fit=crop'}')` 
           }}
         ></div>
         
@@ -76,13 +87,13 @@ export default function HomePage() {
             <span className="inline-block py-1 px-3 rounded-full bg-white/10 text-white/90 text-xs font-bold uppercase tracking-wider mb-6 border border-white/20">
               Premium Laundry Service
             </span>
-            {/* Headline - Now Dynamic! */}
+            {/* Headline - Connected to CMS */}
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.1] mb-6">
               {siteContent.hero_headline || (
                 <>Better Care For <br className="hidden lg:block"/> Your Clothes</>
               )}
             </h1>
-            {/* Subheadline - Now Dynamic! */}
+            {/* Subheadline - Connected to CMS */}
             <p className="text-lg text-indigo-100/80 mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
               {siteContent.hero_subheadline || "Schedule a pickup today and get your clothes back fresh, folded, and perfect within 48 hours. Professional cleaning with zero hassle."}
             </p>
@@ -143,18 +154,20 @@ export default function HomePage() {
       </section>
 
       {/* =========================================
-          2. YELLOW PROMO BANNER (Dynamic!)
+          2. YELLOW PROMO BANNER (Dynamic Toggle!)
       ========================================= */}
-      <section className="bg-[#ffd500] py-4 shadow-inner">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-center sm:text-left">
-          <p className="text-[#1a1c4b] font-black text-lg sm:text-xl">
-            {siteContent.promo_banner_text || "Earn KES 200 for every friend you refer. Limited offer."}
-          </p>
-          <button onClick={() => router.push('/customer/login')} className="bg-[#1a1c4b] hover:bg-indigo-900 text-white text-sm font-bold py-2.5 px-6 rounded-lg transition-colors whitespace-nowrap shadow-sm">
-            {siteContent.promo_button_text || "Get Referral Link"}
-          </button>
-        </div>
-      </section>
+      {siteContent.promo_banner_type && siteContent.promo_banner_type !== 'none' && (
+        <section className="bg-[#ffd500] py-4 shadow-inner">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-center sm:text-left">
+            <p className="text-[#1a1c4b] font-black text-lg sm:text-xl">
+              {siteContent.promo_banner_text || "Earn KES 200 for every friend you refer. Limited offer."}
+            </p>
+            <button onClick={() => router.push(siteContent.nav_cta_link || '/customer/login')} className="bg-[#1a1c4b] hover:bg-indigo-900 text-white text-sm font-bold py-2.5 px-6 rounded-lg transition-colors whitespace-nowrap shadow-sm">
+              {siteContent.promo_button_text || "Get Referral Link"}
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* =========================================
           3. INTRO & HORIZONTAL SERVICES SLIDER
@@ -224,7 +237,7 @@ export default function HomePage() {
               Features
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-[#1a1c4b] leading-tight mb-8">
-              With Decale, no more hassles & no more worries
+              With {siteContent.business_name || 'Decale'}, no more hassles & no more worries
             </h2>
             <div className="flex gap-4 mb-6 border-b border-slate-200">
               <button className="pb-2 border-b-2 border-[#1a1c4b] font-bold text-[#1a1c4b] text-sm">Online Payment</button>
@@ -279,7 +292,7 @@ export default function HomePage() {
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
         {[
           { icon: '💬', title: 'Free Consultation', desc: 'Not sure how to treat a stain? Our experts provide free advice.' },
-          { icon: '📍', title: 'Find a Branch', desc: 'Drop off at Decale Palace or Decale Jewel Stone effortlessly.' },
+          { icon: '📍', title: 'Find a Branch', desc: 'Drop off at our physical locations effortlessly.' },
           { icon: '📋', title: 'Get a Quote', desc: 'Transparent pricing for bulk commercial or hotel laundry needs.' },
           { icon: '⭐', title: 'Loyalty Rewards', desc: 'Earn points on every order and unlock massive discounts.' },
         ].map((block, idx) => (

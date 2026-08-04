@@ -27,6 +27,7 @@ export default function AdminSettingsPage() {
     setSettings({ ...settings, [e.target.name]: e.target.value });
   };
 
+  // This correctly captures the actual File object instead of a fake text path
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       setSettings({ ...settings, [e.target.name]: e.target.files[0] });
@@ -44,22 +45,32 @@ export default function AdminSettingsPage() {
         }
       });
 
+      // Axios handles FormData boundary headers automatically
+      // Force Axios to send as multipart data (bypassing api.ts global JSON settings)
       await api.post('/admin/settings', formData, {
         headers: {
-          'Content-Type': 'multipart/form-data',
-        },
+          'Content-Type': 'multipart/form-data'
+        }
       });
+      
       alert('CMS content updated successfully!');
-    } catch (err) {
-      alert('Failed to save settings.');
-      console.error(err);
+    } catch (err: any) {
+      console.error('Failed to save settings:', err.response?.data || err);
+      alert(`Failed to save settings: ${err.response?.data?.message || 'Check console for details.'}`);
     } finally {
       setSaving(false);
     }
   };
 
   if (loading) {
-    return <div className="p-8 text-slate-500 animate-pulse font-medium">Loading Enterprise CMS...</div>;
+    return (
+      <div className="flex h-[50vh] items-center justify-center p-8 text-slate-500">
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+          <span className="font-bold uppercase tracking-widest text-sm">Loading Enterprise CMS...</span>
+        </div>
+      </div>
+    );
   }
 
   const tabs = [

@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
 import api from '@/lib/api';
 
 // Interface for the services we will fetch from the admin dashboard
@@ -23,24 +22,31 @@ export default function HomePage() {
   const router = useRouter();
   const [services, setServices] = useState<ServiceType[]>([]);
   const [loading, setLoading] = useState(true);
+  
+  // NEW: State to hold the dynamic CMS settings
+  const [siteContent, setSiteContent] = useState<any>({});
 
   // Form State
   const [pickupDate, setPickupDate] = useState('');
   const [pickupAddress, setPickupAddress] = useState('');
 
-  // Fetch live services for the horizontal slider
+  // UPDATED: Fetch live services AND settings simultaneously
   useEffect(() => {
-    const fetchServices = async () => {
+    const fetchData = async () => {
       try {
-        const response = await api.get('/services');
-        setServices(response.data);
+        const [servicesRes, settingsRes] = await Promise.all([
+          api.get('/services'),
+          api.get('/settings')
+        ]);
+        setServices(servicesRes.data);
+        setSiteContent(settingsRes.data);
       } catch (err) {
-        console.error('Failed to load services', err);
+        console.error('Failed to load data', err);
       } finally {
         setLoading(false);
       }
     };
-    fetchServices();
+    fetchData();
   }, []);
 
   const handleOrderSubmit = (e: React.FormEvent) => {
@@ -55,8 +61,13 @@ export default function HomePage() {
           1. HERO SECTION (Dark Blue Split Layout)
       ========================================= */}
       <section className="relative bg-[#1a1c4b] pt-12 pb-24 lg:pt-24 lg:pb-32 overflow-hidden">
-        {/* Background Image Overlay */}
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1582735689146-28114f885be9?q=80&w=2000&auto=format&fit=crop')] bg-cover bg-center opacity-20 mix-blend-overlay"></div>
+        {/* Background Image Overlay - Now Dynamic! */}
+        <div 
+          className="absolute inset-0 bg-cover bg-center opacity-20 mix-blend-overlay"
+          style={{ 
+            backgroundImage: `url('${siteContent.hero_image_url || 'https://images.unsplash.com/photo-1582735689146-28114f885be9?q=80&w=2000&auto=format&fit=crop'}')` 
+          }}
+        ></div>
         
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 flex flex-col lg:flex-row items-center gap-12">
           
@@ -65,12 +76,17 @@ export default function HomePage() {
             <span className="inline-block py-1 px-3 rounded-full bg-white/10 text-white/90 text-xs font-bold uppercase tracking-wider mb-6 border border-white/20">
               Premium Laundry Service
             </span>
+            {/* Headline - Now Dynamic! */}
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.1] mb-6">
-              Better Care For <br className="hidden lg:block"/> Your Clothes
+              {siteContent.hero_headline || (
+                <>Better Care For <br className="hidden lg:block"/> Your Clothes</>
+              )}
             </h1>
+            {/* Subheadline - Now Dynamic! */}
             <p className="text-lg text-indigo-100/80 mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-              Schedule a pickup today and get your clothes back fresh, folded, and perfect within 48 hours. Professional cleaning with zero hassle.
+              {siteContent.hero_subheadline || "Schedule a pickup today and get your clothes back fresh, folded, and perfect within 48 hours. Professional cleaning with zero hassle."}
             </p>
+            
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-8">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-[#ffd500]">
@@ -127,15 +143,15 @@ export default function HomePage() {
       </section>
 
       {/* =========================================
-          2. YELLOW PROMO BANNER
+          2. YELLOW PROMO BANNER (Dynamic!)
       ========================================= */}
       <section className="bg-[#ffd500] py-4 shadow-inner">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-center sm:text-left">
           <p className="text-[#1a1c4b] font-black text-lg sm:text-xl">
-            Earn KES 200 for every friend you refer. Limited offer.
+            {siteContent.promo_banner_text || "Earn KES 200 for every friend you refer. Limited offer."}
           </p>
           <button onClick={() => router.push('/customer/login')} className="bg-[#1a1c4b] hover:bg-indigo-900 text-white text-sm font-bold py-2.5 px-6 rounded-lg transition-colors whitespace-nowrap shadow-sm">
-            Get Referral Link
+            {siteContent.promo_button_text || "Get Referral Link"}
           </button>
         </div>
       </section>
@@ -174,7 +190,6 @@ export default function HomePage() {
           <div className="flex overflow-x-auto gap-6 pb-8 snap-x snap-mandatory hide-scrollbar">
             {services.map((service, idx) => (
               <div key={service.id} className="min-w-[280px] sm:min-w-[320px] rounded-xl overflow-hidden shadow-lg snap-start group cursor-pointer border border-slate-100 flex flex-col">
-                {/* Image Placeholder (You can add real image URLs to your DB later) */}
                 <div className="h-48 bg-slate-200 relative overflow-hidden">
                   <img 
                     src={`https://images.unsplash.com/photo-${['1517677208171-0bc6725a3e60', '1582735689146-28114f885be9', '1612082260656-787034b7fcf5'][idx % 3]}?q=80&w=600&auto=format&fit=crop`}
@@ -182,7 +197,6 @@ export default function HomePage() {
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
-                {/* Dark Blue Footer matching the reference image */}
                 <div className="bg-[#1a1c4b] p-4 flex items-center gap-3 text-white">
                   <svg className="w-5 h-5 text-[#ffd500]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
                   <h3 className="font-bold text-sm tracking-wide">{service.name}</h3>
@@ -198,8 +212,6 @@ export default function HomePage() {
       ========================================= */}
       <section className="bg-slate-50 overflow-hidden">
         <div className="flex flex-col lg:flex-row">
-          
-          {/* Left Image */}
           <div className="w-full lg:w-1/2 h-[400px] lg:h-auto relative min-h-[400px]">
             <img 
               src="https://images.unsplash.com/photo-1604335399105-a0c585fd81a1?q=80&w=1200&auto=format&fit=crop" 
@@ -207,8 +219,6 @@ export default function HomePage() {
               className="absolute inset-0 w-full h-full object-cover"
             />
           </div>
-
-          {/* Right Content */}
           <div className="w-full lg:w-1/2 p-8 lg:p-20 flex flex-col justify-center">
             <span className="inline-block py-1 px-3 bg-yellow-100 text-yellow-800 text-[10px] font-black uppercase tracking-widest mb-4 self-start">
               Features
@@ -216,14 +226,11 @@ export default function HomePage() {
             <h2 className="text-3xl sm:text-4xl font-black text-[#1a1c4b] leading-tight mb-8">
               With Decale, no more hassles & no more worries
             </h2>
-            
-            {/* Fake Tabs mirroring the reference UI */}
             <div className="flex gap-4 mb-6 border-b border-slate-200">
               <button className="pb-2 border-b-2 border-[#1a1c4b] font-bold text-[#1a1c4b] text-sm">Online Payment</button>
               <button className="pb-2 text-slate-400 font-bold text-sm hover:text-slate-600">Quick Pickup</button>
               <button className="pb-2 text-slate-400 font-bold text-sm hover:text-slate-600">48-hr Guarantee</button>
             </div>
-            
             <p className="text-slate-500 leading-relaxed mb-6 text-sm">
               Say goodbye to sorting, washing, and folding. With our streamlined process, you simply schedule a pickup, and we handle the rest. Track your order status in real-time through your personalized dashboard, pay securely via M-Pesa, and receive your clothes perfectly packed and ready for the wardrobe.
             </p>
@@ -236,7 +243,6 @@ export default function HomePage() {
       ========================================= */}
       <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex flex-col lg:flex-row gap-12 items-center">
-          
           <div className="lg:w-1/3">
             <span className="inline-block py-1 px-3 bg-yellow-100 text-yellow-800 text-[10px] font-black uppercase tracking-widest mb-4">
               Fun Facts
@@ -246,7 +252,6 @@ export default function HomePage() {
               Consistently delivering excellence across all our branches, ensuring every garment looks as good as new.
             </p>
           </div>
-
           <div className="lg:w-2/3 grid grid-cols-2 md:grid-cols-4 gap-8 text-center md:text-left">
             <div>
               <p className="text-4xl font-black text-[#1a1c4b] mb-1">4500</p>
@@ -265,7 +270,6 @@ export default function HomePage() {
               <p className="text-xs font-bold text-slate-400 uppercase tracking-wide">Satisfaction</p>
             </div>
           </div>
-          
         </div>
       </section>
 
@@ -279,22 +283,13 @@ export default function HomePage() {
           { icon: '📋', title: 'Get a Quote', desc: 'Transparent pricing for bulk commercial or hotel laundry needs.' },
           { icon: '⭐', title: 'Loyalty Rewards', desc: 'Earn points on every order and unlock massive discounts.' },
         ].map((block, idx) => (
-          <div 
-            key={idx} 
-            className={`p-10 ${idx % 2 === 0 ? 'bg-[#1a1c4b]' : 'bg-[#151740]'} text-white border-r border-white/5 last:border-0`}
-          >
-            <div className="w-12 h-12 bg-[#ffd500] rounded-lg flex items-center justify-center text-2xl mb-6 shadow-lg shadow-black/20">
-              {block.icon}
-            </div>
+          <div key={idx} className={`p-10 ${idx % 2 === 0 ? 'bg-[#1a1c4b]' : 'bg-[#151740]'} text-white border-r border-white/5 last:border-0`}>
+            <div className="w-12 h-12 bg-[#ffd500] rounded-lg flex items-center justify-center text-2xl mb-6 shadow-lg shadow-black/20">{block.icon}</div>
             <h3 className="text-lg font-bold mb-3">{block.title}</h3>
-            <p className="text-indigo-200/70 text-sm leading-relaxed">
-              {block.desc}
-            </p>
+            <p className="text-indigo-200/70 text-sm leading-relaxed">{block.desc}</p>
           </div>
         ))}
       </section>
-      
-      {/* (Footer will automatically render below this since we put it in the layout.tsx!) */}
     </div>
   );
 }

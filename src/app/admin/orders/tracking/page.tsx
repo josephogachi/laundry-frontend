@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import api from '@/lib/api';
 
 interface Order {
@@ -11,6 +11,8 @@ interface Order {
   payment_status: string;
   total_amount: number;
   created_at: string;
+  special_instructions?: string;
+  collection_time?: string;
   customer: {
     name: string;
     phone: string;
@@ -30,6 +32,9 @@ export default function OrderTrackingPage() {
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
   
+  // Track known orders to prevent duplicate notifications
+  const knownOrderIds = useRef<Set<number>>(new Set());
+  
   // M-Pesa Modal State
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
@@ -41,10 +46,39 @@ export default function OrderTrackingPage() {
   const [isScanning, setIsScanning] = useState(false);
   const [scannedOrderModalOpen, setScannedOrderModalOpen] = useState(false);
 
+  // Request browser notification permissions on mount
+  useEffect(() => {
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+  }, []);
+
   const fetchOrders = async () => {
     try {
       const response = await api.get('/staff/pos/orders');
-      setOrders(response.data);
+      const fetchedOrders: Order[] = response.data;
+      
+      // Check for brand new online orders to trigger notifications
+      if (knownOrderIds.current.size > 0) {
+        const newOrders = fetchedOrders.filter(o => !knownOrderIds.current.has(o.id));
+        
+        newOrders.forEach(order => {
+          // Check if this is an online geofenced order
+          if (order.special_instructions && order.special_instructions.includes('Distance:')) {
+            if ('Notification' in window && Notification.permission === 'granted') {
+              new Notification('🚨 New Kitengela Pickup Request!', {
+                body: `${order.customer.name} requested a pickup.\n${order.special_instructions}`,
+                icon: '/favicon.ico', // Will use your app's default icon
+              });
+            }
+          }
+        });
+      }
+
+      // Update the known IDs list and state
+      fetchedOrders.forEach(o => knownOrderIds.current.add(o.id));
+      setOrders(fetchedOrders);
+
     } catch (err) {
       console.error('Failed to load orders', err);
     } finally {
@@ -92,11 +126,10 @@ export default function OrderTrackingPage() {
 
     setIsScanning(true);
     try {
-      // Re-uses your Laravel scanBarcode controller function
-      const response = await api.get(`/staff/orders/barcode/${barcodeInput.trim()}`);
+      const response = await api.get(`/staff/pos/orders/scan/${barcodeInput.trim()}`);
       setSelectedOrder(response.data);
       setScannedOrderModalOpen(true);
-      setBarcodeInput(''); // Clear input for the next scan
+      setBarcodeInput('');
     } catch (err: any) {
       alert(err.response?.data?.message || 'Order not found for this barcode');
     } finally {
@@ -131,7 +164,7 @@ export default function OrderTrackingPage() {
     }
   };
 
-  if (loading) return <div className="py-10 text-slate-500 animate-pulse">Loading active orders...</div>;
+  if (loading) return <div className="py-10 text-slate-500 animate-pulse font-bold tracking-widest uppercase text-sm">Loading active orders...</div>;
 
   const statuses = [
     { value: 'received', label: 'Received' },
@@ -153,7 +186,6 @@ export default function OrderTrackingPage() {
         </div>
         
         <div className="flex items-center gap-4 w-full md:w-auto">
-          {/* Barcode Scanner Input */}
           <form onSubmit={handleScanSubmit} className="relative w-full md:w-72">
             <input 
               type="text" 
@@ -211,8 +243,26 @@ export default function OrderTrackingPage() {
                 </div>
               </div>
 
+              {/* LOCATION & PICKUP INFO (Visible only if special_instructions exist) */}
+              {order.special_instructions && order.special_instructions.includes('Distance:') && (
+                <div className="px-5 pt-4 pb-2">
+                  <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800 rounded-lg p-3">
+                    <div className="flex items-center gap-1.5 mb-1 text-indigo-700 dark:text-indigo-400">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                      <p className="text-xs font-bold uppercase tracking-wider">Online Pickup Request</p>
+                    </div>
+                    <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{order.special_instructions}</p>
+                    {order.collection_time && (
+                      <p className="text-xs text-indigo-600 dark:text-indigo-400 mt-2 font-bold">
+                        Requested Time: {new Date(order.collection_time).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* Order Items */}
-              <div className="p-5 flex-1 bg-slate-50/50 dark:bg-slate-900/50 space-y-2">
+              <div className="p-5 flex-1 bg-slate-50/50 dark:bg-slate-900/50 space-y-2 mt-auto">
                 <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3">Order Contents</p>
                 {order.items.map((item, idx) => (
                   <div key={idx} className="flex justify-between items-center text-sm">

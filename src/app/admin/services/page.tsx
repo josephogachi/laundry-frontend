@@ -14,6 +14,7 @@ interface ServiceType {
   id: number;
   name: string;
   description: string;
+  image_url?: string; // Added to handle the uploaded image display
   turnaround_hours: number;
   pricing_rules: PricingRule[];
 }
@@ -22,7 +23,14 @@ export default function AdminServicesPage() {
   const [services, setServices] = useState<ServiceType[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const [newService, setNewService] = useState({ name: '', description: '', turnaround_hours: 24 });
+  // Updated state to include an image file
+  const [newService, setNewService] = useState<{name: string, description: string, turnaround_hours: number, image_file: File | null}>({ 
+    name: '', 
+    description: '', 
+    turnaround_hours: 24,
+    image_file: null 
+  });
+  
   const [newPricing, setNewPricing] = useState({ item_name: '', pricing_model: 'per_piece', price: '' });
   const [activeServiceId, setActiveServiceId] = useState<number | null>(null);
 
@@ -44,11 +52,42 @@ export default function AdminServicesPage() {
   const handleCreateService = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await api.post('/admin/services', newService);
-      setNewService({ name: '', description: '', turnaround_hours: 24 });
+      // Use FormData to handle the image upload securely
+      const formData = new FormData();
+      formData.append('name', newService.name);
+      formData.append('description', newService.description);
+      formData.append('turnaround_hours', newService.turnaround_hours.toString());
+      
+      if (newService.image_file) {
+        formData.append('image_file', newService.image_file);
+      }
+
+      // ADDED THE HEADER HERE TO ALLOW FILE UPLOADS
+      await api.post('/admin/services', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+      
+      // Reset form
+      setNewService({ name: '', description: '', turnaround_hours: 24, image_file: null });
+      
+      // Clear the file input visually
+      const fileInput = document.getElementById('service_image') as HTMLInputElement;
+      if (fileInput) fileInput.value = '';
+
       fetchServices();
-    } catch (err) {
-      alert('Failed to create service. Check console for details.');
+    } catch (err: any) {
+      // UPGRADED ERROR HANDLING: This will now show you the exact Laravel validation error!
+      console.error('Failed to create service', err.response?.data);
+      
+      // Format the Laravel validation errors into a readable alert
+      if (err.response?.status === 422 && err.response?.data?.errors) {
+        const errorMessages = Object.values(err.response.data.errors).flat().join('\n');
+        alert(`Validation Error:\n${errorMessages}`);
+      } else {
+        alert(err.response?.data?.message || 'Failed to create service. Check console.');
+      }
     }
   };
 
@@ -93,28 +132,43 @@ export default function AdminServicesPage() {
         </div>
       </div>
 
-      {/* Horizontal Action Bar (Fixes the awkward whitespace) */}
+      {/* Horizontal Action Bar (With File Upload) */}
       <div className="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
         <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
           <svg className="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
           Create New Service
         </h2>
+        
         <form onSubmit={handleCreateService} className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
           <div className="md:col-span-3">
             <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Service Name</label>
             <input type="text" required className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none dark:text-white" value={newService.name} onChange={e => setNewService({...newService, name: e.target.value})} placeholder="e.g., Dry Cleaning" />
           </div>
-          <div className="md:col-span-5">
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Description (Optional)</label>
+          <div className="md:col-span-4">
+            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Description</label>
             <input type="text" className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none dark:text-white" value={newService.description} onChange={e => setNewService({...newService, description: e.target.value})} placeholder="Brief description..." />
+          </div>
+          <div className="md:col-span-3">
+            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Cover Image</label>
+            <input 
+              type="file" 
+              id="service_image" 
+              accept="image/*" 
+              onChange={e => {
+                if (e.target.files && e.target.files.length > 0) {
+                  setNewService({...newService, image_file: e.target.files[0]});
+                }
+              }} 
+              className="block w-full text-sm text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-1.5" 
+            />
           </div>
           <div className="md:col-span-2">
             <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Turnaround (Hrs)</label>
             <input type="number" required min="1" className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none dark:text-white" value={newService.turnaround_hours} onChange={e => setNewService({...newService, turnaround_hours: parseInt(e.target.value)})} />
           </div>
-          <div className="md:col-span-2">
-            <button type="submit" className="w-full bg-indigo-600 text-white font-semibold py-2.5 rounded-lg hover:bg-indigo-700 transition-colors shadow-sm">
-              Save Service
+          <div className="md:col-span-12 mt-2">
+            <button type="submit" className="w-full bg-indigo-600 text-white font-semibold py-3 rounded-lg hover:bg-indigo-700 transition-colors shadow-sm">
+              Save Service & Image
             </button>
           </div>
         </form>
@@ -131,16 +185,28 @@ export default function AdminServicesPage() {
             <div key={service.id} className="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
               
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-5 pb-4 border-b border-slate-100 dark:border-slate-700">
-                <div>
-                  <h3 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">{service.name}</h3>
-                  <div className="flex flex-wrap items-center gap-3 mt-1.5 text-sm text-slate-500 dark:text-slate-400">
-                    <span className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-700 px-2.5 py-0.5 rounded-full text-slate-700 dark:text-slate-300 font-medium">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                      {service.turnaround_hours}h Turnaround
-                    </span>
-                    {service.description && <span>• {service.description}</span>}
+                <div className="flex items-center gap-4">
+                  {/* Service Thumbnail Display */}
+                  {service.image_url ? (
+                    <img src={service.image_url} alt={service.name} className="w-16 h-16 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shadow-sm" />
+                  ) : (
+                    <div className="w-16 h-16 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-400">
+                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    </div>
+                  )}
+                  
+                  <div>
+                    <h3 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">{service.name}</h3>
+                    <div className="flex flex-wrap items-center gap-3 mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+                      <span className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-700 px-2.5 py-0.5 rounded-full text-slate-700 dark:text-slate-300 font-medium">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        {service.turnaround_hours}h Turnaround
+                      </span>
+                      {service.description && <span>• {service.description}</span>}
+                    </div>
                   </div>
                 </div>
+                
                 <button 
                   onClick={() => setActiveServiceId(activeServiceId === service.id ? null : service.id)}
                   className={`mt-4 sm:mt-0 text-sm font-semibold px-4 py-2 rounded-lg transition-colors border ${activeServiceId === service.id ? 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-600' : 'bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-100 dark:border-indigo-500/20 hover:bg-indigo-100 dark:hover:bg-indigo-500/20'}`}

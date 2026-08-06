@@ -236,6 +236,7 @@ export default function HomePage() {
       )}
 
       {/* =========================================
+     {/* =========================================
           3. INTRO & HORIZONTAL SERVICES SLIDER
       ========================================= */}
       <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6">
@@ -251,18 +252,27 @@ export default function HomePage() {
         </div>
 
         <div className="flex overflow-x-auto gap-6 pb-8 snap-x snap-mandatory hide-scrollbar">
-          {services.map((service, idx) => (
+          {services.map((service) => (
             <div key={service.id} className="min-w-[280px] sm:min-w-[320px] rounded-xl overflow-hidden shadow-lg snap-start group cursor-pointer border border-slate-100 flex flex-col">
               <div className="h-48 bg-slate-200 relative overflow-hidden">
+                {/* DYNAMIC IMAGE: Uses your uploaded photo, with a safe fallback */}
                 <img 
-                  src={`https://images.unsplash.com/photo-${['1517677208171-0bc6725a3e60', '1582735689146-28114f885be9', '1612082260656-787034b7fcf5'][idx % 3]}?q=80&w=600&auto=format&fit=crop`}
+                  src={service.image_url || 'https://images.unsplash.com/photo-1517677208171-0bc6725a3e60?q=80&w=600&auto=format&fit=crop'}
                   alt={service.name}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
-              <div className="bg-[#1a1c4b] p-4 flex items-center gap-3 text-white">
-                <svg className="w-5 h-5 text-[#ffd500]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
-                <h3 className="font-bold text-sm tracking-wide">{service.name}</h3>
+              <div className="bg-[#1a1c4b] p-5 flex flex-col gap-2 text-white flex-1">
+                <div className="flex items-center gap-3">
+                  <svg className="w-5 h-5 text-[#ffd500] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                  <h3 className="font-bold text-sm tracking-wide">{service.name}</h3>
+                </div>
+                {/* DYNAMIC DESCRIPTION: Shows the description you typed in the CMS */}
+                {service.description && (
+                  <p className="text-xs text-indigo-200/80 leading-relaxed mt-1 line-clamp-2">
+                    {service.description}
+                  </p>
+                )}
               </div>
             </div>
           ))}

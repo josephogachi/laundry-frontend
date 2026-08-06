@@ -2,212 +2,130 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import api from '@/lib/api';
 
-export default function CustomerAuthPage() {
+export default function LoginPage() {
   const router = useRouter();
-  const [isRegistering, setIsRegistering] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
-
-  // Form Fields
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [friendReferralCode, setFriendReferralCode] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
     setLoading(true);
-    setErrorMsg('');
 
     try {
-      const endpoint = isRegistering ? '/customer/register' : '/customer/login';
-      const payload = isRegistering
-        ? {
-            name,
-            phone,
-            email: email || null,
-            password,
-            friend_referral_code: friendReferralCode || null,
-          }
-        : { phone, password };
+      const response = await api.post('/customer/login', {
+        phone,
+        password,
+      });
 
-      const response = await api.post(endpoint, payload);
-      const { access_token, customer } = response.data;
+      localStorage.setItem('auth_token', response.data.access_token);
+      localStorage.setItem('customer_data', JSON.stringify(response.data.customer));
 
-      // Store auth token and user profile
-      localStorage.setItem('customer_token', access_token);
-      localStorage.setItem('customer_user', JSON.stringify(customer));
-
-      // Set default header for API instance
-      api.defaults.headers.common['Authorization'] = `Bearer ${access_token}`;
-
-      // Redirect to the customer dashboard
-      router.push('/customer/dashboard');
+      router.push('/dashboard');
     } catch (err: any) {
-      console.error(err);
-      if (err.response?.data?.errors) {
-        const firstErrorKey = Object.keys(err.response.data.errors)[0];
-        setErrorMsg(err.response.data.errors[firstErrorKey][0]);
-      } else {
-        setErrorMsg(err.response?.data?.message || 'Authentication failed. Please check your credentials.');
-      }
+      setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
     } finally {
       setLoading(false);
     }
   };
 
+  const handleGoogleLogin = () => {
+    // Redirect to Laravel backend Socialite Google OAuth endpoint
+    window.location.href = 'http://localhost:8080/api/auth/google';
+  };
+
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex flex-col justify-center items-center p-4">
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 font-sans p-6 relative overflow-hidden">
       
-      {/* Brand Logo Header */}
-      <div className="text-center mb-8">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-600 text-white font-black text-2xl shadow-lg shadow-indigo-500/30 mb-3">
-          DL
-        </div>
-        <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight uppercase">
-          Decale Laundry
-        </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-          {isRegistering ? 'Create your laundry portal account' : 'Welcome back! Track your laundry in real time'}
-        </p>
-      </div>
+      {/* Abstract Background Blobs for Creative Brand Consistency */}
+      <div className="absolute -top-32 -left-32 w-96 h-96 bg-indigo-600/10 rounded-full blur-[100px] pointer-events-none"></div>
+      <div className="absolute bottom-0 right-0 w-96 h-96 bg-[#ffd500]/10 rounded-full blur-[100px] pointer-events-none"></div>
 
-      {/* Auth Card */}
-      <div className="w-full max-w-md bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200/80 dark:border-slate-700 p-6 sm:p-8">
+      <div className="max-w-md w-full bg-white p-8 sm:p-10 rounded-3xl shadow-[0_10px_40px_rgb(0,0,0,0.08)] border border-slate-100 relative z-10">
         
-        {/* Auth Mode Toggle Tabs */}
-        <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl mb-6">
-          <button
-            type="button"
-            onClick={() => { setIsRegistering(false); setErrorMsg(''); }}
-            className={`py-2 text-xs font-bold rounded-lg transition-all ${
-              !isRegistering
-                ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm'
-                : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            Sign In
-          </button>
-          <button
-            type="button"
-            onClick={() => { setIsRegistering(true); setErrorMsg(''); }}
-            className={`py-2 text-xs font-bold rounded-lg transition-all ${
-              isRegistering
-                ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm'
-                : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            Create Account
-          </button>
+        {/* Header */}
+        <div className="text-center mb-8">
+          <Link href="/" className="inline-block text-2xl font-black text-[#1a1c4b] tracking-tight mb-2">
+            Fresh Mark <span className="text-amber-500">Dry Cleaners</span>
+          </Link>
+          <h2 className="text-2xl font-black text-[#1a1c4b]">Welcome Back</h2>
+          <p className="text-slate-500 mt-1.5 text-sm">Sign in to manage your laundry orders and profile</p>
         </div>
 
-        {/* Error Alert */}
-        {errorMsg && (
-          <div className="mb-4 p-3 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-600 dark:text-red-400 text-xs rounded-lg font-medium">
-            {errorMsg}
+        {error && (
+          <div className="bg-red-50 text-red-600 p-3.5 rounded-xl mb-6 text-sm text-center border border-red-100 font-medium">
+            {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          
-          {/* Registration Extra Fields */}
-          {isRegistering && (
-            <div>
-              <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">
-                Full Name
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="John Doe"
-                className="w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-xl p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </div>
-          )}
+        {/* Google OAuth Button */}
+        <button
+          type="button"
+          onClick={handleGoogleLogin}
+          className="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-50 text-slate-700 font-bold py-3.5 px-4 rounded-2xl border border-slate-200 transition-all shadow-sm mb-6 text-sm group"
+        >
+          <svg className="w-5 h-5" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.13 0-5.78-2.11-6.73-4.96H1.18v3.15C3.15 21.32 7.23 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.27 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.61H1.18C.43 8.13 0 9.87 0 12s.43 3.87 1.18 5.39l4.09-3.15z"/>
+            <path fill="#EA4335" d="M12 4.75c1.76 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.23 0 3.15 2.68 1.18 6.61l4.09 3.15c.95-2.85 3.6-4.96 6.73-4.96z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
 
+        <div className="flex items-center my-6">
+          <div className="flex-1 border-t border-slate-100"></div>
+          <span className="px-3 text-xs font-bold text-slate-400 uppercase tracking-widest">Or with phone</span>
+          <div className="flex-1 border-t border-slate-100"></div>
+        </div>
+
+        {/* Login Form */}
+        <form onSubmit={handleLogin} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">
-              Phone Number
-            </label>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Phone Number</label>
             <input
-              type="tel"
+              type="text"
               required
-              placeholder="0712345678"
-              className="w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-xl p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all font-semibold"
+              className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5 text-sm focus:ring-2 focus:ring-[#1a1c4b] focus:bg-white outline-none transition-all font-medium text-slate-700 placeholder:text-slate-400"
+              placeholder="e.g. 0712345678"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
             />
           </div>
 
-          {isRegistering && (
-            <div>
-              <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">
-                Email Address <span className="text-slate-400 font-normal">(Optional)</span>
-              </label>
-              <input
-                type="email"
-                placeholder="john@example.com"
-                className="w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-xl p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-          )}
-
           <div>
-            <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">
-              Password
-            </label>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Password</label>
             <input
               type="password"
               required
+              className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5 text-sm focus:ring-2 focus:ring-[#1a1c4b] focus:bg-white outline-none transition-all font-medium text-slate-700 placeholder:text-slate-400"
               placeholder="••••••••"
-              className="w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-xl p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
 
-          {isRegistering && (
-            <div>
-              <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">
-                Friend's Referral Code <span className="text-emerald-500 font-normal">(Earn Bonus)</span>
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. Q66J6G"
-                className="w-full border border-dashed border-emerald-400 bg-emerald-50/50 dark:bg-emerald-500/5 text-slate-900 dark:text-white rounded-xl p-3 text-sm focus:ring-2 focus:ring-emerald-500 outline-none transition-all uppercase font-mono font-bold"
-                value={friendReferralCode}
-                onChange={(e) => setFriendReferralCode(e.target.value.toUpperCase())}
-              />
-            </div>
-          )}
-
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-indigo-500/25 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full bg-[#1a1c4b] hover:bg-indigo-900 text-white font-black py-4 rounded-2xl transition-all shadow-lg shadow-indigo-900/20 disabled:bg-slate-300 disabled:shadow-none mt-2 text-sm tracking-wide"
           >
-            {loading ? (
-              <span className="inline-block animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
-            ) : isRegistering ? (
-              'Create Account'
-            ) : (
-              'Sign In to Portal'
-            )}
+            {loading ? 'SIGNING IN...' : 'SIGN IN'}
           </button>
         </form>
-      </div>
 
-      {/* Footer info */}
-      <p className="text-xs text-slate-400 mt-6 text-center">
-        Need assistance with an existing order? Contact staff at the front desk.
-      </p>
+        <p className="text-center mt-8 text-sm text-slate-500 font-medium">
+          Don't have an account?{' '}
+          <Link href="/register" className="text-[#1a1c4b] font-black hover:underline">
+            Register here
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

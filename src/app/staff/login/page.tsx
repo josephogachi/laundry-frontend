@@ -24,12 +24,15 @@ export default function StaffLoginPage() {
         password,
       });
 
-      // Laravel Sanctum typically returns the token here
       const token = response.data.token || response.data.access_token;
+      const user = response.data.user;
 
       if (token) {
         localStorage.setItem('auth_token', token);
-        router.push('/admin/services'); // Redirect to the new admin layout
+        if (user) {
+          localStorage.setItem('admin_user', JSON.stringify(user));
+        }
+        router.push('/admin/services'); // Redirect to admin panel
       } else {
         setError('Authentication failed: No token received from server.');
       }
@@ -38,7 +41,6 @@ export default function StaffLoginPage() {
       
       let errorMessage = 'Invalid credentials. Please try again.';
 
-      // Safely extract Laravel's error messages using Axios typings
       if (err instanceof AxiosError && err.response) {
         errorMessage = 
           err.response.data?.errors?.email?.[0] || 

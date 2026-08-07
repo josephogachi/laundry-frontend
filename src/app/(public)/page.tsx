@@ -206,7 +206,7 @@ export default function HomePage() {
                   <img key={i} src={src} className="w-10 h-10 rounded-full border-2 border-[#1a1c4b] shadow-sm object-cover" alt="Customer" />
                 ))}
               </div>
-              <p className="text-sm text-indigo-100 font-medium">Trusted by <span className="text-[#ffd500] font-bold">4,500+</span> locals</p>
+              <p className="text-sm text-indigo-100 font-medium">Trusted by <span className="text-[#ffd500] font-bold">300+</span> locals</p>
             </div>
           </div>
 

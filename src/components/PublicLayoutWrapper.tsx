@@ -35,9 +35,9 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
           {/* Logo Image Only (No Text) */}
           <Link href="/" className="flex items-center group py-2">
             {settings.logo_url ? (
-              <img src={settings.logo_url} alt="Logo" className="h-10 sm:h-12 w-auto object-contain group-hover:scale-105 transition-transform" />
+              <img src={settings.logo_url} alt="Logo" className="h-12 sm:h-16 w-auto object-contain group-hover:scale-105 transition-transform" />
             ) : (
-              <div className="w-10 h-10 bg-[#1a1c4b] rounded-xl flex items-center justify-center text-white font-black text-xl shadow-md group-hover:scale-105 transition-transform">
+              <div className="w-12 h-12 bg-[#1a1c4b] rounded-2xl flex items-center justify-center text-white font-black text-xl shadow-md group-hover:scale-105 transition-transform">
                 {businessName.substring(0, 2).toUpperCase()}
               </div>
             )}
@@ -116,7 +116,7 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
           <div className="md:col-span-1 space-y-4">
             <div className="flex items-center">
               {settings.logo_url ? (
-                <img src={settings.logo_url} alt="Logo" className="h-10 w-auto object-contain brightness-0 invert opacity-95" />
+                <img src={settings.logo_url} alt="Logo" className="h-20 w-auto object-contain brightness-0 invert opacity-95" />
               ) : (
                 <div className="w-10 h-10 bg-[#ffd500] text-[#1a1c4b] rounded-xl flex items-center justify-center font-black text-lg">
                   {businessName.substring(0, 2).toUpperCase()}

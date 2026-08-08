@@ -35,6 +35,7 @@ export default function StaffManagementPage() {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [branchId, setBranchId] = useState('');
+  const [role, setRole] = useState('frontdesk'); // Added role state
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -81,7 +82,7 @@ export default function StaffManagementPage() {
 
   const openCreateModal = () => {
     setEditingStaff(null);
-    setName(''); setEmail(''); setPhone(''); setPassword(''); setBranchId('');
+    setName(''); setEmail(''); setPhone(''); setPassword(''); setBranchId(''); setRole('frontdesk');
     setError(''); setSuccessMsg('');
     setModalOpen(true);
   };
@@ -91,6 +92,7 @@ export default function StaffManagementPage() {
     setName(user.name); setEmail(user.email); setPhone(user.phone || ''); 
     setPassword(''); // Keep blank unless resetting
     setBranchId(user.branch_id?.toString() || '');
+    setRole(user.role);
     setError(''); setSuccessMsg('');
     setModalOpen(true);
   };
@@ -100,7 +102,7 @@ export default function StaffManagementPage() {
     setSubmitting(true); setError(''); setSuccessMsg('');
 
     try {
-      const payload: any = { name, email, phone };
+      const payload: any = { name, email, phone, role };
       if (password) payload.password = password;
       if (currentUserRole === 'super_admin' && !editingStaff) {
         payload.branch_id = branchId;
@@ -176,6 +178,8 @@ export default function StaffManagementPage() {
                         <span className="bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-400 px-2.5 py-1 rounded-md text-[9px] font-black uppercase tracking-widest">System Controller</span>
                       ) : user.role === 'admin' ? (
                         <span className="bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-400 px-2.5 py-1 rounded-md text-[9px] font-black uppercase tracking-widest">Store Manager</span>
+                      ) : user.role === 'frontdesk' ? (
+                        <span className="bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400 px-2.5 py-1 rounded-md text-[9px] font-black uppercase tracking-widest">Frontdesk</span>
                       ) : (
                         <span className="bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300 px-2.5 py-1 rounded-md text-[9px] font-black uppercase tracking-widest">Staff</span>
                       )}
@@ -249,25 +253,46 @@ export default function StaffManagementPage() {
                 </div>
               </div>
 
-              {/* ONLY Super Admins see this branch selector during creation */}
-              {currentUserRole === 'super_admin' && !editingStaff && (
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Assign to Branch</label>
-                  <select required value={branchId} onChange={e => setBranchId(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
-                    <option value="">Select a branch...</option>
-                    {branches.map(b => (
-                      <option key={b.id} value={b.id}>{b.name} ({b.code})</option>
-                    ))}
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">System Role</label>
+                  <select required value={role} onChange={e => setRole(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                    {currentUserRole === 'super_admin' && <option value="admin">Store Manager</option>}
+                    <option value="frontdesk">Frontdesk Receptionist</option>
+                    <option value="staff">Operator / Rider (Staff)</option>
                   </select>
                 </div>
-              )}
-
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-                  {editingStaff ? 'Reset Password (Optional)' : 'Initial Password'}
-                </label>
-                <input type="text" required={!editingStaff} minLength={6} value={password} onChange={e => setPassword(e.target.value)} placeholder={editingStaff ? "Leave blank to keep current" : "Min 6 characters"} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                
+                {/* ONLY Super Admins see this branch selector during creation */}
+                {currentUserRole === 'super_admin' && !editingStaff ? (
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Assign to Branch</label>
+                    <select required value={branchId} onChange={e => setBranchId(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                      <option value="">Select a branch...</option>
+                      {branches.map(b => (
+                        <option key={b.id} value={b.id}>{b.name} ({b.code})</option>
+                      ))}
+                    </select>
+                  </div>
+                ) : (
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                      {editingStaff ? 'Reset Password' : 'Initial Password'}
+                    </label>
+                    <input type="password" required={!editingStaff} minLength={6} value={password} onChange={e => setPassword(e.target.value)} placeholder={editingStaff ? "Optional..." : "Min 6 chars"} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                )}
               </div>
+              
+              {/* If super admin creating a new user, they need both Branch and Password, rendering password here: */}
+              {currentUserRole === 'super_admin' && !editingStaff && (
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                    Initial Password
+                  </label>
+                  <input type="password" required minLength={6} value={password} onChange={e => setPassword(e.target.value)} placeholder="Min 6 chars" className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+              )}
 
               <div className="pt-4 flex justify-end gap-3">
                 <button type="button" onClick={() => setModalOpen(false)} className="px-5 py-3 rounded-xl font-bold text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">Cancel</button>

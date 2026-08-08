@@ -27,21 +27,35 @@ interface Order {
   items: OrderItem[];
 }
 
+interface CustomerProfile {
+  id: number;
+  name: string;
+  email: string | null;
+  phone: string;
+  loyalty_balance: number;
+  referral_code: string;
+  email_verified_at: string | null;
+}
+
 export default function CustomerDashboardPage() {
   const router = useRouter();
-  const [customer, setCustomer] = useState<any>(null);
+  const [customer, setCustomer] = useState<CustomerProfile | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
+  
+  // Verification Popup state
+  const [showVerificationModal, setShowVerificationModal] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendMsg, setResendMsg] = useState('');
 
   useEffect(() => {
-    const token = localStorage.getItem('customer_token');
+    const token = localStorage.getItem('auth_token') || localStorage.getItem('customer_token');
     if (!token) {
-      router.push('/customer/login');
+      router.push('/login');
       return;
     }
 
-    // Set token for this and all future requests
     api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
 
     const fetchDashboardData = async () => {
@@ -50,13 +64,20 @@ export default function CustomerDashboardPage() {
           api.get('/customer/me'),
           api.get('/customer/orders')
         ]);
-        setCustomer(profileRes.data);
+        
+        const profileData = profileRes.data;
+        setCustomer(profileData);
         setOrders(ordersRes.data);
+
+        // 🚨 Trigger professional popup if customer has an email but hasn't verified it yet
+        if (profileData.email && !profileData.email_verified_at) {
+          setShowVerificationModal(true);
+        }
       } catch (err) {
         console.error('Failed to load portal data', err);
-        // If unauthorized, token might be expired
+        localStorage.removeItem('auth_token');
         localStorage.removeItem('customer_token');
-        router.push('/customer/login');
+        router.push('/login');
       } finally {
         setLoading(false);
       }
@@ -66,9 +87,10 @@ export default function CustomerDashboardPage() {
   }, [router]);
 
   const handleLogout = () => {
+    localStorage.removeItem('auth_token');
     localStorage.removeItem('customer_token');
-    localStorage.removeItem('customer_user');
-    router.push('/customer/login');
+    localStorage.removeItem('customer_data');
+    router.push('/login');
   };
 
   const copyReferral = () => {
@@ -76,6 +98,19 @@ export default function CustomerDashboardPage() {
       navigator.clipboard.writeText(customer.referral_code);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    setResending(true);
+    setResendMsg('');
+    try {
+      await api.post('/customer/email/resend');
+      setResendMsg('Verification link resent successfully! Check your inbox.');
+    } catch (err: any) {
+      setResendMsg(err.response?.data?.message || 'Failed to resend link. Please try again.');
+    } finally {
+      setResending(false);
     }
   };
 
@@ -101,8 +136,49 @@ export default function CustomerDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-12">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-12 relative">
       
+      {/* 🚨 UNVERIFIED EMAIL POPUP MODAL */}
+      {showVerificationModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-md p-4">
+          <div className="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full p-8 shadow-2xl border border-slate-100 dark:border-slate-700 text-center animate-in fade-in zoom-in duration-200">
+            <div className="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-5 shadow-inner">
+              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+              </svg>
+            </div>
+            
+            <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-2">Verify Your Email</h2>
+            <p className="text-slate-500 dark:text-slate-400 text-sm mb-6 leading-relaxed">
+              Your account is active, but you need to verify your email address (<span className="font-bold text-slate-700 dark:text-slate-200">{customer?.email}</span>) to unlock full dashboard features and ensure order security.
+            </p>
+
+            {resendMsg && (
+              <div className="mb-6 bg-indigo-50 text-indigo-700 p-3.5 rounded-xl text-xs font-bold border border-indigo-100">
+                {resendMsg}
+              </div>
+            )}
+
+            <div className="space-y-3">
+              <button
+                onClick={handleResendVerification}
+                disabled={resending}
+                className="w-full bg-[#1a1c4b] hover:bg-indigo-900 text-white font-black py-3.5 rounded-xl transition-all shadow-md text-sm tracking-wide disabled:bg-slate-300"
+              >
+                {resending ? 'SENDING LINK...' : 'RESEND VERIFICATION LINK'}
+              </button>
+
+              <button
+                onClick={() => setShowVerificationModal(false)}
+                className="w-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold py-3.5 rounded-xl transition-all text-sm"
+              >
+                Continue Browsing
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Header with Request Pickup Button */}
       <header className="bg-indigo-600 pt-12 pb-24 px-6 text-white rounded-b-[40px] shadow-lg shadow-indigo-500/20">
         <div className="max-w-3xl mx-auto flex flex-col gap-6">
@@ -115,6 +191,7 @@ export default function CustomerDashboardPage() {
               type="button"
               onClick={handleLogout}
               className="p-2 bg-indigo-500 hover:bg-indigo-700 rounded-xl transition-colors"
+              title="Sign Out"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
             </button>
@@ -123,7 +200,7 @@ export default function CustomerDashboardPage() {
           {/* New Order Button */}
           <button 
             type="button"
-            onClick={() => router.push('/customer/new-order')}
+            onClick={() => router.push('/new-order')}
             className="w-full sm:w-auto bg-white text-indigo-600 font-black py-3.5 px-6 rounded-xl shadow-lg hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4"></path></svg>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AxiosError } from 'axios';
 import api from '@/lib/api';
@@ -95,6 +96,9 @@ export default function StaffLoginPage() {
               disabled={loading}
             />
           </div>
+          <Link href="/staff/forgot-password" className="text-sm text-blue-600 hover:underline">
+            Forgot Password?
+          </Link>
 
           <button
             type="submit"

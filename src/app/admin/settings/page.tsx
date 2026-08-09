@@ -27,7 +27,6 @@ export default function AdminSettingsPage() {
     setSettings({ ...settings, [e.target.name]: e.target.value });
   };
 
-  // This correctly captures the actual File object instead of a fake text path
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       setSettings({ ...settings, [e.target.name]: e.target.files[0] });
@@ -45,8 +44,6 @@ export default function AdminSettingsPage() {
         }
       });
 
-      // Axios handles FormData boundary headers automatically
-      // Force Axios to send as multipart data (bypassing api.ts global JSON settings)
       await api.post('/admin/settings', formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
@@ -106,6 +103,14 @@ export default function AdminSettingsPage() {
     },
   ];
 
+  // Safe preview resolver for images/files
+  const promoPreviewSrc = 
+    typeof settings.promo_banner_image === 'string' && settings.promo_banner_image 
+      ? settings.promo_banner_image 
+      : settings.promo_banner_file instanceof File 
+      ? URL.createObjectURL(settings.promo_banner_file) 
+      : null;
+
   return (
     <div className="w-full h-full pb-12">
       
@@ -126,10 +131,10 @@ export default function AdminSettingsPage() {
         </button>
       </div>
 
-      {/* Main Content Card - Fills Width */}
+      {/* Main Content Card */}
       <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col min-h-[70vh]">
         
-        {/* Horizontal Tabs Header - Dark Blue Sidebar Match */}
+        {/* Horizontal Tabs Header */}
         <div className="bg-slate-900 dark:bg-slate-950 rounded-t-xl overflow-x-auto hide-scrollbar border-b border-slate-800">
           <nav className="flex px-2" aria-label="Tabs">
             {tabs.map((tab) => (
@@ -219,36 +224,51 @@ export default function AdminSettingsPage() {
             {activeTab === 'promotions' && (
               <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
                 <div className="mb-6">
-                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">Scheduled Promotions</h2>
-                  <p className="text-sm text-slate-500">Manage the yellow promotion banner below the hero section.</p>
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">Promotional Banner (Homepage)</h2>
+                  <p className="text-sm text-slate-500">Upload a custom SVG or Animated GIF banner. Ideal design size: 1200x300px (4:1 aspect ratio).</p>
                 </div>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-50 dark:bg-slate-900/50 p-6 rounded-xl border border-slate-200 dark:border-slate-700">
-                  <div className="md:col-span-2">
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Banner Type</label>
+                <div className="space-y-6 bg-slate-50 dark:bg-slate-900/50 p-6 rounded-xl border border-slate-200 dark:border-slate-700">
+                  
+                  {/* Toggle Banner On/Off */}
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Banner Status</label>
                     <select name="promo_banner_type" value={settings.promo_banner_type || 'none'} onChange={handleChange} className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
-                      <option value="none">Disabled</option>
-                      <option value="discount">Discount Banner</option>
-                      <option value="holiday">Holiday Banner</option>
-                      <option value="freepickup">Free Pickup Banner</option>
+                      <option value="none">Disabled (Hidden)</option>
+                      <option value="active">Active (Display Banner)</option>
                     </select>
                   </div>
+
+                  {/* Banner File Upload / URL */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Start Date</label>
-                    <input type="datetime-local" name="promo_start_date" value={settings.promo_start_date || ''} onChange={handleChange} className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Upload Banner Graphic (SVG / GIF / PNG)</label>
+                    <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
+                      <input type="file" name="promo_banner_file" onChange={handleFileChange} accept="image/svg+xml,image/gif,image/png,image/jpeg" className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" />
+                      <span className="text-slate-400 text-sm font-medium">OR</span>
+                      <input name="promo_banner_image" value={settings.promo_banner_image || ''} onChange={handleChange} placeholder="Paste Image URL" className="flex-1 border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                    </div>
                   </div>
+
+                  {/* Click-Through Link */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">End Date</label>
-                    <input type="datetime-local" name="promo_end_date" value={settings.promo_end_date || ''} onChange={handleChange} className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Banner Click-Through Link (Where clicking the ad directs users)</label>
+                    <input name="promo_banner_link" value={settings.promo_banner_link || '/dashboard'} onChange={handleChange} placeholder="e.g. /dashboard or /services" className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
                   </div>
-                  <div className="md:col-span-2">
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Banner Text / Message</label>
-                    <input name="promo_banner_text" value={settings.promo_banner_text || ''} onChange={handleChange} placeholder="e.g. 20% off all dry cleaning this weekend!" className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
-                  </div>
-                  <div className="md:col-span-2">
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Call to Action Button Text</label>
-                    <input name="promo_button_text" value={settings.promo_button_text || ''} onChange={handleChange} placeholder="e.g. Claim Offer" className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
-                  </div>
+
+                  {/* Live Preview Box (Rendered conditionally to prevent empty src error) */}
+                  {promoPreviewSrc && (
+                    <div className="mt-4 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Banner Preview (Responsive Scale):</p>
+                      <div className="overflow-hidden rounded-lg bg-slate-950 flex justify-center p-2">
+                        <img 
+                          src={promoPreviewSrc} 
+                          alt="Banner Preview" 
+                          className="max-h-36 w-auto object-contain"
+                        />
+                      </div>
+                    </div>
+                  )}
+
                 </div>
               </div>
             )}
@@ -297,7 +317,7 @@ export default function AdminSettingsPage() {
                 <div className="space-y-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Header Call-to-Action Link</label>
-                    <input name="nav_cta_link" value={settings.nav_cta_link || '/customer/new-order'} onChange={handleChange} className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                    <input name="nav_cta_link" value={settings.nav_cta_link || '/dashboard'} onChange={handleChange} className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Footer Facebook Link</label>

@@ -12,18 +12,34 @@ interface Order {
   payment_status: string;
   total_amount: string;
   created_at: string;
+  tracking_barcode?: string;
+}
+
+interface CustomerUser {
+  id: number;
+  name: string;
+  phone: string;
+  email?: string | null;
+  email_verified_at?: string | null;
+  loyalty_balance?: number;
+  referral_code?: string;
 }
 
 export default function DashboardPage() {
   const router = useRouter();
-  const [user, setUser] = useState<{ name: string; phone: string } | null>(null);
+  const [user, setUser] = useState<CustomerUser | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [settings, setSettings] = useState<any>({});
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  
+  // Verification Modal State
+  const [showVerificationModal, setShowVerificationModal] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendMsg, setResendMsg] = useState('');
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    // 1. Check if the user is logged in
     const token = localStorage.getItem('auth_token');
     const userData = localStorage.getItem('customer_data');
 
@@ -32,17 +48,29 @@ export default function DashboardPage() {
       return;
     }
 
-    setUser(JSON.parse(userData));
+    const parsedUser = JSON.parse(userData);
+    setUser(parsedUser);
 
-    // 2. Fetch orders and site settings simultaneously
+    // Fetch fresh customer profile, orders, and settings simultaneously
     const fetchData = async () => {
       try {
-        const [ordersRes, settingsRes] = await Promise.all([
+        const [profileRes, ordersRes, settingsRes] = await Promise.all([
+          api.get('/customer/me'),
           api.get('/customer/orders'),
           api.get('/settings')
         ]);
+        
+        const freshUser = profileRes.data;
+        setUser(freshUser);
+        localStorage.setItem('customer_data', JSON.stringify(freshUser));
+
         setOrders(ordersRes.data);
         setSettings(settingsRes.data || {});
+
+        // Trigger verification popup modal if email exists but is not verified
+        if (freshUser.email && !freshUser.email_verified_at) {
+          setShowVerificationModal(true);
+        }
       } catch (error) {
         console.error('Failed to fetch dashboard data:', error);
       } finally {
@@ -65,18 +93,81 @@ export default function DashboardPage() {
     }
   };
 
+  const handleResendVerification = async () => {
+    setResending(true);
+    setResendMsg('');
+    try {
+      await api.post('/customer/email/resend');
+      setResendMsg('Verification link generated! Check your email inbox or local log file.');
+    } catch (err: any) {
+      setResendMsg(err.response?.data?.message || 'Failed to resend link. Please try again.');
+    } finally {
+      setResending(false);
+    }
+  };
+
+  const copyReferral = () => {
+    if (user?.referral_code) {
+      navigator.clipboard.writeText(user.referral_code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
   if (!user) return null;
 
   const businessName = settings.business_name || 'Fresh Mark';
-  const ctaLink = settings.nav_cta_link || '/dashboard/new';
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 font-sans selection:bg-[#ffd500] selection:text-[#1a1c4b]">
+    <div className="min-h-screen flex flex-col bg-slate-50 font-sans selection:bg-[#ffd500] selection:text-[#1a1c4b] relative">
       
+      {/* =========================================
+          🚨 UNVERIFIED EMAIL POPUP MODAL
+      ========================================= */}
+      {showVerificationModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-md p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl border border-slate-100 text-center animate-in fade-in zoom-in duration-200">
+            <div className="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-5 shadow-inner">
+              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+              </svg>
+            </div>
+            
+            <h2 className="text-2xl font-black text-[#1a1c4b] mb-2">Verify Your Email</h2>
+            <p className="text-slate-500 text-sm mb-6 leading-relaxed">
+              Your account is active, but you must verify your email address (<span className="font-bold text-slate-800">{user.email}</span>) to unlock full portal features and secure your rewards.
+            </p>
+
+            {resendMsg && (
+              <div className="mb-6 bg-indigo-50 text-indigo-700 p-3.5 rounded-xl text-xs font-bold border border-indigo-100">
+                {resendMsg}
+              </div>
+            )}
+
+            <div className="space-y-3">
+              <button
+                onClick={handleResendVerification}
+                disabled={resending}
+                className="w-full bg-[#1a1c4b] hover:bg-indigo-900 text-white font-black py-3.5 rounded-xl transition-all shadow-md text-sm tracking-wide disabled:bg-slate-300"
+              >
+                {resending ? 'SENDING LINK...' : 'RESEND VERIFICATION LINK'}
+              </button>
+
+              <button
+                onClick={() => setShowVerificationModal(false)}
+                className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3.5 rounded-xl transition-all text-sm"
+              >
+                Continue Browsing
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* =========================================
           UNIVERSAL HEADER
       ========================================= */}
-      <header className="sticky top-0 z-50 w-full bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-sm transition-all">
+      <header className="sticky top-0 z-40 w-full bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-sm transition-all">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
           
           <Link href="/" className="flex items-center group py-2">
@@ -167,8 +258,9 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Quick Analytics Summary */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
+        {/* Quick Analytics & Loyalty Summary */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+          
           <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
             <div>
               <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Orders</p>
@@ -191,17 +283,30 @@ export default function DashboardPage() {
             </div>
           </div>
 
+          {/* Loyalty Points Balance Card */}
           <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
             <div>
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Completed Orders</p>
-              <p className="text-3xl font-black text-emerald-600 mt-1">
-                {orders.filter(o => o.status === 'delivered').length}
-              </p>
+              <p className="text-xs font-bold text-emerald-600 uppercase tracking-wider">Loyalty Balance</p>
+              <p className="text-2xl font-black text-[#1a1c4b] mt-1">KES {Number(user.loyalty_balance || 0).toLocaleString()}</p>
             </div>
             <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center font-black">
               ✨
             </div>
           </div>
+
+          {/* Refer-a-Friend Card with Copy Feature */}
+          <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between relative overflow-hidden">
+            <div>
+              <p className="text-xs font-bold text-indigo-600 uppercase tracking-wider">Referral Code</p>
+              <div className="flex items-center justify-between mt-2 cursor-pointer" onClick={copyReferral} title="Click to copy">
+                <p className="text-xl font-black text-[#1a1c4b] tracking-widest">{user.referral_code || '------'}</p>
+                <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">
+                  {copied ? 'Copied!' : 'Copy'}
+                </span>
+              </div>
+            </div>
+          </div>
+
         </div>
 
         {/* Orders Section Card */}

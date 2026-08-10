@@ -37,7 +37,7 @@ export default function RegisterPage() {
       localStorage.setItem('auth_token', response.data.access_token);
       localStorage.setItem('customer_data', JSON.stringify(response.data.customer));
 
-      // Redirect to dashboard (which will instantly trap them in the verify-email page because they just registered)
+      // Redirect to dashboard
       router.push('/dashboard');
     } catch (err: any) {
       setError(
@@ -51,8 +51,8 @@ export default function RegisterPage() {
   };
 
   const handleGoogleLogin = () => {
-    // Redirect to Laravel backend Socialite Google OAuth endpoint
-    window.location.href = 'http://localhost:8080/api/auth/google';
+    // Redirect directly to your live production backend Socialite Google OAuth endpoint
+    window.location.href = 'https://api.freshmarkdrycleaners.co.ke/api/auth/google/redirect';
   };
 
   return (
@@ -144,9 +144,9 @@ export default function RegisterPage() {
             <input
               type="password"
               required
-              minLength={6}
+              minLength={8}
               className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5 text-sm focus:ring-2 focus:ring-[#1a1c4b] focus:bg-white outline-none transition-all font-medium text-slate-700 placeholder:text-slate-400"
-              placeholder="Minimum 6 characters"
+              placeholder="Minimum 8 characters"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />

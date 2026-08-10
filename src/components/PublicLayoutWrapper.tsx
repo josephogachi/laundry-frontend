@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import api from '@/lib/api';
+import CookieConsentBanner from '@/components/CookieConsentBanner';
 
 export default function PublicLayoutWrapper({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<any>({});
@@ -183,14 +184,9 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
               </li>
               <li className="flex items-center gap-3">
                 <svg className="w-5 h-5 text-[#ffd500] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                <span>{settings.contact_email || 'info@freshmark.co.ke'}</span>
+                <span>{settings.contact_email || 'info@freshmarkdrycleaners.co.ke'}</span>
               </li>
-              {settings.business_reg_no && (
-                <li className="flex items-center gap-3 opacity-80 pt-2">
-                  <svg className="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                  <span>Reg No: {settings.business_reg_no}</span>
-                </li>
-              )}
+              
             </ul>
           </div>
         </div>
@@ -204,6 +200,9 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
           </div>
         </div>
       </footer>
+
+      {/* Cookie Consent Popup */}
+      <CookieConsentBanner />
     </div>
   );
 }

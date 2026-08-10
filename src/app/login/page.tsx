@@ -35,8 +35,8 @@ export default function LoginPage() {
   };
 
   const handleGoogleLogin = () => {
-    // Redirect to Laravel backend Socialite Google OAuth endpoint
-    window.location.href = 'http://localhost:8080/api/auth/google';
+    // Redirect directly to your live production backend Socialite Google OAuth endpoint
+    window.location.href = 'https://api.freshmarkdrycleaners.co.ke/api/auth/google/redirect';
   };
 
   return (

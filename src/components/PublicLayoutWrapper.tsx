@@ -7,6 +7,7 @@ import api from '@/lib/api';
 export default function PublicLayoutWrapper({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<any>({});
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
     const fetchSettings = async () => {
@@ -17,11 +18,19 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
         console.error('Failed to load layout settings', err);
       }
     };
+    
     fetchSettings();
+
+    // Check if the user is currently authenticated
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('auth_token');
+      setIsLoggedIn(!!token);
+    }
   }, []);
 
-  const businessName = settings.business_name || 'Decale Laundry';
-  const ctaLink = settings.nav_cta_link || '/customer/new-order';
+  const businessName = settings.business_name || 'Freshmark Dry Cleaners';
+  // Route to the dashboard if logged in, otherwise direct to the login page
+  const ctaLink = isLoggedIn ? '/customer/new-order' : '/login';
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 selection:bg-[#ffd500] selection:text-[#1a1c4b]">
@@ -88,7 +97,7 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
               <Link href="/pricing" onClick={() => setMobileMenuOpen(false)} className="py-2.5 px-3 rounded-xl hover:bg-slate-50 hover:text-[#1a1c4b] transition-colors">Pricing</Link>
               <Link href="/contact" onClick={() => setMobileMenuOpen(false)} className="py-2.5 px-3 rounded-xl hover:bg-slate-50 hover:text-[#1a1c4b] transition-colors">Contact</Link>
               <div className="pt-3 border-t border-slate-100">
-                <Link href="/customer/login" onClick={() => setMobileMenuOpen(false)} className="py-2.5 px-3 rounded-xl hover:bg-slate-50 hover:text-[#1a1c4b] flex items-center gap-3 transition-colors">
+                <Link href="/login" onClick={() => setMobileMenuOpen(false)} className="py-2.5 px-3 rounded-xl hover:bg-slate-50 hover:text-[#1a1c4b] flex items-center gap-3 transition-colors">
                   <svg className="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
                   Customer Account Login
                 </Link>
@@ -160,7 +169,7 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
               <li><Link href="/" className="hover:text-white transition-colors">About Us</Link></li>
               <li><Link href="/pricing" className="hover:text-white transition-colors">Pricing Info</Link></li>
               <li><Link href="/contact" className="hover:text-white transition-colors">Contact Support</Link></li>
-              <li><Link href="/customer/login" className="hover:text-white transition-colors">Customer Portal</Link></li>
+              <li><Link href="/login" className="hover:text-white transition-colors">Customer Portal</Link></li>
             </ul>
           </div>
 
@@ -190,8 +199,8 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
         <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 border-t border-indigo-950 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-indigo-100/60 relative z-10">
           <p>&copy; {new Date().getFullYear()} {businessName}. All rights reserved.</p>
           <div className="flex gap-6">
-            <a href={settings.terms_conditions_pdf || '#'} className="hover:text-white transition-colors">Terms & Conditions</a>
-            <a href={settings.company_profile_pdf || '#'} className="hover:text-white transition-colors">Privacy Policy</a>
+            <Link href="/terms-and-conditions" className="hover:text-white transition-colors">Terms & Conditions</Link>
+            <Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link>
           </div>
         </div>
       </footer>

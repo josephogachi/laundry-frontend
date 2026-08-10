@@ -97,7 +97,7 @@ function ResetPasswordForm() {
             <input
               type="password"
               required
-              minLength={6}
+              minLength={8} // Upgraded to 8 to match the Laravel backend
               className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5 text-sm focus:ring-2 focus:ring-[#1a1c4b] focus:bg-white outline-none transition-all font-medium text-slate-700 placeholder:text-slate-400"
               placeholder="••••••••"
               value={password}
@@ -111,7 +111,7 @@ function ResetPasswordForm() {
             <input
               type="password"
               required
-              minLength={6}
+              minLength={8} // Upgraded to 8 to match the Laravel backend
               className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5 text-sm focus:ring-2 focus:ring-[#1a1c4b] focus:bg-white outline-none transition-all font-medium text-slate-700 placeholder:text-slate-400"
               placeholder="••••••••"
               value={passwordConfirmation}

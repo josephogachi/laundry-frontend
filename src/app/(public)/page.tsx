@@ -168,123 +168,141 @@ export default function HomePage() {
       `}} />
 
       {/* =========================================
-          1. HERO & SMART BOOKING WIDGET
+        {/* =========================================
+          1. IMMERSIVE MASTERPIECE HERO & BOOKING WIDGET
       ========================================= */}
-      <section className="relative bg-[#1a1c4b] pt-14 pb-24 md:pt-20 md:pb-32 overflow-hidden">
+      <section className="relative bg-[#1a1c4b] pt-24 pb-32 lg:pt-32 lg:pb-44 overflow-hidden">
+        {/* Dynamic Background Image Overlay & Atmospheric Glows */}
         <div
-          className="absolute inset-0 bg-cover bg-center opacity-25 mix-blend-overlay"
+          className="absolute inset-0 bg-cover bg-center opacity-25 mix-blend-overlay scale-105 transition-transform duration-1000"
           style={{ backgroundImage: `url('${siteContent.hero_media_url || 'https://images.unsplash.com/photo-1582735689146-28114f885be9?q=80&w=2000&auto=format&fit=crop'}')` }}
         ></div>
-        <div className="absolute top-0 right-0 w-[420px] h-[420px] bg-indigo-500/20 rounded-full blur-[110px] pointer-events-none"></div>
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-indigo-600/20 rounded-full blur-[140px] pointer-events-none"></div>
+        <div className="absolute bottom-0 right-0 w-[450px] h-[450px] bg-[#ffd500]/10 rounded-full blur-[120px] pointer-events-none"></div>
 
-        <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center gap-12 lg:gap-16 z-10">
+        <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-16 z-10">
 
-          <div className="w-full lg:w-1/2 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 py-1.5 px-4 rounded-full bg-white/10 border border-white/20 mb-6 backdrop-blur-sm">
-              <span className="w-2 h-2 rounded-full bg-[#ffd500] animate-pulse"></span>
-              <span className="text-white/90 text-xs font-semibold tracking-wide">Fast &amp; reliable laundry</span>
-            </div>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.1] mb-6">
-              Your clothes,{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#ffd500] to-yellow-200">perfectly clean.</span>
+          {/* Left Column: Grand CMS-Driven Typography */}
+          <div className="w-full lg:w-7/12 text-center lg:text-left space-y-6">
+            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black text-white tracking-tight leading-[1.08]">
+              {siteContent.hero_heading_1 || 'Your clothes,'}{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#ffd500] via-yellow-200 to-amber-300">
+                {siteContent.hero_heading_2 || 'perfectly clean.'}
+              </span>
             </h1>
-            <p className="text-base sm:text-lg text-indigo-100/90 mb-8 max-w-xl mx-auto lg:mx-0 leading-relaxed">
-              Tap the button, tell us where you are, and we&apos;ll handle the rest. Fresh, folded, and delivered straight to your door in Kitengela.
+            <p className="text-lg sm:text-xl text-indigo-100/90 max-w-2xl mx-auto lg:mx-0 font-normal leading-relaxed">
+              {siteContent.hero_description || 'Tap the button, tell us where you are, and we\'ll handle the rest. Fresh, folded, and delivered straight to your door in Kitengela.'}
             </p>
-            <div className="flex items-center justify-center lg:justify-start gap-3">
-              <div className="flex -space-x-3">
-                {trustedAvatars.map((src, i) => (
-                  <img key={i} src={src} className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-[#1a1c4b] shadow-sm object-cover" alt="Customer" />
-                ))}
-              </div>
-              <p className="text-sm text-indigo-100">Trusted by <span className="text-[#ffd500] font-bold">300+</span> locals</p>
-            </div>
           </div>
 
-          <div className="w-full lg:w-1/2 max-w-lg mx-auto lg:mx-0">
-            <div className="bg-white rounded-3xl shadow-2xl shadow-black/20 p-6 sm:p-8 relative">
-              <div className="flex items-center gap-3 mb-6 border-b border-slate-100 pb-6">
-                <div className="w-11 h-11 bg-indigo-50 rounded-2xl flex items-center justify-center text-[#1a1c4b] shrink-0">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+          {/* Right Column: Re-imagined Sleek Smart Booking Widget */}
+          <div className="w-full lg:w-5/12 max-w-md mx-auto lg:mx-0">
+            <div className="bg-white/95 backdrop-blur-xl rounded-[32px] shadow-[0_20px_50px_rgba(0,0,0,0.3)] p-6 sm:p-8 border border-white/20 relative">
+              
+              {/* Widget Header */}
+              <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-[#1a1c4b] text-[#ffd500] rounded-2xl flex items-center justify-center shadow-md">
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-black text-[#1a1c4b]">Smart Booking</h2>
+                    <p className="text-slate-400 text-xs font-bold uppercase tracking-wider mt-0.5">Kitengela Express Service</p>
+                  </div>
                 </div>
-                <div>
-                  <h2 className="text-xl font-bold text-[#1a1c4b] leading-none">Smart Booking</h2>
-                  <p className="text-slate-500 text-xs font-medium mt-1">Kitengela delivery zone</p>
-                </div>
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">
+                  Live Zone
+                </span>
               </div>
 
-              <form onSubmit={handleOrderSubmit} className="space-y-5">
+              {/* Booking Form */}
+              <form onSubmit={handleOrderSubmit} className="space-y-4">
+                
+                {/* Location Detection Button */}
                 <div>
                   <button
                     type="button"
                     onClick={handleDetectLocation}
                     disabled={locating}
-                    className={`w-full rounded-2xl p-4 transition-colors ${
+                    className={`w-full rounded-2xl py-4 px-4 transition-all font-bold text-sm shadow-sm flex items-center justify-center gap-2.5 ${
                       distanceKm !== null
                         ? isOutOfZone
                           ? 'bg-red-50 border border-red-200 text-red-700'
                           : 'bg-emerald-50 border border-emerald-200 text-emerald-800'
-                        : 'bg-[#1a1c4b] hover:bg-indigo-900 border border-transparent text-white'
+                        : 'bg-[#1a1c4b] hover:bg-indigo-900 text-white shadow-indigo-950/20 hover:-translate-y-0.5'
                     }`}
                   >
-                    <div className="flex items-center justify-center gap-2.5">
-                      {locating ? (
-                        <>
-                          <svg className="animate-spin w-5 h-5" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                          <span className="font-semibold text-sm">Locating you&hellip;</span>
-                        </>
-                      ) : distanceKm !== null ? (
-                        <>
-                          {isOutOfZone ? (
-                            <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-                          ) : (
-                            <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"></path></svg>
-                          )}
-                          <span className="font-semibold text-sm">
-                            {isOutOfZone ? `Outside our zone (${distanceKm}km away)` : `You're in range (${distanceKm}km away)`}
-                          </span>
-                        </>
-                      ) : (
-                        <>
-                          <span className="relative flex h-2.5 w-2.5">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#ffd500] opacity-75"></span>
-                            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#ffd500]"></span>
-                          </span>
-                          <span className="font-semibold text-sm">Detect my location</span>
-                        </>
-                      )}
-                    </div>
+                    {locating ? (
+                      <>
+                        <svg className="animate-spin w-5 h-5 text-current" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                        <span>Detecting your location...</span>
+                      </>
+                    ) : distanceKm !== null ? (
+                      <>
+                        {isOutOfZone ? (
+                          <svg className="w-5 h-5 text-red-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        ) : (
+                          <svg className="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                        )}
+                        <span>
+                          {isOutOfZone ? `Outside delivery zone (${distanceKm}km)` : `In service range (${distanceKm}km)`}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="relative flex h-3 w-3">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#ffd500] opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-3 w-3 bg-[#ffd500]"></span>
+                        </span>
+                        <span>Detect My GPS Location</span>
+                      </>
+                    )}
                   </button>
-                  {locationError && <p className="text-red-500 text-xs mt-2 font-medium text-center">{locationError}</p>}
+                  {locationError && (
+                    <p className="text-red-500 text-xs mt-1.5 font-semibold text-center">{locationError}</p>
+                  )}
                 </div>
 
-                <div className="grid grid-cols-1 gap-4">
+                {/* Pickup Time & Address Input Group */}
+                <div className="space-y-3">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-500 mb-1.5 ml-0.5">Pickup time</label>
+                    <label className="block text-xs font-black text-slate-500 uppercase tracking-wider mb-1.5 ml-1">Pickup Time</label>
                     <input
-                      type="datetime-local" required
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#1a1c4b] focus:border-transparent outline-none text-slate-700 font-medium transition-shadow"
-                      value={pickupDate} onChange={e => setPickupDate(e.target.value)}
+                      type="datetime-local" 
+                      required
+                      className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#1a1c4b] focus:border-transparent outline-none text-slate-700 font-semibold transition-all"
+                      value={pickupDate} 
+                      onChange={e => setPickupDate(e.target.value)}
                     />
                   </div>
+
                   <div>
-                    <label className="block text-xs font-semibold text-slate-500 mb-1.5 ml-0.5">Address details</label>
+                    <label className="block text-xs font-black text-slate-500 uppercase tracking-wider mb-1.5 ml-1">Delivery Address</label>
                     <input
-                      type="text" placeholder="e.g. Total Station, House 4B" required
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#1a1c4b] focus:border-transparent outline-none text-slate-700 font-medium transition-shadow placeholder:font-normal placeholder:text-slate-400"
-                      value={pickupAddress} onChange={e => setPickupAddress(e.target.value)}
+                      type="text" 
+                      placeholder="e.g. Total Station, House 4B" 
+                      required
+                      className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#1a1c4b] focus:border-transparent outline-none text-slate-700 font-semibold transition-all placeholder:font-normal placeholder:text-slate-400"
+                      value={pickupAddress} 
+                      onChange={e => setPickupAddress(e.target.value)}
                     />
                   </div>
                 </div>
 
+                {/* Submit CTA Button */}
                 <button
                   type="submit"
                   disabled={isOutOfZone || distanceKm === null}
-                  className={`w-full font-bold py-3.5 rounded-xl transition-all text-sm ${isOutOfZone || distanceKm === null ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-[#ffd500] hover:bg-yellow-400 text-[#1a1c4b] shadow-lg shadow-yellow-500/20 hover:-translate-y-0.5'}`}
+                  className={`w-full font-black py-4 rounded-2xl transition-all text-sm tracking-wide shadow-lg ${
+                    isOutOfZone || distanceKm === null 
+                      ? 'bg-slate-100 text-slate-400 cursor-not-allowed shadow-none' 
+                      : 'bg-[#ffd500] hover:bg-yellow-400 text-[#1a1c4b] shadow-yellow-500/20 hover:-translate-y-0.5'
+                  }`}
                 >
-                  {isOutOfZone ? 'Cannot deliver here' : distanceKm === null ? 'Verify location first' : 'Confirm pickup request'}
+                  {isOutOfZone ? 'OUTSIDE DELIVERY ZONE' : distanceKm === null ? 'VERIFY LOCATION TO PROCEED' : 'CONFIRM PICKUP REQUEST'}
                 </button>
               </form>
+
             </div>
           </div>
 
@@ -293,23 +311,26 @@ export default function HomePage() {
 
       {/* =========================================
      {/* =========================================
+        {/* =========================================
           2. DYNAMIC PROMO BANNER (Floating Design)
       ========================================= */}
       {siteContent.promo_banner_type === 'active' && siteContent.promo_banner_image && (
-        <section className="relative z-30 w-full -mt-12 sm:-mt-20 md:-mt-28 -mb-12 sm:-mb-16 md:-mb-24 pointer-events-none">
+        <section className="relative z-30 w-full -mt-14 sm:-mt-20 md:-mt-28 mb-16 sm:mb-24 pointer-events-none">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 pointer-events-auto">
             <Link 
               href={siteContent.promo_banner_link || '/login'}
-              className="block w-full relative rounded-2xl md:rounded-3xl shadow-[0_20px_50px_rgb(0,0,0,0.3)] overflow-hidden bg-transparent cursor-pointer hover:-translate-y-1 hover:shadow-[0_25px_60px_rgb(0,0,0,0.4)] transition-all duration-300"
+              className="block w-full relative rounded-2xl md:rounded-3xl shadow-[0_20px_50px_rgb(0,0,0,0.3)] overflow-hidden bg-[#0a0c27] cursor-pointer hover:-translate-y-1.5 hover:shadow-[0_25px_60px_rgb(0,0,0,0.4)] transition-all duration-300 border border-white/10"
             >
               <img 
                 src={
                   siteContent.promo_banner_image.startsWith('http') 
                     ? siteContent.promo_banner_image 
-                    : `http://localhost:8000/storage/${siteContent.promo_banner_image}`
+                    // CRITICAL: Pointing to the live server storage, not localhost!
+                    : `https://api.freshmarkdrycleaners.co.ke/storage/${siteContent.promo_banner_image}`
                 } 
                 alt="Special Promotion" 
-                className="w-full h-auto max-h-[150px] sm:max-h-[220px] md:max-h-[280px] object-cover mx-auto block"
+                // CRITICAL: min-h-[120px] prevents the image from becoming a thin sliver on mobile!
+                className="w-full h-auto min-h-[120px] sm:min-h-[160px] md:max-h-[280px] object-cover object-center mx-auto block"
                 onError={(e) => {
                   console.error("Failed to load banner image:", siteContent.promo_banner_image);
                   e.currentTarget.parentElement!.style.display = 'none';
@@ -319,6 +340,7 @@ export default function HomePage() {
           </div>
         </section>
       )}
+    
 
       {/* =========================================
           3. PREMIUM DELIVERY SECTION (White BG, Static Enlarged Bike)

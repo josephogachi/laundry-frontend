@@ -103,7 +103,6 @@ export default function AdminSettingsPage() {
     },
   ];
 
-  // Safe preview resolver for images/files
   const promoPreviewSrc = 
     typeof settings.promo_banner_image === 'string' && settings.promo_banner_image 
       ? settings.promo_banner_image 
@@ -255,7 +254,7 @@ export default function AdminSettingsPage() {
                     <input name="promo_banner_link" value={settings.promo_banner_link || '/dashboard'} onChange={handleChange} placeholder="e.g. /dashboard or /services" className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
                   </div>
 
-                  {/* Live Preview Box (Rendered conditionally to prevent empty src error) */}
+                  {/* Live Preview Box */}
                   {promoPreviewSrc && (
                     <div className="mt-4 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                       <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Banner Preview (Responsive Scale):</p>

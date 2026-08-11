@@ -77,6 +77,7 @@ export default function CustomerDashboardPage() {
         console.error('Failed to load portal data', err);
         localStorage.removeItem('auth_token');
         localStorage.removeItem('customer_token');
+        localStorage.removeItem('customer_data');
         router.push('/login');
       } finally {
         setLoading(false);
@@ -106,7 +107,7 @@ export default function CustomerDashboardPage() {
     setResendMsg('');
     try {
       await api.post('/customer/email/resend');
-      setResendMsg('Verification link generated! Check your Laravel storage/logs/laravel.log file.');
+      setResendMsg('Verification link generated! Check your email inbox or local log file.');
     } catch (err: any) {
       setResendMsg(err.response?.data?.message || 'Failed to resend link. Please try again.');
     } finally {
@@ -115,9 +116,14 @@ export default function CustomerDashboardPage() {
   };
 
   const getProgressStep = (status: string) => {
-    const steps = ['received', 'washing', 'drying', 'ironing', 'ready', 'delivered'];
-    const current = steps.indexOf(status.toLowerCase());
-    return current >= 0 ? current : 0;
+    const normalized = status.toLowerCase();
+    if (normalized === 'received') return 0;
+    if (normalized === 'washing') return 1;
+    if (normalized === 'drying') return 2;
+    if (normalized === 'ironing') return 3;
+    if (normalized.includes('ready')) return 4;
+    if (normalized === 'delivered') return 5;
+    return 0;
   };
 
   const activeOrders = orders.filter(o => o.status !== 'delivered' && o.status !== 'cancelled');
@@ -135,7 +141,7 @@ export default function CustomerDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-12 relative">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-12 relative font-sans">
       
       {/* 🚨 UNVERIFIED EMAIL POPUP MODAL */}
       {showVerificationModal && (
@@ -149,7 +155,7 @@ export default function CustomerDashboardPage() {
             
             <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-2">Verify Your Email</h2>
             <p className="text-slate-500 dark:text-slate-400 text-sm mb-6 leading-relaxed">
-              Your account is active, but you need to verify your email address (<span className="font-bold text-slate-700 dark:text-slate-200">{customer?.email}</span>). Check your local log file to click your verification link!
+              Your account is active, but you need to verify your email address (<span className="font-bold text-slate-700 dark:text-slate-200">{customer?.email}</span>). Check your inbox or system logs to complete verification.
             </p>
 
             {resendMsg && (
@@ -160,6 +166,7 @@ export default function CustomerDashboardPage() {
 
             <div className="space-y-3">
               <button
+                type="button"
                 onClick={handleResendVerification}
                 disabled={resending}
                 className="w-full bg-[#1a1c4b] hover:bg-indigo-900 text-white font-black py-3.5 rounded-xl transition-all shadow-md text-sm tracking-wide disabled:bg-slate-300"
@@ -168,6 +175,7 @@ export default function CustomerDashboardPage() {
               </button>
 
               <button
+                type="button"
                 onClick={() => setShowVerificationModal(false)}
                 className="w-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold py-3.5 rounded-xl transition-all text-sm"
               >
@@ -221,7 +229,7 @@ export default function CustomerDashboardPage() {
           {/* Loyalty Balance Card */}
           <div className="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700">
             <p className="text-xs font-bold text-emerald-600 uppercase tracking-wider">Loyalty Points Balance</p>
-            <p className="text-3xl font-black text-slate-900 dark:text-white mt-1">KES {Number(customer?.loyalty_balance || 0).toLocaleString()}</p>
+            <p className="text-3xl font-black text-slate-900 dark:text-white mt-1">{Number(customer?.loyalty_balance || 0).toLocaleString()} pts</p>
           </div>
 
           {/* Refer-a-Friend Card */}
@@ -261,7 +269,7 @@ export default function CustomerDashboardPage() {
                   </div>
                   <div className="text-right">
                     <span className="bg-indigo-50 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400 text-xs px-2.5 py-1 rounded-lg font-bold uppercase tracking-wider">
-                      {order.status}
+                      {order.status.replace(/_/g, ' ')}
                     </span>
                     <p className="font-black text-slate-900 dark:text-white mt-2">KES {Number(order.total_amount).toLocaleString()}</p>
                   </div>
@@ -291,9 +299,9 @@ export default function CustomerDashboardPage() {
                 </div>
 
                 {/* Barcode if Ready */}
-                {order.status === 'ready' && (
+                {order.status.includes('ready') && (
                   <div className="p-5 border-t border-dashed border-slate-200 dark:border-slate-700 bg-emerald-50 dark:bg-emerald-900/10 flex flex-col items-center justify-center">
-                    <p className="text-xs font-bold text-emerald-600 uppercase mb-2">Scan at Front Desk for Pickup</p>
+                    <p className="text-xs font-bold text-emerald-600 uppercase mb-2">Scan at Front Desk for Pickup / Delivery</p>
                     <div className="bg-white p-2 rounded-lg">
                       <Barcode value={order.tracking_barcode} width={1.8} height={50} fontSize={14} displayValue={true} />
                     </div>

@@ -109,20 +109,20 @@ export default function AdminOverviewPage() {
     }
   };
 
-  if (loading) return <div className="py-10 text-slate-500 dark:text-slate-400 animate-pulse font-bold flex items-center gap-3"><div className="w-5 h-5 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div> Loading overview...</div>;
-  if (!data) return <div className="py-10 text-red-500 font-bold">Failed to load dashboard data.</div>;
+  if (loading) return <div className="py-12 flex justify-center items-center text-slate-500 font-bold gap-3"><div className="w-6 h-6 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div> Loading dashboard...</div>;
+  if (!data) return <div className="py-10 text-center text-red-500 font-bold">Failed to load dashboard data.</div>;
 
   const getStatusColor = (status: string) => {
     switch (status?.toLowerCase()) {
-      case 'pending': return 'bg-amber-100 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400 border-amber-200 dark:border-amber-500/20';
+      case 'pending': return 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400';
       case 'washing': 
-      case 'processing': return 'bg-blue-100 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400 border-blue-200 dark:border-blue-500/20';
+      case 'processing': return 'bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400';
       case 'ready_for_pickup':
       case 'ready_for_delivery':
-      case 'ready': return 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-400 border-indigo-200 dark:border-indigo-500/20';
+      case 'ready': return 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400';
       case 'delivered': 
-      case 'completed': return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20';
-      default: return 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-400 border-slate-200 dark:border-slate-700';
+      case 'completed': return 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400';
+      default: return 'bg-slate-50 text-slate-600 dark:bg-slate-800 dark:text-slate-400';
     }
   };
 
@@ -132,211 +132,242 @@ export default function AdminOverviewPage() {
   };
 
   return (
-    <div className="w-full flex flex-col gap-8 font-sans pb-12">
+    <div className="w-full flex flex-col gap-8 font-sans pb-12 bg-[#FAFBFF] dark:bg-slate-900 min-h-screen">
       
       {/* Welcome Header */}
-      <div>
-        <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Overview</h2>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Here is what is happening at the shop today.</p>
+      <div className="flex justify-between items-end">
+        <div>
+          <h2 className="text-3xl font-black text-[#1a1c4b] dark:text-white tracking-tight">Dashboard</h2>
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">Here is what is happening at the shop today.</p>
+        </div>
       </div>
 
-      {/* Top Metrics Grid */}
+      {/* Top Metrics Grid (Inspired by the classic white cards with soft shadows) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         
         {/* Today's Revenue */}
-        <div className="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 relative overflow-hidden group">
-          <div className="absolute -right-6 -top-6 text-emerald-50 dark:text-emerald-500/5 group-hover:scale-110 transition-transform duration-500">
-            <svg className="w-32 h-32" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1.41 16.09V20h-2.67v-1.93c-1.71-.36-3.11-1.36-3.11-2.92v-.03c0-1.28 1.05-2.32 2.92-2.82l2.64-.7c1.37-.36 1.83-.81 1.83-1.46 0-.85-.8-1.33-1.88-1.33-1.12 0-2.02.48-2.12 1.39H8.48c.11-1.92 1.62-2.9 3.44-3.32V5h2.67v1.89c1.69.37 2.9 1.45 2.9 2.96v.03c0 1.28-1 2.27-2.95 2.76l-2.61.69c-1.4.37-1.86.86-1.86 1.54 0 .86.83 1.38 1.95 1.38 1.21 0 2.19-.53 2.33-1.49h2.52c-.17 1.9-1.68 2.94-3.46 3.33z"/></svg>
+        <div className="bg-white dark:bg-slate-800 p-6 rounded-[1.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-none flex items-center gap-5 transition-transform hover:-translate-y-1 duration-300">
+          <div className="w-14 h-14 rounded-full bg-amber-50 dark:bg-amber-500/10 flex items-center justify-center text-amber-500 flex-shrink-0">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
           </div>
-          <div className="relative z-10">
-            <p className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Today's Revenue</p>
-            <p className="text-3xl font-black text-slate-900 dark:text-white mt-2 tabular-nums">
+          <div>
+            <p className="text-2xl font-black text-[#1a1c4b] dark:text-white leading-tight tracking-tight tabular-nums">
               KES {Number(data.metrics.today_revenue || 0).toLocaleString()}
             </p>
-            <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-2">
-              Month: KES {Number(data.metrics.month_revenue || 0).toLocaleString()}
+            <p className="text-xs font-bold text-slate-400 mt-1 uppercase tracking-wider flex items-center gap-1.5">
+              Today's Revenue
+              <span className="text-emerald-500 flex items-center text-[10px]">
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+              </span>
             </p>
           </div>
         </div>
 
-        {/* This Month's Profit / Expenses */}
-        <div className="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 relative overflow-hidden">
-          <div className="relative z-10">
-            <p className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Month Net Profit</p>
-            <p className={`text-3xl font-black mt-2 tabular-nums ${data.metrics.month_profit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+        {/* Month Net Profit */}
+        <div className="bg-white dark:bg-slate-800 p-6 rounded-[1.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-none flex items-center gap-5 transition-transform hover:-translate-y-1 duration-300">
+          <div className="w-14 h-14 rounded-full bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center text-emerald-500 flex-shrink-0">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+          </div>
+          <div>
+            <p className="text-2xl font-black text-[#1a1c4b] dark:text-white leading-tight tracking-tight tabular-nums">
               KES {Number(data.metrics.month_profit || 0).toLocaleString()}
             </p>
-            <p className="text-xs font-bold text-slate-500 dark:text-slate-400 mt-2">
-              Expenses: <span className="text-red-500">KES {Number(data.metrics.month_expenses || 0).toLocaleString()}</span>
-            </p>
+            <p className="text-xs font-bold text-slate-400 mt-1 uppercase tracking-wider">Month Net Profit</p>
           </div>
         </div>
 
         {/* Active Orders */}
-        <div className="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
-          <p className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Active Orders</p>
-          <p className="text-3xl font-black text-slate-900 dark:text-white mt-2 tabular-nums">
-            {data.metrics.active_orders || 0}
-          </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-2">Currently processing in system</p>
+        <div className="bg-white dark:bg-slate-800 p-6 rounded-[1.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-none flex items-center gap-5 transition-transform hover:-translate-y-1 duration-300">
+          <div className="w-14 h-14 rounded-full bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center text-blue-500 flex-shrink-0">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+          </div>
+          <div>
+            <p className="text-2xl font-black text-[#1a1c4b] dark:text-white leading-tight tracking-tight tabular-nums">
+              {data.metrics.active_orders || 0}
+            </p>
+            <p className="text-xs font-bold text-slate-400 mt-1 uppercase tracking-wider">Active Orders</p>
+          </div>
         </div>
 
         {/* Ready for Pickup */}
-        <div className="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
-          <p className="text-sm font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Ready for Pickup</p>
-          <p className="text-3xl font-black text-slate-900 dark:text-white mt-2 tabular-nums">
-            {data.metrics.ready_orders || (data.orders_by_status?.['ready_for_pickup'] || 0)}
-          </p>
-          <p className="text-xs text-indigo-600 dark:text-indigo-400 font-bold mt-2 flex items-center gap-1">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7"></path></svg>
-            Awaiting customer collection
-          </p>
+        <div className="bg-white dark:bg-slate-800 p-6 rounded-[1.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-none flex items-center gap-5 transition-transform hover:-translate-y-1 duration-300">
+          <div className="w-14 h-14 rounded-full bg-indigo-50 dark:bg-indigo-500/10 flex items-center justify-center text-indigo-500 flex-shrink-0">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          </div>
+          <div>
+            <p className="text-2xl font-black text-[#1a1c4b] dark:text-white leading-tight tracking-tight tabular-nums">
+              {data.metrics.ready_orders || (data.orders_by_status?.['ready_for_pickup'] || 0)}
+            </p>
+            <p className="text-xs font-bold text-slate-400 mt-1 uppercase tracking-wider">Ready for Pickup</p>
+          </div>
         </div>
+
       </div>
 
       {/* Middle Analytics Section (Top Items & Customer CRM) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Top Items Progress Bars */}
-        <div className="lg:col-span-2 bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
-          <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider mb-5">Top Ordered Services</h3>
-          <div className="space-y-4">
+        
+        {/* Top Ordered Services */}
+        <div className="lg:col-span-2 bg-white dark:bg-slate-800 p-8 rounded-[1.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-none">
+          <h3 className="text-base font-black text-[#1a1c4b] dark:text-white mb-6">Top Ordered Services</h3>
+          <div className="space-y-5">
             {data.top_items && data.top_items.length > 0 ? data.top_items.map((item, index) => {
               const maxQty = Number(data.top_items[0].total_quantity);
               const pct = (Number(item.total_quantity) / maxQty) * 100;
               return (
-                <div key={index}>
-                  <div className="flex justify-between text-sm mb-1.5">
-                    <span className="font-bold text-slate-700 dark:text-slate-300">{item.item_name}</span>
+                <div key={index} className="group">
+                  <div className="flex justify-between text-sm mb-2">
+                    <span className="font-bold text-slate-700 dark:text-slate-200">{item.item_name}</span>
                     <span className="font-black text-indigo-600 dark:text-indigo-400">{item.total_quantity} Qty</span>
                   </div>
                   <div className="w-full bg-slate-100 dark:bg-slate-700/50 rounded-full h-2.5 overflow-hidden">
-                    <div className="bg-indigo-500 h-full rounded-full" style={{ width: `${pct}%` }}></div>
+                    <div 
+                      className="bg-gradient-to-r from-indigo-500 to-blue-400 h-full rounded-full transition-all duration-1000 ease-out" 
+                      style={{ width: `${pct}%` }}
+                    ></div>
                   </div>
                 </div>
               )
-            }) : <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">No items ordered yet.</p>}
+            }) : <p className="text-sm text-slate-500 font-medium">No items ordered yet.</p>}
           </div>
         </div>
 
-        {/* CRM Quick Stats */}
-        <div className="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
-          <div>
-            <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider mb-4">Customer Base</h3>
-            <div className="flex items-end gap-3 mb-6">
-              <span className="text-5xl font-black text-slate-900 dark:text-white tabular-nums tracking-tight">
+        {/* CRM Quick Stats (Accent Card Styling) */}
+        <div className="bg-gradient-to-br from-indigo-600 to-[#2A2D7C] p-8 rounded-[1.5rem] shadow-xl shadow-indigo-500/20 text-white relative overflow-hidden flex flex-col justify-between">
+          {/* Decorative Background Elements */}
+          <div className="absolute top-0 right-0 -mt-10 -mr-10 w-40 h-40 bg-white opacity-5 rounded-full blur-2xl"></div>
+          <div className="absolute bottom-0 left-0 -mb-10 -ml-10 w-32 h-32 bg-indigo-400 opacity-10 rounded-full blur-xl"></div>
+          
+          <div className="relative z-10">
+            <h3 className="text-indigo-100 text-xs font-bold uppercase tracking-wider mb-2">Customer Base</h3>
+            <div className="flex flex-col mt-2">
+              <span className="text-5xl font-black text-white tabular-nums tracking-tight">
                 {Number(data.metrics.total_customers || 0).toLocaleString()}
               </span>
-              <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mb-1.5">
-                +{data.metrics.new_customers_this_month || 0} this month
+              <span className="text-sm font-semibold text-emerald-300 mt-2 flex items-center gap-1">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+                {data.metrics.new_customers_this_month || 0} New this month
               </span>
             </div>
           </div>
-          <div className="pt-5 border-t border-slate-100 dark:border-slate-700/50">
-            <Link href="/admin/customers" className="text-sm font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 flex items-center justify-between w-full transition-colors">
+          
+          <div className="relative z-10 pt-6 mt-6 border-t border-white/10">
+            <Link href="/admin/customers" className="text-sm font-bold text-white hover:text-indigo-200 flex items-center justify-between w-full transition-colors group">
               View CRM Database
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7"></path></svg>
+              <span className="bg-white/20 group-hover:bg-white/30 p-1.5 rounded-full transition-colors">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7"></path></svg>
+              </span>
             </Link>
           </div>
         </div>
+
       </div>
 
-      {/* Recent Activity Table With Bulk Actions */}
-      <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+      {/* Recent Activity Table */}
+      <div className="bg-white dark:bg-slate-800 rounded-[1.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-none overflow-hidden p-2 sm:p-4">
         
         {/* Table Header & Actions Toolbar */}
-        <div className="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-700/50 flex flex-col sm:flex-row justify-between sm:items-center gap-4">
-          <h3 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Recent Orders</h3>
+        <div className="p-4 sm:p-5 flex flex-col sm:flex-row justify-between sm:items-center gap-4 border-b border-slate-50 dark:border-slate-700/50">
+          <h3 className="text-lg font-black text-[#1a1c4b] dark:text-white tracking-tight">Recent Trading Activities</h3>
           
-          <div className="flex items-center gap-4">
-            {/* Bulk Delete Button - Only visible when items are selected */}
+          <div className="flex items-center gap-3">
+            {/* Pill Toggles */}
+            <div className="hidden md:flex bg-slate-50 dark:bg-slate-900/50 p-1 rounded-full border border-slate-100 dark:border-slate-700">
+              <span className="px-4 py-1.5 rounded-full text-slate-500 dark:text-slate-400 text-xs font-bold cursor-pointer hover:text-slate-900 transition-colors">Monthly</span>
+              <span className="px-4 py-1.5 rounded-full text-slate-500 dark:text-slate-400 text-xs font-bold cursor-pointer hover:text-slate-900 transition-colors">Weekly</span>
+              <span className="px-4 py-1.5 rounded-full bg-[#1a1c4b] dark:bg-indigo-600 text-white shadow-sm text-xs font-bold cursor-pointer transition-colors">Today</span>
+            </div>
+
             {selectedOrders.length > 0 && (
               <button 
                 onClick={handleBulkDelete}
                 disabled={isProcessing}
-                className="bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-500/20 px-4 py-2 rounded-lg text-sm font-bold transition-colors flex items-center gap-2"
+                className="bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-500/20 px-4 py-2 rounded-full text-xs font-bold transition-colors flex items-center gap-2 border border-red-100 dark:border-red-500/20"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                Delete Selected ({selectedOrders.length})
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                Delete ({selectedOrders.length})
               </button>
             )}
-            <Link href="/admin/operations" className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 transition-colors">
-              View All &rarr;
-            </Link>
           </div>
         </div>
         
         {data.recent_orders && data.recent_orders.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left whitespace-nowrap">
-              <thead className="text-xs text-slate-500 dark:text-slate-400 uppercase bg-slate-50 dark:bg-slate-800/50">
+              <thead className="text-xs text-slate-400 dark:text-slate-500 uppercase tracking-wider font-bold border-b border-slate-100 dark:border-slate-700/50">
                 <tr>
-                  <th className="px-6 py-4 w-12 text-center">
+                  <th className="px-6 py-5 w-12 text-center">
                     <input 
                       type="checkbox" 
-                      className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 cursor-pointer"
+                      className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
                       onChange={handleSelectAll}
                       checked={data.recent_orders.length > 0 && selectedOrders.length === data.recent_orders.length}
                     />
                   </th>
-                  <th className="px-6 py-4 font-semibold">Order ID</th>
-                  <th className="px-6 py-4 font-semibold">Customer</th>
-                  <th className="px-6 py-4 font-semibold">Branch</th>
-                  <th className="px-6 py-4 font-semibold">Status</th>
-                  <th className="px-6 py-4 font-semibold">Date</th>
-                  <th className="px-6 py-4 font-semibold text-right">Amount</th>
-                  <th className="px-6 py-4 font-semibold text-center">Actions</th>
+                  <th className="px-6 py-5">Order ID</th>
+                  <th className="px-6 py-5">Customer</th>
+                  <th className="px-6 py-5">Date</th>
+                  <th className="px-6 py-5">Status</th>
+                  <th className="px-6 py-5 text-right">Amount</th>
+                  <th className="px-6 py-5 text-center">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">
+              <tbody className="divide-y divide-slate-50 dark:divide-slate-700/30">
                 {data.recent_orders.map((order) => (
-                  <tr key={order.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-700/20 transition-colors">
+                  <tr key={order.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-700/20 transition-colors">
                     
                     <td className="px-6 py-4 text-center">
                       <input 
                         type="checkbox" 
-                        className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 cursor-pointer"
+                        className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
                         checked={selectedOrders.includes(order.id)}
                         onChange={() => handleSelectOne(order.id)}
                       />
                     </td>
                     
-                    <td className="px-6 py-4 font-bold text-indigo-600 dark:text-indigo-400">
-                      {order.order_number || `#ORD-${order.id}`}
-                    </td>
-                    <td className="px-6 py-4 font-medium text-slate-900 dark:text-white">
-                      {order.customer?.name || 'Walk-in Customer'}
-                    </td>
-                    <td className="px-6 py-4 text-slate-600 dark:text-slate-300">
-                      {order.branch?.name || '-'}
+                    <td className="px-6 py-4">
+                      <span className="font-bold text-[#1a1c4b] dark:text-indigo-400 bg-indigo-50/50 dark:bg-indigo-500/10 px-3 py-1.5 rounded-lg">
+                        {order.order_number || `#ORD-${order.id}`}
+                      </span>
                     </td>
                     <td className="px-6 py-4">
-                      <span className={`px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider border ${getStatusColor(order.status)}`}>
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500 font-bold text-xs uppercase">
+                          {(order.customer?.name || 'W')[0]}
+                        </div>
+                        <span className="font-bold text-slate-800 dark:text-white">
+                          {order.customer?.name || 'Walk-in Customer'}
+                        </span>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 text-slate-500 dark:text-slate-400 font-medium">
+                      {formatDate(order.created_at)}
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider ${getStatusColor(order.status)}`}>
                         {order.status.replace(/_/g, ' ')}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-slate-500 dark:text-slate-400">
-                      {formatDate(order.created_at)}
-                    </td>
-                    <td className="px-6 py-4 text-right text-slate-900 dark:text-white font-bold tabular-nums">
-                      KES {Number(order.total_amount).toLocaleString()}
+                    <td className="px-6 py-4 text-right text-slate-900 dark:text-white font-black tabular-nums">
+                      +KES {Number(order.total_amount).toLocaleString()}
                     </td>
                     
-                    <td className="px-6 py-4 flex items-center justify-center gap-3">
+                    <td className="px-6 py-4 flex items-center justify-center gap-2">
                       <Link 
                         href={`/admin/operations?search=${order.order_number}`}
-                        className="p-1.5 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 rounded-lg transition-colors"
+                        className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 rounded-full transition-colors"
                         title="View Order"
                       >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                       </Link>
                       
                       <button 
                         onClick={() => handleDeleteSingle(order.id)}
                         disabled={isProcessing}
-                        className="p-1.5 text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-colors disabled:opacity-50"
+                        className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-full transition-colors disabled:opacity-50"
                         title="Delete Order"
                       >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                       </button>
                     </td>
 
@@ -346,9 +377,11 @@ export default function AdminOverviewPage() {
             </table>
           </div>
         ) : (
-          <div className="p-8 text-center text-slate-500 dark:text-slate-400">
-            <svg className="mx-auto h-12 w-12 text-slate-300 dark:text-slate-600 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-            No orders have been placed yet.
+          <div className="p-10 text-center flex flex-col items-center">
+            <div className="w-16 h-16 bg-slate-50 dark:bg-slate-700/50 rounded-full flex items-center justify-center text-slate-300 dark:text-slate-500 mb-4">
+              <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+            </div>
+            <p className="text-slate-500 dark:text-slate-400 font-bold">No orders have been placed yet.</p>
           </div>
         )}
       </div>

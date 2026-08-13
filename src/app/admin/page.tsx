@@ -4,7 +4,6 @@ import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import api from '@/lib/api';
 
-// Updated interface to match your Laravel controller's exact JSON response
 interface DashboardData {
   metrics: {
     active_orders: number;
@@ -45,6 +44,10 @@ export default function AdminOverviewPage() {
   // Table Action States
   const [selectedOrders, setSelectedOrders] = useState<number[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
+
+  // Modal States
+  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+  const [selectedOrderDetails, setSelectedOrderDetails] = useState<any>(null);
 
   const fetchDashboard = useCallback(async () => {
     setLoading(true);
@@ -103,9 +106,21 @@ export default function AdminOverviewPage() {
       setSelectedOrders([]);
       fetchDashboard();
     } catch (err) {
-      alert('Failed to delete selected orders. Ensure your backend has a bulk-delete endpoint.');
+      alert('Failed to delete selected orders.');
     } finally {
       setIsProcessing(false);
+    }
+  };
+
+  // --- MODAL ACTION ---
+  const handleViewOrder = async (id: number) => {
+    try {
+      // Assuming you have the standard show method in your OrderController
+      const res = await api.get(`/admin/orders/${id}`);
+      setSelectedOrderDetails(res.data);
+      setIsViewModalOpen(true);
+    } catch (err) {
+      alert('Failed to load order details');
     }
   };
 
@@ -142,7 +157,7 @@ export default function AdminOverviewPage() {
         </div>
       </div>
 
-      {/* Top Metrics Grid (Inspired by the classic white cards with soft shadows) */}
+      {/* Top Metrics Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         
         {/* Today's Revenue */}
@@ -204,7 +219,7 @@ export default function AdminOverviewPage() {
 
       </div>
 
-      {/* Middle Analytics Section (Top Items & Customer CRM) */}
+      {/* Middle Analytics Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Top Ordered Services */}
@@ -232,9 +247,8 @@ export default function AdminOverviewPage() {
           </div>
         </div>
 
-        {/* CRM Quick Stats (Accent Card Styling) */}
+        {/* CRM Quick Stats */}
         <div className="bg-gradient-to-br from-indigo-600 to-[#2A2D7C] p-8 rounded-[1.5rem] shadow-xl shadow-indigo-500/20 text-white relative overflow-hidden flex flex-col justify-between">
-          {/* Decorative Background Elements */}
           <div className="absolute top-0 right-0 -mt-10 -mr-10 w-40 h-40 bg-white opacity-5 rounded-full blur-2xl"></div>
           <div className="absolute bottom-0 left-0 -mb-10 -ml-10 w-32 h-32 bg-indigo-400 opacity-10 rounded-full blur-xl"></div>
           
@@ -266,12 +280,10 @@ export default function AdminOverviewPage() {
       {/* Recent Activity Table */}
       <div className="bg-white dark:bg-slate-800 rounded-[1.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-none overflow-hidden p-2 sm:p-4">
         
-        {/* Table Header & Actions Toolbar */}
         <div className="p-4 sm:p-5 flex flex-col sm:flex-row justify-between sm:items-center gap-4 border-b border-slate-50 dark:border-slate-700/50">
           <h3 className="text-lg font-black text-[#1a1c4b] dark:text-white tracking-tight">Recent Trading Activities</h3>
           
           <div className="flex items-center gap-3">
-            {/* Pill Toggles */}
             <div className="hidden md:flex bg-slate-50 dark:bg-slate-900/50 p-1 rounded-full border border-slate-100 dark:border-slate-700">
               <span className="px-4 py-1.5 rounded-full text-slate-500 dark:text-slate-400 text-xs font-bold cursor-pointer hover:text-slate-900 transition-colors">Monthly</span>
               <span className="px-4 py-1.5 rounded-full text-slate-500 dark:text-slate-400 text-xs font-bold cursor-pointer hover:text-slate-900 transition-colors">Weekly</span>
@@ -353,13 +365,14 @@ export default function AdminOverviewPage() {
                     </td>
                     
                     <td className="px-6 py-4 flex items-center justify-center gap-2">
-                      <Link 
-                        href={`/admin/operations?search=${order.order_number}`}
+                      {/* FIX: Changed Link to button that opens the modal */}
+                      <button 
+                        onClick={() => handleViewOrder(order.id)}
                         className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 rounded-full transition-colors"
-                        title="View Order"
+                        title="View Order Details"
                       >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                      </Link>
+                      </button>
                       
                       <button 
                         onClick={() => handleDeleteSingle(order.id)}
@@ -385,6 +398,92 @@ export default function AdminOverviewPage() {
           </div>
         )}
       </div>
+
+      {/* ================= ORDER DETAILS MODAL ================= */}
+      {isViewModalOpen && selectedOrderDetails && (
+        <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in">
+          <div className="bg-white dark:bg-slate-800 max-w-2xl w-full rounded-[1.5rem] shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col max-h-[90vh]">
+            
+            {/* Modal Header */}
+            <div className="p-6 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-900/50">
+              <div>
+                <h2 className="text-xl font-black text-[#1a1c4b] dark:text-white tracking-tight flex items-center gap-3">
+                  {selectedOrderDetails.order_number}
+                  <span className={`px-2.5 py-1 rounded-md text-[10px] uppercase font-bold tracking-wider ${getStatusColor(selectedOrderDetails.status)}`}>
+                    {selectedOrderDetails.status.replace(/_/g, ' ')}
+                  </span>
+                </h2>
+                <p className="text-xs font-bold text-slate-500 mt-1">{formatDate(selectedOrderDetails.created_at)}</p>
+              </div>
+              <button 
+                onClick={() => setIsViewModalOpen(false)} 
+                className="text-slate-400 hover:text-red-500 bg-white dark:bg-slate-800 shadow-sm border border-slate-200 dark:border-slate-600 rounded-full p-2 transition-all"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-6 overflow-y-auto space-y-6 flex-1">
+              
+              {/* Customer Info Card */}
+              <div className="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-700 flex items-center gap-4">
+                 <div className="w-12 h-12 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400 font-black text-lg uppercase">
+                    {(selectedOrderDetails.customer?.name || 'W')[0]}
+                 </div>
+                 <div>
+                    <p className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-0.5">Customer</p>
+                    <p className="text-base font-black text-slate-900 dark:text-white">{selectedOrderDetails.customer?.name || 'Walk-in Customer'}</p>
+                    <p className="text-xs text-slate-500 font-medium">{selectedOrderDetails.customer?.phone || 'No phone provided'}</p>
+                 </div>
+              </div>
+
+              {/* Items List */}
+              <div>
+                <h3 className="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3">Order Items</h3>
+                <div className="space-y-3">
+                  {selectedOrderDetails.items && selectedOrderDetails.items.length > 0 ? (
+                    selectedOrderDetails.items.map((item: any) => (
+                      <div key={item.id} className="flex justify-between items-center border-b border-slate-100 dark:border-slate-700/50 pb-3 last:border-0">
+                        <div>
+                          <p className="font-bold text-slate-800 dark:text-slate-200 text-sm">
+                            {item.pricing_rule?.item_name || 'Service Item'}
+                          </p>
+                          <p className="text-xs font-medium text-slate-500">
+                            {item.quantity} x KES {Number(item.unit_price).toLocaleString()}
+                          </p>
+                        </div>
+                        <p className="font-black text-slate-900 dark:text-white">
+                          KES {Number(item.subtotal).toLocaleString()}
+                        </p>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-sm text-slate-500 italic">No items found.</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Financial Summary */}
+              <div className="bg-slate-50 dark:bg-slate-900/50 p-5 rounded-xl border border-slate-100 dark:border-slate-700 space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="font-bold text-slate-500">Subtotal</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-200">KES {(Number(selectedOrderDetails.total_amount) + Number(selectedOrderDetails.discount)).toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="font-bold text-slate-500">Discount applied</span>
+                  <span className="font-bold text-emerald-600">- KES {Number(selectedOrderDetails.discount || 0).toLocaleString()}</span>
+                </div>
+                <div className="pt-3 mt-3 border-t border-slate-200 dark:border-slate-700 flex justify-between">
+                  <span className="text-base font-black text-[#1a1c4b] dark:text-white uppercase">Total Paid</span>
+                  <span className="text-xl font-black text-indigo-600 dark:text-indigo-400 tabular-nums">KES {Number(selectedOrderDetails.total_amount).toLocaleString()}</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );

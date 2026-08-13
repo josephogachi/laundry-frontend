@@ -26,13 +26,22 @@ export default function CustomersCRMPage() {
     try {
       const res = await api.get('/admin/customers', { params: { search } });
       
-      // FIXED: Bulletproof data extraction. 
-      // Handles Laravel paginators (.data), custom wrappers (.customers), or direct arrays.
-      const rawData = res.data?.data || res.data?.customers || res.data;
-      setCustomers(Array.isArray(rawData) ? rawData : []);
-      
+      // Robust extraction for Laravel paginator, resource collections, or plain arrays
+      const responseData = res.data;
+      let extractedList: any[] = [];
+
+      if (Array.isArray(responseData)) {
+        extractedList = responseData;
+      } else if (responseData && Array.isArray(responseData.data)) {
+        extractedList = responseData.data; // Handles standard Laravel pagination
+      } else if (responseData && Array.isArray(responseData.customers)) {
+        extractedList = responseData.customers; // Handles custom resource wrappers
+      }
+
+      setCustomers(extractedList);
     } catch (err) {
-      console.error('Failed to load customers');
+      console.error('Failed to load customers', err);
+      setCustomers([]);
     } finally {
       setLoading(false);
     }
@@ -48,7 +57,6 @@ export default function CustomersCRMPage() {
     }
   };
 
-  // NEW: Quick open loyalty modal directly from table
   const handleQuickLoyalty = (customer: any) => {
     setSelectedCustomer(customer);
     setLoyaltyAction('add');
@@ -73,7 +81,7 @@ export default function CustomersCRMPage() {
       setLoyaltyModalOpen(false);
       setPointsInput('');
       setReasonInput('');
-      fetchCustomers(); // Refresh main list to show new balance
+      fetchCustomers(); 
     } catch (err) {
       alert('Failed to update loyalty balance');
     } finally {
@@ -86,7 +94,6 @@ export default function CustomersCRMPage() {
       const res = await api.get('/admin/customers/export');
       const data = res.data;
 
-      // Convert JSON to CSV for download
       const headers = ['Name', 'Phone', 'Email', 'Loyalty Balance', 'Joined Date'];
       const csvRows = [headers.join(',')];
 
@@ -182,8 +189,6 @@ export default function CustomersCRMPage() {
                         {c.loyalty_balance || 0} pts
                       </span>
                     </td>
-                    
-                    {/* ENHANCED: Table Actions Row */}
                     <td className="p-4 flex items-center justify-end gap-2">
                       <button 
                         onClick={() => handleQuickLoyalty(c)}
@@ -213,7 +218,6 @@ export default function CustomersCRMPage() {
         <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white dark:bg-slate-800 max-w-2xl w-full rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col max-h-[90vh]">
             
-            {/* Modal Header */}
             <div className="p-6 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-900/50">
               <div>
                 <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">{selectedCustomer.name}</h2>
@@ -224,10 +228,8 @@ export default function CustomersCRMPage() {
               </button>
             </div>
 
-            {/* Modal Body */}
             <div className="p-6 overflow-y-auto space-y-6 flex-1">
               
-              {/* Stats Overview */}
               <div className="grid grid-cols-3 gap-4">
                 <div className="bg-emerald-50 dark:bg-emerald-500/10 p-4 rounded-2xl border border-emerald-100 dark:border-emerald-500/20">
                   <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Lifetime Spend</p>
@@ -240,11 +242,11 @@ export default function CustomersCRMPage() {
                 <div className="flex items-center justify-center">
                   <button 
                     onClick={() => {
-                      setIsDetailModalOpen(false); // Close detail view
+                      setIsDetailModalOpen(false);
                       setLoyaltyAction('add');
                       setPointsInput('');
                       setReasonInput('');
-                      setLoyaltyModalOpen(true);   // Open loyalty view
+                      setLoyaltyModalOpen(true);
                     }}
                     className="w-full h-full bg-amber-500 hover:bg-amber-600 text-white font-black p-3 rounded-2xl text-xs transition-all shadow-md flex flex-col items-center justify-center gap-1"
                   >
@@ -254,7 +256,6 @@ export default function CustomersCRMPage() {
                 </div>
               </div>
 
-              {/* Order History */}
               <div>
                 <h3 className="text-sm font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-3">Order History</h3>
                 {!selectedCustomer.orders || selectedCustomer.orders.length === 0 ? (

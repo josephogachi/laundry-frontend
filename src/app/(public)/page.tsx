@@ -432,15 +432,19 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
                 
-                {/* Left: Animated Motorbike SVG Container */}
+                {/* Left: Animated Motorbike GIF Container */}
                 <div className="relative flex justify-center items-center py-10">
                     <div className="absolute w-72 h-72 bg-indigo-50 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-pulse"></div>
                     <div className="relative z-10 w-full max-w-md">
-                        {siteContent.delivery_svg ? (
-                            <div dangerouslySetInnerHTML={{ __html: siteContent.delivery_svg }} />
+                        {siteContent.delivery_gif ? (
+                            <img 
+                                src={siteContent.delivery_gif.startsWith('http') ? siteContent.delivery_gif : `https://api.freshmarkdrycleaners.co.ke/storage/${siteContent.delivery_gif}`} 
+                                alt="Delivery Process Animation" 
+                                className="w-full h-auto object-contain drop-shadow-xl"
+                            />
                         ) : (
                             <div className="w-full aspect-square bg-slate-50 border-2 border-dashed border-slate-200 rounded-3xl flex items-center justify-center text-slate-400 font-medium">
-                                [Paste Animated Motorbike SVG Here]
+                                [Upload Motorbike GIF in CMS]
                             </div>
                         )}
                     </div>
@@ -517,7 +521,6 @@ export default function HomePage() {
             </div>
         </div>
       </section>
-
       {/* =========================================
           4. SERVICES CATALOG (Popping over Dark Background)
       ========================================= */}

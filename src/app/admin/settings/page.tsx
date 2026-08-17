@@ -9,17 +9,19 @@ export default function AdminSettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
+  // Moved fetchSettings outside useEffect so we can call it after saving
+  const fetchSettings = async () => {
+    try {
+      const res = await api.get('/settings');
+      setSettings(res.data || {});
+    } catch (err) {
+      console.error('Failed to fetch settings', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchSettings = async () => {
-      try {
-        const res = await api.get('/settings');
-        setSettings(res.data || {});
-      } catch (err) {
-        console.error('Failed to fetch settings', err);
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchSettings();
   }, []);
 
@@ -49,8 +51,12 @@ export default function AdminSettingsPage() {
           'Content-Type': 'multipart/form-data'
         }
       });
-      
+
       alert('CMS content updated successfully!');
+      
+      // Auto-refresh the UI with fresh database data after saving
+      await fetchSettings();
+      
     } catch (err: any) {
       console.error('Failed to save settings:', err.response?.data || err);
       alert(`Failed to save settings: ${err.response?.data?.message || 'Check console for details.'}`);
@@ -103,16 +109,29 @@ export default function AdminSettingsPage() {
     },
   ];
 
+  // Upgraded Promo Preview Logic
   const promoPreviewSrc = 
-    typeof settings.promo_banner_image === 'string' && settings.promo_banner_image 
-      ? settings.promo_banner_image 
-      : settings.promo_banner_file instanceof File 
+    settings.promo_banner_file instanceof File 
       ? URL.createObjectURL(settings.promo_banner_file) 
+      : typeof settings.promo_banner_image === 'string' && settings.promo_banner_image 
+      ? (settings.promo_banner_image.startsWith('http') 
+          ? settings.promo_banner_image 
+          : `https://api.freshmarkdrycleaners.co.ke/storage/${settings.promo_banner_image}`)
+      : null;
+
+  // Added Delivery GIF Preview Logic
+  const deliveryPreviewSrc = 
+    settings.delivery_gif_file instanceof File 
+      ? URL.createObjectURL(settings.delivery_gif_file) 
+      : typeof settings.delivery_gif === 'string' && settings.delivery_gif 
+      ? (settings.delivery_gif.startsWith('http') 
+          ? settings.delivery_gif 
+          : `https://api.freshmarkdrycleaners.co.ke/storage/${settings.delivery_gif}`)
       : null;
 
   return (
     <div className="w-full h-full pb-12">
-      
+
       {/* Page Header */}
       <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
         <div>
@@ -132,7 +151,7 @@ export default function AdminSettingsPage() {
 
       {/* Main Content Card */}
       <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col min-h-[70vh]">
-        
+
         {/* Horizontal Tabs Header */}
         <div className="bg-slate-900 dark:bg-slate-950 rounded-t-xl overflow-x-auto hide-scrollbar border-b border-slate-800">
           <nav className="flex px-2" aria-label="Tabs">
@@ -156,7 +175,7 @@ export default function AdminSettingsPage() {
         {/* Tab Content Body */}
         <div className="p-6 sm:p-8 flex-1">
           <form id="cms-form" onSubmit={handleSave}>
-            
+
             {/* 1. GENERAL & BRANDING */}
             {activeTab === 'general' && (
               <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
@@ -164,7 +183,7 @@ export default function AdminSettingsPage() {
                   <h2 className="text-lg font-bold text-slate-900 dark:text-white">General Information</h2>
                   <p className="text-sm text-slate-500">Your public-facing business details.</p>
                 </div>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                     <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Business Name</label>
@@ -198,14 +217,14 @@ export default function AdminSettingsPage() {
             {/* 2. LANDING PAGE CONTENT (Hero & Media) */}
             {activeTab === 'landing' && (
               <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                
+
                 {/* Hero Settings */}
                 <div>
                   <div className="mb-6">
                     <h2 className="text-lg font-bold text-slate-900 dark:text-white">Hero Typography</h2>
                     <p className="text-sm text-slate-500">Manage the main headings and description on the landing page.</p>
                   </div>
-                  
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
                     <div>
                       <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Pre-heading (Small pill text)</label>
@@ -232,21 +251,44 @@ export default function AdminSettingsPage() {
                 <div className="pt-6 border-t border-slate-100 dark:border-slate-700">
                   <div className="mb-4">
                     <h2 className="text-lg font-bold text-slate-900 dark:text-white">Delivery Infographic Media</h2>
-                    <p className="text-sm text-slate-500">Paste your raw SVG code for the animated motorbike delivery section.</p>
+                    <p className="text-sm text-slate-500">Upload an animated GIF or image for the motorbike delivery section.</p>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Raw SVG Code (Support for &lt;svg&gt; tags)</label>
-                    <textarea 
-                      name="delivery_svg" 
-                      value={settings.delivery_svg || ''} 
-                      onChange={handleChange} 
-                      rows={6} 
-                      placeholder="<svg viewBox='0 0 ...'> ... </svg>" 
-                      className="w-full font-mono border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-950 rounded-lg p-4 text-xs outline-none focus:ring-2 focus:ring-indigo-500" 
-                    />
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Upload Delivery Graphic (GIF / PNG)</label>
+                    <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
+                      <input 
+                        type="file" 
+                        name="delivery_gif_file" 
+                        onChange={handleFileChange} 
+                        accept="image/gif,image/png,image/jpeg,image/webp" 
+                        className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" 
+                      />
+                      <span className="text-slate-400 text-sm font-medium">OR</span>
+                      <input 
+                        name="delivery_gif" 
+                        value={settings.delivery_gif || ''} 
+                        onChange={handleChange} 
+                        placeholder="Paste Image/GIF URL" 
+                        className="flex-1 border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" 
+                      />
+                    </div>
                   </div>
+
+                  {/* Live Preview Box for Delivery Graphic */}
+                  {deliveryPreviewSrc && (
+                    <div className="mt-4 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Delivery Graphic Preview:</p>
+                      <div className="overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-950 flex justify-center p-2">
+                        <img 
+                          src={deliveryPreviewSrc} 
+                          alt="Delivery Graphic Preview" 
+                          className="h-32 w-auto object-contain"
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
-                
+
               </div>
             )}
 
@@ -257,9 +299,9 @@ export default function AdminSettingsPage() {
                   <h2 className="text-lg font-bold text-slate-900 dark:text-white">Promotional Square Popup</h2>
                   <p className="text-sm text-slate-500">This popup triggers automatically after exactly 1 minute. <strong className="text-indigo-600">Please ensure the image you upload is exactly a 1:1 Square (e.g., 500x500 pixels)</strong> for the best display.</p>
                 </div>
-                
+
                 <div className="space-y-6 bg-slate-50 dark:bg-slate-900/50 p-6 rounded-xl border border-slate-200 dark:border-slate-700">
-                  
+
                   {/* Toggle Banner On/Off */}
                   <div>
                     <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Popup Status</label>
@@ -310,7 +352,7 @@ export default function AdminSettingsPage() {
                   <h2 className="text-lg font-bold text-slate-900 dark:text-white">Automated WhatsApp Messages</h2>
                   <p className="text-sm text-slate-500 mt-1">Use variables like <code className="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded font-mono text-xs">{'{name}'}</code>, <code className="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded font-mono text-xs">{'{order_number}'}</code>, and <code className="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded font-mono text-xs">{'{amount}'}</code> to dynamically personalize messages.</p>
                 </div>
-                
+
                 <div className="space-y-5">
                   <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500 transition-all">
                     <div className="bg-slate-50 dark:bg-slate-900/50 px-4 py-2 border-b border-slate-200 dark:border-slate-700">
@@ -318,14 +360,14 @@ export default function AdminSettingsPage() {
                     </div>
                     <textarea name="wa_template_received" value={settings.wa_template_received || 'Hello {name}, we have received your order {order_number}.'} onChange={handleChange} rows={2} className="w-full p-4 text-sm outline-none resize-none bg-white dark:bg-slate-900" />
                   </div>
-                  
+
                   <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500 transition-all">
                     <div className="bg-slate-50 dark:bg-slate-900/50 px-4 py-2 border-b border-slate-200 dark:border-slate-700">
                       <label className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase">Ready for Collection</label>
                     </div>
                     <textarea name="wa_template_ready" value={settings.wa_template_ready || 'Hello {name}, your laundry {order_number} is ready! Amount due: KES {amount}.'} onChange={handleChange} rows={2} className="w-full p-4 text-sm outline-none resize-none bg-white dark:bg-slate-900" />
                   </div>
-                  
+
                   <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500 transition-all">
                     <div className="bg-slate-50 dark:bg-slate-900/50 px-4 py-2 border-b border-slate-200 dark:border-slate-700">
                       <label className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase">Payment Received</label>
@@ -343,7 +385,7 @@ export default function AdminSettingsPage() {
                   <h2 className="text-lg font-bold text-slate-900 dark:text-white">Navigation & External Links</h2>
                   <p className="text-sm text-slate-500">Configure where your buttons and social media links redirect users.</p>
                 </div>
-                
+
                 <div className="space-y-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Header Call-to-Action Link</label>
@@ -368,13 +410,13 @@ export default function AdminSettingsPage() {
                   <h2 className="text-lg font-bold text-slate-900 dark:text-white">Downloadable Documents</h2>
                   <p className="text-sm text-slate-500">Upload PDFs for pricing, company profiles, and policies.</p>
                 </div>
-                
+
                 <div className="space-y-4">
                   <div className="bg-slate-50 dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
                     <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-2">Company Profile (PDF)</label>
                     <input type="file" name="company_profile_pdf" onChange={handleFileChange} accept=".pdf" className="block w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" />
                   </div>
-                  
+
                   <div className="bg-slate-50 dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
                     <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-2">Terms & Conditions (PDF)</label>
                     <input type="file" name="terms_conditions_pdf" onChange={handleFileChange} accept=".pdf" className="block w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" />
@@ -382,7 +424,7 @@ export default function AdminSettingsPage() {
                 </div>
               </div>
             )}
-            
+
           </form>
         </div>
       </div>

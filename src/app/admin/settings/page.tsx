@@ -77,8 +77,8 @@ export default function AdminSettingsPage() {
       icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
     },
     { 
-      id: 'hero', 
-      label: 'Hero & Media', 
+      id: 'landing', 
+      label: 'Landing Page Content', 
       icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg> 
     },
     { 
@@ -195,27 +195,58 @@ export default function AdminSettingsPage() {
               </div>
             )}
 
-            {/* 2. HERO & MEDIA */}
-            {activeTab === 'hero' && (
-              <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                <div className="mb-6">
-                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">Hero Section</h2>
-                  <p className="text-sm text-slate-500">The main header text and background on your homepage.</p>
+            {/* 2. LANDING PAGE CONTENT (Hero & Media) */}
+            {activeTab === 'landing' && (
+              <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                
+                {/* Hero Settings */}
+                <div>
+                  <div className="mb-6">
+                    <h2 className="text-lg font-bold text-slate-900 dark:text-white">Hero Typography</h2>
+                    <p className="text-sm text-slate-500">Manage the main headings and description on the landing page.</p>
+                  </div>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Pre-heading (Small pill text)</label>
+                      <input name="hero_preheading" value={settings.hero_preheading || ''} onChange={handleChange} placeholder="e.g. Boost Your Routine" className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Main Heading Line 1 (Dark Text)</label>
+                      <input name="hero_heading_1" value={settings.hero_heading_1 || ''} onChange={handleChange} placeholder="e.g. Versatile App For" className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                    </div>
+                  </div>
+
+                  <div className="mb-4">
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Main Heading Line 2 (Highlighted/Underlined Text)</label>
+                    <input name="hero_heading_2" value={settings.hero_heading_2 || ''} onChange={handleChange} placeholder="e.g. Smart Laundry" className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Hero Description Paragraph</label>
+                    <textarea name="hero_description" value={settings.hero_description || ''} onChange={handleChange} rows={3} placeholder="A short description under the headline..." className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Hero Headline</label>
-                  <input name="hero_headline" value={settings.hero_headline || ''} onChange={handleChange} placeholder="e.g. Better Care For Your Clothes" className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                {/* Delivery Graphics */}
+                <div className="pt-6 border-t border-slate-100 dark:border-slate-700">
+                  <div className="mb-4">
+                    <h2 className="text-lg font-bold text-slate-900 dark:text-white">Delivery Infographic Media</h2>
+                    <p className="text-sm text-slate-500">Paste your raw SVG code for the animated motorbike delivery section.</p>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Raw SVG Code (Support for &lt;svg&gt; tags)</label>
+                    <textarea 
+                      name="delivery_svg" 
+                      value={settings.delivery_svg || ''} 
+                      onChange={handleChange} 
+                      rows={6} 
+                      placeholder="<svg viewBox='0 0 ...'> ... </svg>" 
+                      className="w-full font-mono border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-950 rounded-lg p-4 text-xs outline-none focus:ring-2 focus:ring-indigo-500" 
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Sub-headline text</label>
-                  <textarea name="hero_subheadline" value={settings.hero_subheadline || ''} onChange={handleChange} rows={3} placeholder="A short description under the headline..." className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
-                </div>
-                <div className="pt-4 border-t border-slate-100 dark:border-slate-700">
-                  <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Hero Background (Upload Media or Paste URL)</label>
-                  <input type="file" name="hero_media_file" onChange={handleFileChange} accept="video/*,image/*" className="block w-full mb-3 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" />
-                  <input name="hero_media_url" value={settings.hero_media_url || ''} onChange={handleChange} placeholder="Or paste YouTube/MP4/JPG URL here" className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
-                </div>
+                
               </div>
             )}
 
@@ -223,24 +254,24 @@ export default function AdminSettingsPage() {
             {activeTab === 'promotions' && (
               <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
                 <div className="mb-6">
-                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">Promotional Banner (Homepage)</h2>
-                  <p className="text-sm text-slate-500">Upload a custom SVG or Animated GIF banner. Ideal design size: 1200x300px (4:1 aspect ratio).</p>
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">Promotional Square Popup</h2>
+                  <p className="text-sm text-slate-500">This popup triggers automatically after exactly 1 minute. <strong className="text-indigo-600">Please ensure the image you upload is exactly a 1:1 Square (e.g., 500x500 pixels)</strong> for the best display.</p>
                 </div>
                 
                 <div className="space-y-6 bg-slate-50 dark:bg-slate-900/50 p-6 rounded-xl border border-slate-200 dark:border-slate-700">
                   
                   {/* Toggle Banner On/Off */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Banner Status</label>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Popup Status</label>
                     <select name="promo_banner_type" value={settings.promo_banner_type || 'none'} onChange={handleChange} className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
                       <option value="none">Disabled (Hidden)</option>
-                      <option value="active">Active (Display Banner)</option>
+                      <option value="active">Active (Display 1-Minute Popup)</option>
                     </select>
                   </div>
 
                   {/* Banner File Upload / URL */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Upload Banner Graphic (SVG / GIF / PNG)</label>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Upload Square Graphic (500x500 PNG/JPG/GIF)</label>
                     <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
                       <input type="file" name="promo_banner_file" onChange={handleFileChange} accept="image/svg+xml,image/gif,image/png,image/jpeg" className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" />
                       <span className="text-slate-400 text-sm font-medium">OR</span>
@@ -250,19 +281,19 @@ export default function AdminSettingsPage() {
 
                   {/* Click-Through Link */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Banner Click-Through Link (Where clicking the ad directs users)</label>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Popup Click-Through Link (Where clicking the ad directs users)</label>
                     <input name="promo_banner_link" value={settings.promo_banner_link || '/dashboard'} onChange={handleChange} placeholder="e.g. /dashboard or /services" className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
                   </div>
 
                   {/* Live Preview Box */}
                   {promoPreviewSrc && (
                     <div className="mt-4 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Banner Preview (Responsive Scale):</p>
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Popup Preview (Square Ratio check):</p>
                       <div className="overflow-hidden rounded-lg bg-slate-950 flex justify-center p-2">
                         <img 
                           src={promoPreviewSrc} 
                           alt="Banner Preview" 
-                          className="max-h-36 w-auto object-contain"
+                          className="w-48 h-48 object-cover border border-slate-800 shadow-md"
                         />
                       </div>
                     </div>

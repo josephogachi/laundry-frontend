@@ -35,7 +35,7 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
     }
   }, []);
 
-  // Prevent background scrolling when mobile menu is open
+  // Prevent background scrolling when mobile menu drawer is open
   useEffect(() => {
     if (mobileMenuOpen) {
       document.body.style.overflow = 'hidden';
@@ -64,7 +64,6 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
               ? 'md:max-w-5xl bg-white/80 backdrop-blur-2xl md:border md:border-white/50 md:shadow-[0_8px_30px_rgb(0,0,0,0.06)] md:rounded-[2rem]' 
               : 'max-w-7xl bg-white/0 border-transparent'
             }
-            /* Mobile always gets a solid/glass top bar */
             bg-white/90 backdrop-blur-xl border-b border-slate-200/50 md:bg-transparent md:border-none
           `}
         >
@@ -109,7 +108,7 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
             
             <Link 
               href={ctaLink} 
-              className="group relative inline-flex items-center justify-center overflow-hidden rounded-full p-4 px-6 font-black text-xs sm:text-sm text-white bg-[#1a1c4b] shadow-[0_0_20px_rgba(26,28,75,0.2)] hover:shadow-[0_0_30px_rgba(26,28,75,0.4)] transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0"
+              className="group relative inline-flex items-center justify-center overflow-hidden rounded-full p-3.5 sm:p-4 px-5 sm:px-6 font-black text-xs sm:text-sm text-white bg-[#1a1c4b] shadow-[0_0_20px_rgba(26,28,75,0.2)] hover:shadow-[0_0_30px_rgba(26,28,75,0.4)] transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0"
             >
               <span className="absolute inset-0 flex h-full w-full justify-center [transform:skew(-12deg)_translateX(-100%)] group-hover:duration-1000 group-hover:[transform:skew(-12deg)_translateX(100%)]">
                 <div className="relative h-full w-8 bg-white/20"></div>
@@ -120,59 +119,91 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
               </span>
             </Link>
 
-            {/* Mobile Hamburger */}
+            {/* Mobile Hamburger Button */}
             <button 
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden relative w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-[#1a1c4b] focus:outline-none"
-              aria-label="Toggle Menu"
+              onClick={() => setMobileMenuOpen(true)}
+              className="md:hidden relative w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-[#1a1c4b] focus:outline-none hover:bg-slate-200 transition-colors"
+              aria-label="Open Menu"
             >
-              <div className="relative w-5 h-4">
-                <span className={`absolute left-0 w-full h-[2px] bg-current transform transition-all duration-300 ${mobileMenuOpen ? 'top-2 rotate-45' : 'top-0'}`}></span>
-                <span className={`absolute left-0 top-2 w-full h-[2px] bg-current transition-all duration-200 ${mobileMenuOpen ? 'opacity-0 scale-x-0' : 'opacity-100 scale-x-100'}`}></span>
-                <span className={`absolute left-0 w-full h-[2px] bg-current transform transition-all duration-300 ${mobileMenuOpen ? 'top-2 -rotate-45' : 'top-4'}`}></span>
-              </div>
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 6h16M4 12h16M4 18h16"></path>
+              </svg>
             </button>
           </div>
         </div>
       </header>
 
       {/* =========================================
-          IMMERSIVE MOBILE MENU OVERLAY
+          CLASSIC SIDE-DRAWER MOBILE MENU
       ========================================= */}
+      {/* Backdrop */}
       <div 
-        className={`fixed inset-0 z-40 bg-white/95 backdrop-blur-3xl transition-all duration-500 flex flex-col pt-32 px-6 ${
-          mobileMenuOpen ? 'opacity-100 pointer-events-auto translate-y-0' : 'opacity-0 pointer-events-none -translate-y-8'
+        className={`fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-sm transition-opacity duration-300 md:hidden ${
+          mobileMenuOpen ? 'opacity-150 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+        onClick={() => setMobileMenuOpen(false)}
+      />
+
+      {/* Side Panel Drawer */}
+      <div 
+        className={`fixed top-0 right-0 z-50 h-full w-4/5 max-w-xs bg-white shadow-2xl transition-transform duration-300 ease-out md:hidden flex flex-col ${
+          mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
-        <nav className="flex flex-col space-y-6">
-          {['Home', 'Services', 'Pricing', 'Contact'].map((item, i) => (
-            <Link 
-              key={item}
-              href={item === 'Home' ? '/' : `/${item.toLowerCase()}`} 
-              onClick={() => setMobileMenuOpen(false)} 
-              className="text-4xl font-black text-slate-800 hover:text-[#1a1c4b] transition-colors"
-              style={{ transitionDelay: `${i * 50}ms`, transform: mobileMenuOpen ? 'translateY(0)' : 'translateY(20px)', opacity: mobileMenuOpen ? 1 : 0, transitionDuration: '500ms' }}
-            >
-              {item}
-            </Link>
-          ))}
-        </nav>
-
-        <div 
-          className="mt-12 pt-12 border-t border-slate-200"
-          style={{ transitionDelay: '250ms', transform: mobileMenuOpen ? 'translateY(0)' : 'translateY(20px)', opacity: mobileMenuOpen ? 1 : 0, transitionDuration: '500ms' }}
-        >
-          <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Account Access</p>
-          <Link 
-            href="/login" 
-            onClick={() => setMobileMenuOpen(false)} 
-            className="flex items-center gap-4 text-xl font-bold text-[#1a1c4b]"
+        {/* Drawer Header */}
+        <div className="flex items-center justify-between p-6 border-b border-slate-100">
+          <span className="font-black text-lg text-[#1a1c4b]">Navigation</span>
+          <button 
+            onClick={() => setMobileMenuOpen(false)}
+            className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-900 transition-colors"
+            aria-label="Close Menu"
           >
-            <div className="w-12 h-12 rounded-full bg-indigo-50 flex items-center justify-center">
-              <svg className="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
-            </div>
-            Sign In to Portal
-          </Link>
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        {/* Drawer Links */}
+        <div className="flex-1 overflow-y-auto px-6 py-8 space-y-6">
+          <nav className="space-y-2">
+            {[
+              { name: 'Home', href: '/' },
+              { name: 'Services', href: '/services' },
+              { name: 'Pricing', href: '/pricing' },
+              { name: 'Contact', href: '/contact' },
+            ].map((link) => (
+              <Link
+                key={link.name}
+                href={link.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between py-3 px-4 rounded-xl text-base font-bold text-slate-700 hover:bg-indigo-50 hover:text-[#1a1c4b] transition-all group"
+              >
+                <span>{link.name}</span>
+                <svg className="w-4 h-4 text-slate-300 group-hover:text-indigo-600 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7"></path></svg>
+              </Link>
+            ))}
+          </nav>
+
+          <div className="pt-6 border-t border-slate-100">
+            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3 px-4">Client Portal</p>
+            <Link
+              href="/login"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-3 py-3 px-4 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition-colors"
+            >
+              <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+              </div>
+              <span>Sign In to Account</span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Drawer Footer Info */}
+        <div className="p-6 bg-slate-50 border-t border-slate-100">
+          <p className="text-xs text-slate-500 font-medium">Need immediate assistance?</p>
+          <p className="text-sm font-bold text-[#1a1c4b] mt-0.5">{settings.contact_phone || '+254 700 000 000'}</p>
         </div>
       </div>
 
@@ -185,11 +216,9 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
           DEEP-SPACE PREMIUM FOOTER
       ========================================= */}
       <footer className="bg-[#0b0c16] text-slate-400 pt-24 pb-12 relative overflow-hidden mt-20">
-        {/* Ambient Glows */}
         <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none -translate-y-1/2 translate-x-1/3"></div>
         <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-emerald-500/5 rounded-full blur-[100px] pointer-events-none translate-y-1/3 -translate-x-1/3"></div>
         
-        {/* Massive Watermark */}
         <div className="absolute top-10 left-1/2 -translate-x-1/2 text-[12vw] font-black text-white/[0.02] tracking-tighter pointer-events-none whitespace-nowrap select-none">
           {businessName.toUpperCase()}
         </div>
@@ -198,7 +227,6 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
           
           <div className="grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-8 mb-20">
             
-            {/* Brand & Newsletter Column */}
             <div className="md:col-span-5 space-y-8">
               <div className="flex items-center">
                 {settings.logo_url ? (
@@ -217,7 +245,6 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
                 Redefining garment care. Premium laundry and dry cleaning services delivered directly to your door with real-time tracking.
               </p>
 
-              {/* Modern Newsletter Input */}
               <div className="max-w-sm">
                 <p className="text-xs font-bold text-white uppercase tracking-widest mb-3">Join our newsletter</p>
                 <div className="relative flex items-center">
@@ -233,7 +260,6 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
               </div>
             </div>
             
-            {/* Links Columns */}
             <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
               <div>
                 <h4 className="text-white font-bold mb-6 text-sm">Services</h4>
@@ -268,7 +294,6 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
                   </li>
                 </ul>
 
-                {/* Social Links */}
                 <div className="flex gap-3 mt-6">
                   {settings.social_facebook && (
                     <a href={settings.social_facebook} target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:bg-indigo-600 hover:text-white transition-all">
@@ -285,7 +310,6 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
             </div>
           </div>
           
-          {/* Bottom Copyright Bar */}
           <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-medium text-slate-500">
             <p>&copy; {new Date().getFullYear()} {businessName}. All rights reserved.</p>
             <div className="flex gap-6">

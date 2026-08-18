@@ -4,6 +4,7 @@ import { useState, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import api from '@/lib/api';
+import PublicLayoutWrapper from '@/components/PublicLayoutWrapper';
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
@@ -54,7 +55,7 @@ function ResetPasswordForm() {
 
   if (!token || !email) {
     return (
-      <div className="text-center">
+      <div className="text-center py-4">
         <div className="bg-red-50 text-red-600 p-4 rounded-xl text-sm font-bold border border-red-100 mb-6">
           Missing reset token or email. Please use the exact link sent to your email.
         </div>
@@ -83,7 +84,7 @@ function ResetPasswordForm() {
       {status !== 'success' && (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Email Address</label>
+            <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Email Address</label>
             <input
               type="email"
               value={email}
@@ -93,12 +94,12 @@ function ResetPasswordForm() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">New Password</label>
+            <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">New Password</label>
             <input
               type="password"
               required
-              minLength={8} // Upgraded to 8 to match the Laravel backend
-              className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5 text-sm focus:ring-2 focus:ring-[#1a1c4b] focus:bg-white outline-none transition-all font-medium text-slate-700 placeholder:text-slate-400"
+              minLength={8}
+              className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5 text-sm focus:ring-2 focus:ring-[#1a1c4b] focus:bg-white outline-none transition-all font-bold text-slate-700 placeholder:text-slate-400"
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -107,12 +108,12 @@ function ResetPasswordForm() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Confirm New Password</label>
+            <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Confirm New Password</label>
             <input
               type="password"
               required
-              minLength={8} // Upgraded to 8 to match the Laravel backend
-              className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5 text-sm focus:ring-2 focus:ring-[#1a1c4b] focus:bg-white outline-none transition-all font-medium text-slate-700 placeholder:text-slate-400"
+              minLength={8}
+              className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5 text-sm focus:ring-2 focus:ring-[#1a1c4b] focus:bg-white outline-none transition-all font-bold text-slate-700 placeholder:text-slate-400"
               placeholder="••••••••"
               value={passwordConfirmation}
               onChange={(e) => setPasswordConfirmation(e.target.value)}
@@ -123,7 +124,7 @@ function ResetPasswordForm() {
           <button
             type="submit"
             disabled={status === 'loading'}
-            className="w-full bg-[#1a1c4b] hover:bg-indigo-900 text-white font-black py-4 rounded-2xl transition-all shadow-lg shadow-indigo-900/20 disabled:bg-slate-300 disabled:shadow-none mt-4 text-sm tracking-wide"
+            className="w-full bg-[#1a1c4b] hover:bg-indigo-900 text-white font-black py-4 rounded-2xl transition-all shadow-[0_8px_20px_rgba(26,28,75,0.2)] disabled:bg-slate-300 disabled:shadow-none mt-2 text-sm tracking-wide"
           >
             {status === 'loading' ? 'RESETTING...' : 'RESET PASSWORD'}
           </button>
@@ -135,28 +136,26 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 font-sans p-6 relative overflow-hidden">
-      
-      {/* Abstract Background Blobs */}
-      <div className="absolute -top-32 -left-32 w-96 h-96 bg-indigo-600/10 rounded-full blur-[100px] pointer-events-none"></div>
-      <div className="absolute bottom-0 right-0 w-96 h-96 bg-[#ffd500]/10 rounded-full blur-[100px] pointer-events-none"></div>
-
-      <div className="max-w-md w-full bg-white p-8 sm:p-10 rounded-3xl shadow-[0_10px_40px_rgb(0,0,0,0.08)] border border-slate-100 relative z-10">
+    <PublicLayoutWrapper>
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-6 relative overflow-hidden py-16 md:py-24">
         
-        <div className="text-center mb-8">
-          <Link href="/" className="inline-block text-2xl font-black text-[#1a1c4b] tracking-tight mb-2">
-            Fresh Mark <span className="text-amber-500">Dry Cleaners</span>
-          </Link>
-          <h2 className="text-2xl font-black text-[#1a1c4b]">Create New Password</h2>
-          <p className="text-slate-500 mt-1.5 text-sm">Please secure your account with a strong password.</p>
+        {/* Background Blobs */}
+        <div className="absolute -top-32 -left-32 w-96 h-96 bg-indigo-600/10 rounded-full blur-[100px] pointer-events-none"></div>
+        <div className="absolute bottom-0 right-0 w-96 h-96 bg-[#ffd500]/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div className="max-w-md w-full bg-white p-8 sm:p-10 rounded-[2rem] shadow-[0_10px_40px_rgb(0,0,0,0.06)] border border-slate-100 relative z-10">
+          
+          <div className="text-center mb-8">
+            <h2 className="text-2xl font-black text-[#1a1c4b] tracking-tight">Create New Password</h2>
+            <p className="text-slate-500 mt-1.5 text-sm font-medium">Please secure your account with a strong password.</p>
+          </div>
+
+          <Suspense fallback={<div className="text-center text-sm font-bold text-slate-500 py-6">Loading form...</div>}>
+            <ResetPasswordForm />
+          </Suspense>
+
         </div>
-
-        {/* Suspense boundary is required by Next.js when using useSearchParams() */}
-        <Suspense fallback={<div className="text-center text-sm font-bold text-slate-500">Loading form...</div>}>
-          <ResetPasswordForm />
-        </Suspense>
-
       </div>
-    </div>
+    </PublicLayoutWrapper>
   );
 }

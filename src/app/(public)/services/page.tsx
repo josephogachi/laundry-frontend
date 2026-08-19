@@ -75,12 +75,10 @@ export default function ServicesPage() {
             1. CLASSIC PREMIUM HERO SECTION
         ========================================= */}
         <section className="relative pt-28 pb-32 md:pt-36 md:pb-48 bg-[#0a0c27] overflow-hidden">
-          {/* Subtle photographic background overlay like the landing page stats section */}
           <div className="absolute inset-0 opacity-[0.15] bg-[url('https://images.unsplash.com/photo-1542296332-2e4473faf563?q=80&w=2000&auto=format&fit=crop')] bg-cover bg-center"></div>
           <div className="absolute inset-0 bg-gradient-to-r from-[#0a0c27]/95 to-[#10202e]/90 backdrop-blur-sm"></div>
           
           <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 text-center">
-            
             <span className="inline-block bg-orange-500 text-white text-[10px] font-black uppercase tracking-widest px-5 py-2 rounded-full mb-6 shadow-sm">
               Our Services
             </span>
@@ -93,7 +91,6 @@ export default function ServicesPage() {
             <p className="text-slate-400 max-w-2xl mx-auto text-base md:text-lg leading-relaxed">
               Experience the pinnacle of fabric care. We deliver the knowledge and capability to optimize every garment, ensuring they return fresh, clean, and perfectly preserved.
             </p>
-
           </div>
         </section>
 
@@ -109,7 +106,6 @@ export default function ServicesPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-24 pt-8">
-              
               {categories.map((category, index) => (
                 <div key={category.id} className="group flex flex-col relative h-full">
                   
@@ -158,7 +154,6 @@ export default function ServicesPage() {
 
                 </div>
               ))}
-
             </div>
           )}
         </section>

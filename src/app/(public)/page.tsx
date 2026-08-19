@@ -84,9 +84,8 @@ export default function HomePage() {
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState('');
   
-  // Promo Modal & Cookie Banner State
+  // Promo Modal State
   const [showPromoModal, setShowPromoModal] = useState(false);
-  const [showCookieBanner, setShowCookieBanner] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -104,11 +103,6 @@ export default function HomePage() {
       }
     };
     fetchData();
-
-    // Cookie Banner Check
-    if (typeof window !== 'undefined' && !localStorage.getItem('cookie_consent_accepted')) {
-      setShowCookieBanner(true);
-    }
   }, []);
 
   // Trigger Promo Modal after 60 seconds
@@ -118,11 +112,6 @@ export default function HomePage() {
       return () => clearTimeout(timer);
     }
   }, [siteContent, loading]);
-
-  const handleAcceptCookies = () => {
-    localStorage.setItem('cookie_consent_accepted', 'true');
-    setShowCookieBanner(false);
-  };
 
   const handleDetectLocation = () => {
     setLocating(true);
@@ -212,31 +201,6 @@ export default function HomePage() {
                   className="w-full h-full object-cover"
                 />
               </Link>
-            </div>
-          </div>
-        )}
-
-        {/* COOKIE BANNER */}
-        {showCookieBanner && (
-          <div className="fixed bottom-6 left-6 right-6 sm:left-auto sm:right-6 sm:max-w-md z-[90] bg-[#1a1c4b] text-white p-6 rounded-3xl shadow-2xl border border-indigo-900/50 flex flex-col gap-4 animate-in fade-in slide-in-from-bottom duration-300">
-            <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-2xl bg-orange-500 text-white flex items-center justify-center font-black shrink-0">
-                🍪
-              </div>
-              <div>
-                <h4 className="font-black text-base text-white">We value your privacy</h4>
-                <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                  We use cookies to personalize content, analyze traffic, and ensure you get the best experience on our platform. Read our <Link href="/privacy-policy" className="text-orange-400 underline font-bold">Privacy Policy</Link>.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center justify-end gap-3 pt-2">
-              <button 
-                onClick={handleAcceptCookies}
-                className="w-full bg-orange-500 hover:bg-orange-400 text-white font-black text-xs py-3 px-5 rounded-xl transition-all shadow-md"
-              >
-                Accept All Cookies
-              </button>
             </div>
           </div>
         )}
@@ -339,119 +303,117 @@ export default function HomePage() {
         </section>
 
         {/* 2. THE BOOKING WIDGET (Premium Dark Theme) */}
-<section id="booking-form" className="relative z-40 max-w-6xl mx-auto px-4 sm:px-6 -mt-20 md:-mt-28 mb-16 md:mb-24">
-  <div className="bg-[#1a1c4b] rounded-[2rem] shadow-[0_30px_60px_rgba(26,28,75,0.3)] p-6 lg:p-10 relative overflow-hidden border border-white/10">
-    
-    {/* Decorative Glow */}
-    <div className="absolute top-0 right-0 w-96 h-96 bg-orange-500/10 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3"></div>
-    
-    <div className="relative z-10 flex items-center gap-4 mb-8 border-b border-white/10 pb-6">
-      <div className="w-14 h-14 bg-white/10 text-orange-400 rounded-2xl flex items-center justify-center shrink-0 border border-white/10">
-        <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-      </div>
-      <div>
-        <h2 className="text-2xl font-black text-white leading-tight">Schedule Your Service</h2>
-        <p className="text-[10px] font-black text-orange-400 uppercase tracking-widest mt-1">Kitengela Express Delivery</p>
-      </div>
-    </div>
+        <section id="booking-form" className="relative z-40 max-w-6xl mx-auto px-4 sm:px-6 -mt-20 md:-mt-28 mb-16 md:mb-24">
+          <div className="bg-[#1a1c4b] rounded-[2rem] shadow-[0_30px_60px_rgba(26,28,75,0.3)] p-6 lg:p-10 relative overflow-hidden border border-white/10">
+            
+            {/* Decorative Glow */}
+            <div className="absolute top-0 right-0 w-96 h-96 bg-orange-500/10 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3"></div>
+            
+            <div className="relative z-10 flex items-center gap-4 mb-8 border-b border-white/10 pb-6">
+              <div className="w-14 h-14 bg-white/10 text-orange-400 rounded-2xl flex items-center justify-center shrink-0 border border-white/10">
+                <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+              </div>
+              <div>
+                <h2 className="text-2xl font-black text-white leading-tight">Schedule Your Service</h2>
+                <p className="text-[10px] font-black text-orange-400 uppercase tracking-widest mt-1">Kitengela Express Delivery</p>
+              </div>
+            </div>
 
-    <form onSubmit={handleOrderSubmit} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-end">
-      
-      {/* Location */}
-      <div className="w-full relative">
-        <label className="block text-[10px] font-black text-white/50 uppercase tracking-widest mb-2 ml-1">Your Location</label>
-        <button
-          type="button"
-          onClick={handleDetectLocation}
-          disabled={locating}
-          className={`w-full rounded-xl py-3 px-4 transition-all font-bold text-sm border flex items-center justify-center gap-2 h-[56px] ${
-            distanceKm !== null
-              ? isOutOfZone
-                ? 'bg-red-500/20 border-red-500/50 text-red-200'
-                : 'bg-emerald-500/20 border-emerald-500/50 text-emerald-200'
-              : 'bg-white/5 border-white/10 hover:bg-white/10 text-white'
-          }`}
-        >
-          {locating ? (
-            <>
-              <svg className="animate-spin w-4 h-4 text-current" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-              <span>Detecting...</span>
-            </>
-          ) : distanceKm !== null ? (
-            <>
-              <span className="truncate">{isOutOfZone ? `Outside (${distanceKm}km)` : `In Range (${distanceKm}km)`}</span>
-            </>
-          ) : (
-            <>
-              <svg className="w-5 h-5 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-              <span className="truncate">Detect Location</span>
-            </>
-          )}
-        </button>
-      </div>
+            <form onSubmit={handleOrderSubmit} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-end">
+              
+              {/* Location */}
+              <div className="w-full relative">
+                <label className="block text-[10px] font-black text-white/50 uppercase tracking-widest mb-2 ml-1">Your Location</label>
+                <button
+                  type="button"
+                  onClick={handleDetectLocation}
+                  disabled={locating}
+                  className={`w-full rounded-xl py-3 px-4 transition-all font-bold text-sm border flex items-center justify-center gap-2 h-[56px] ${
+                    distanceKm !== null
+                      ? isOutOfZone
+                        ? 'bg-red-500/20 border-red-500/50 text-red-200'
+                        : 'bg-emerald-500/20 border-emerald-500/50 text-emerald-200'
+                      : 'bg-white/5 border-white/10 hover:bg-white/10 text-white'
+                  }`}
+                >
+                  {locating ? (
+                    <>
+                      <svg className="animate-spin w-4 h-4 text-current" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                      <span>Detecting...</span>
+                    </>
+                  ) : distanceKm !== null ? (
+                    <>
+                      <span className="truncate">{isOutOfZone ? `Outside (${distanceKm}km)` : `In Range (${distanceKm}km)`}</span>
+                    </>
+                  ) : (
+                    <>
+                      <svg className="w-5 h-5 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                      <span className="truncate">Detect Location</span>
+                    </>
+                  )}
+                </button>
+              </div>
 
-      {/* Pickup Time */}
-      <div className="w-full relative">
-        <label className="block text-[10px] font-black text-white/50 uppercase tracking-widest mb-2 ml-1">Pickup Time</label>
-        <div className="absolute inset-y-0 left-0 bottom-0 pl-3.5 pt-[28px] flex items-center pointer-events-none opacity-50">
-          <svg className="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-        </div>
-        <input
-          type="datetime-local" 
-          required
-          className="w-full pl-11 bg-white/5 border border-white/10 rounded-xl px-4 h-[56px] text-sm focus:bg-white/10 focus:ring-2 focus:ring-orange-500 outline-none text-white font-bold transition-all placeholder:text-white/30"
-          value={pickupDate} 
-          onChange={e => setPickupDate(e.target.value)}
-        />
-      </div>
+              {/* Pickup Time */}
+              <div className="w-full relative">
+                <label className="block text-[10px] font-black text-white/50 uppercase tracking-widest mb-2 ml-1">Pickup Time</label>
+                <div className="absolute inset-y-0 left-0 bottom-0 pl-3.5 pt-[28px] flex items-center pointer-events-none opacity-50">
+                  <svg className="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <input
+                  type="datetime-local" 
+                  required
+                  className="w-full pl-11 bg-white/5 border border-white/10 rounded-xl px-4 h-[56px] text-sm focus:bg-white/10 focus:ring-2 focus:ring-orange-500 outline-none text-white font-bold transition-all placeholder:text-white/30"
+                  value={pickupDate} 
+                  onChange={e => setPickupDate(e.target.value)}
+                />
+              </div>
 
-      {/* Address */}
-      <div className="w-full relative">
-        <label className="block text-[10px] font-black text-white/50 uppercase tracking-widest mb-2 ml-1">Delivery Address</label>
-        <div className="absolute inset-y-0 left-0 bottom-0 pl-3.5 pt-[28px] flex items-center pointer-events-none opacity-50">
-          <svg className="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
-        </div>
-        <input
-          type="text" 
-          placeholder="Total Station, House 4B" 
-          required
-          className="w-full pl-11 bg-white/5 border border-white/10 rounded-xl px-4 h-[56px] text-sm focus:bg-white/10 focus:ring-2 focus:ring-orange-500 outline-none text-white font-bold transition-all placeholder:text-white/30"
-          value={pickupAddress} 
-          onChange={e => setPickupAddress(e.target.value)}
-        />
-      </div>
+              {/* Address */}
+              <div className="w-full relative">
+                <label className="block text-[10px] font-black text-white/50 uppercase tracking-widest mb-2 ml-1">Delivery Address</label>
+                <div className="absolute inset-y-0 left-0 bottom-0 pl-3.5 pt-[28px] flex items-center pointer-events-none opacity-50">
+                  <svg className="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                </div>
+                <input
+                  type="text" 
+                  placeholder="Total Station, House 4B" 
+                  required
+                  className="w-full pl-11 bg-white/5 border border-white/10 rounded-xl px-4 h-[56px] text-sm focus:bg-white/10 focus:ring-2 focus:ring-orange-500 outline-none text-white font-bold transition-all placeholder:text-white/30"
+                  value={pickupAddress} 
+                  onChange={e => setPickupAddress(e.target.value)}
+                />
+              </div>
 
-      {/* Submit */}
-      <div className="w-full">
-        <button
-          type="submit"
-          disabled={isOutOfZone || distanceKm === null}
-          className={`w-full font-black uppercase tracking-widest text-[11px] rounded-xl h-[56px] transition-all shadow-lg flex items-center justify-center gap-2 ${
-            isOutOfZone || distanceKm === null 
-              ? 'bg-white/10 text-white/30 cursor-not-allowed border border-white/5' 
-              : 'bg-orange-500 hover:bg-orange-400 text-white hover:-translate-y-0.5'
-          }`}
-        >
-          {isOutOfZone ? 'Unavailable' : distanceKm === null ? 'Verify Location' : 'Confirm Request'}
-          {!isOutOfZone && distanceKm !== null && <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="3"><path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>}
-        </button>
-      </div>
+              {/* Submit */}
+              <div className="w-full">
+                <button
+                  type="submit"
+                  disabled={isOutOfZone || distanceKm === null}
+                  className={`w-full font-black uppercase tracking-widest text-[11px] rounded-xl h-[56px] transition-all shadow-lg flex items-center justify-center gap-2 ${
+                    isOutOfZone || distanceKm === null 
+                      ? 'bg-white/10 text-white/30 cursor-not-allowed border border-white/5' 
+                      : 'bg-orange-500 hover:bg-orange-400 text-white hover:-translate-y-0.5'
+                  }`}
+                >
+                  {isOutOfZone ? 'Unavailable' : distanceKm === null ? 'Verify Location' : 'Confirm Request'}
+                  {!isOutOfZone && distanceKm !== null && <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="3"><path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>}
+                </button>
+              </div>
 
-    </form>
-    
-    {locationError && (
-      <p className="text-orange-400 text-[10px] font-black uppercase tracking-widest mt-4 text-center w-full">
-        {locationError}
-      </p>
-    )}
-  </div>
-</section>
-{/* =========================================
-            3. INFOGRAPHIC DELIVERY SECTION (Classic Premium)
-        ========================================= */}
+            </form>
+            
+            {locationError && (
+              <p className="text-orange-400 text-[10px] font-black uppercase tracking-widest mt-4 text-center w-full">
+                {locationError}
+              </p>
+            )}
+          </div>
+        </section>
+
+        {/* 3. INFOGRAPHIC DELIVERY SECTION (Classic Premium) */}
         <section className="relative bg-white py-20 lg:py-32 overflow-hidden border-b border-slate-100">
           
-          {/* Subtle Brand-Aligned Ambient Glows */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
             <div className="fm-float-slow absolute -top-16 left-[6%] w-44 h-44 sm:w-64 sm:h-64 rounded-full bg-[#1a1c4b]/5 blur-[80px]" />
             <div className="fm-float-med absolute top-1/3 right-[2%] w-52 h-52 sm:w-80 sm:h-80 rounded-full bg-orange-500/5 blur-[100px]" />
@@ -474,9 +436,7 @@ export default function HomePage() {
           <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
               
-              {/* Left: Expanded Image Container */}
               <div className="relative flex justify-center items-center order-1 h-[350px] sm:h-[450px] lg:h-[600px] w-full">
-                {/* Decorative Dashed Ring */}
                 <div aria-hidden="true" className="fm-float-slow absolute w-64 h-64 sm:w-96 sm:h-96 rounded-full border-[3px] border-dashed border-orange-200/60" />
                 
                 <div className="relative z-10 w-full h-full max-w-lg lg:max-w-xl flex items-center justify-center">
@@ -495,7 +455,6 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* Right: Wash-cycle step list */}
               <div className="order-2 lg:pl-10">
                 <span className="inline-flex items-center gap-2 bg-orange-500 text-white text-[10px] font-black uppercase tracking-widest px-4 py-1.5 rounded-full mb-6 shadow-sm">
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
@@ -510,7 +469,6 @@ export default function HomePage() {
                 </p>
 
                 <ol className="relative space-y-8 sm:space-y-10">
-                  {/* Connecting line with a subtle fade down into orange */}
                   <div aria-hidden="true" className="absolute left-7 sm:left-8 top-3 bottom-3 w-px bg-gradient-to-b from-slate-200 via-slate-200 to-orange-400/50" />
 
                   {[
@@ -520,8 +478,6 @@ export default function HomePage() {
                     { percent: 100, color: '#f97316', title: 'Delivered Fresh', desc: 'Clean, folded, and delivered right back to your location.', icon: <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 11l9-8 9 8M5 10v10a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V10"></path></svg> },
                   ].map((step, i) => (
                     <li key={step.title} className="relative flex items-start gap-5 sm:gap-6 group">
-                      
-                      {/* Animated Dial */}
                       <div
                         className="relative z-10 shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center shadow-md transform group-hover:scale-110 transition-transform duration-300"
                         style={{ background: `conic-gradient(from -90deg, ${step.color} ${step.percent}%, #f1f5f9 ${step.percent}% 100%)` }}
@@ -555,7 +511,6 @@ export default function HomePage() {
 
         {/* 4. PREMIUM STATS SECTION (Dark Glass Design) */}
         <section className="relative py-16 md:py-24 bg-[#0d161e] overflow-hidden">
-          {/* Subtle photographic/texture background overlay */}
           <div className="absolute inset-0 opacity-[0.15] bg-[url('https://images.unsplash.com/photo-1542296332-2e4473faf563?q=80&w=2000&auto=format&fit=crop')] bg-cover bg-center"></div>
           <div className="absolute inset-0 bg-gradient-to-r from-[#0d161e]/90 to-[#10202e]/80 backdrop-blur-sm"></div>
 
@@ -614,9 +569,8 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 5. SERVICES SECTION (Clean Overlapping Card Design) */}
+{/* 5. SERVICES SECTION (Clean Overlapping Card Design) */}
         <section className="relative py-24 md:py-32 bg-white overflow-hidden">
-          {/* Subtle Decorative Arrows on the sides to match the reference image style */}
           <div className="absolute top-1/2 left-0 -translate-y-1/2 -translate-x-1/2 opacity-5 pointer-events-none">
             <svg width="200" height="400" viewBox="0 0 100 200" fill="none"><path d="M50 0L100 50L50 100L0 50L50 0ZM50 100L100 150L50 200L0 150L50 100Z" fill="#f97316"/></svg>
           </div>
@@ -642,7 +596,6 @@ export default function HomePage() {
               {services.slice(0, 4).map((service, index) => (
                 <div key={service.id} className="group flex flex-col relative min-w-[85vw] sm:min-w-[340px] snap-center">
                   
-                  {/* Top Image */}
                   <div className="w-full h-64 overflow-hidden rounded-t-[1.5rem] bg-slate-100">
                     <img 
                       src={service.image_url || 'https://images.unsplash.com/photo-1517677208171-0bc6725a3e60?q=80&w=600&auto=format&fit=crop'} 
@@ -651,10 +604,8 @@ export default function HomePage() {
                     />
                   </div>
 
-                  {/* Overlapping White Box */}
                   <div className="relative bg-white mx-5 -mt-16 p-7 rounded-[1.25rem] shadow-[0_15px_40px_rgb(0,0,0,0.06)] border border-slate-50 z-10 flex flex-col flex-1">
                     
-                    {/* Floating Orange Badge */}
                     <div className="absolute -top-7 right-6 w-14 h-14 bg-orange-500 rounded-full flex items-center justify-center text-white border-4 border-white shadow-md transition-transform group-hover:-translate-y-1">
                       {getServiceIcon(service.name)}
                     </div>
@@ -669,8 +620,9 @@ export default function HomePage() {
                       {service.description || 'Premium care tailored for your garments, optimizing fabric lifespan.'}
                     </p>
                     
-                    <Link href="/pricing" className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-500 bg-orange-50 hover:bg-orange-100 px-5 py-2.5 rounded-lg w-max transition-colors">
-                      Read More 
+                    {/* CHANGED LINK HERE */}
+                    <Link href={`/services/${service.id}`} className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-500 bg-orange-50 hover:bg-orange-100 px-5 py-2.5 rounded-lg w-max transition-colors">
+                      View Details 
                       <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                     </Link>
                   </div>
@@ -687,19 +639,14 @@ export default function HomePage() {
 
           </div>
         </section>
-
-      
-        {/* =========================================
-            GOOGLE REVIEWS SLIDER (Classic Premium)
-        ========================================= */}
+        
+        {/* GOOGLE REVIEWS SLIDER (Classic Premium) */}
         <section className="bg-white py-24 md:py-32 relative overflow-hidden">
           
-          {/* Subtle Background Pattern/Glow */}
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-[400px] bg-orange-500/5 rounded-full blur-[120px] pointer-events-none"></div>
 
           <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
             
-            {/* Section Header */}
             <div className="text-center mb-16 max-w-2xl mx-auto">
               <span className="inline-block bg-orange-500 text-white text-[10px] font-black uppercase tracking-widest px-4 py-1.5 rounded-full mb-4 shadow-sm">
                 Real Customer Stories
@@ -711,7 +658,6 @@ export default function HomePage() {
                 Don't just take our word for it. See what our community has to say about the Freshmark experience.
               </p>
               
-              {/* Overall Rating Indicator */}
               <div className="flex items-center justify-center gap-2">
                 <span className="text-2xl font-black text-[#1a1c4b]">4.9</span>
                 <div className="flex items-center gap-1 text-orange-500">
@@ -720,7 +666,6 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Scrolling Cards Container */}
             <div className="flex overflow-x-auto gap-6 pb-12 pt-4 snap-x snap-mandatory hide-scrollbar -mx-5 px-5 sm:mx-0 sm:px-0">
               {[
                 { name: "Sarah M.", text: "Absolutely phenomenal service. They picked up my duvet and suits on Tuesday morning and brought them back Wednesday evening perfectly pressed.", date: "2 weeks ago" },
@@ -732,7 +677,6 @@ export default function HomePage() {
                   key={i} 
                   className="group relative min-w-[85vw] sm:min-w-[340px] snap-center bg-white p-7 rounded-[1.5rem] shadow-[0_15px_40px_rgb(0,0,0,0.06)] hover:shadow-[0_25px_60px_rgb(26,28,75,0.12)] border border-slate-50 flex flex-col justify-between transition-all duration-500 hover:-translate-y-2 overflow-hidden"
                 >
-                  {/* Giant Background Quote Watermark for Depth */}
                   <svg className="absolute -top-4 -right-4 w-32 h-32 text-slate-50/80 transform group-hover:scale-110 group-hover:rotate-6 transition-all duration-700 pointer-events-none" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
                   </svg>
@@ -764,7 +708,6 @@ export default function HomePage() {
             </div>
           </div>
         </section>
-
 
       </div>
     </PublicLayoutWrapper>

@@ -27,7 +27,9 @@ interface ServiceType {
   id: number;
   name: string;
   description: string;
+  long_description?: string;
   image_url?: string;
+  gallery?: string[];
   turnaround_time: string;
   pricing_rules: PricingRule[];
 }
@@ -36,12 +38,21 @@ export default function AdminServicesPage() {
   const [services, setServices] = useState<ServiceType[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Form States
-  const [newService, setNewService] = useState<{name: string, description: string, turnaround_time: string, image_file: File | null}>({ 
+  // Form States (Expanded with long_description and gallery files)
+  const [newService, setNewService] = useState<{
+    name: string;
+    description: string;
+    long_description: string;
+    turnaround_time: string;
+    image_file: File | null;
+    gallery_files: FileList | null;
+  }>({ 
     name: '', 
     description: '', 
+    long_description: '',
     turnaround_time: '24hr',
-    image_file: null 
+    image_file: null,
+    gallery_files: null
   });
   
   const [newPricing, setNewPricing] = useState({ item_name: '', pricing_model: 'per_piece', price: '' });
@@ -49,7 +60,7 @@ export default function AdminServicesPage() {
 
   // Advanced Action States
   const [selectedServices, setSelectedServices] = useState<number[]>([]);
-  const [editingService, setEditingService] = useState<ServiceType & { new_image_file?: File | null } | null>(null);
+  const [editingService, setEditingService] = useState<ServiceType & { new_image_file?: File | null; new_gallery_files?: FileList | null } | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
   const fetchServices = async () => {
@@ -75,16 +86,37 @@ export default function AdminServicesPage() {
       const formData = new FormData();
       formData.append('name', newService.name);
       formData.append('description', newService.description);
+      formData.append('long_description', newService.long_description);
       formData.append('turnaround_time', newService.turnaround_time);
-      if (newService.image_file) formData.append('image_file', newService.image_file);
+      
+      if (newService.image_file) {
+        formData.append('image_file', newService.image_file);
+      }
+
+      if (newService.gallery_files) {
+        for (let i = 0; i < newService.gallery_files.length; i++) {
+          formData.append('gallery[]', newService.gallery_files[i]);
+        }
+      }
 
       await api.post('/admin/services', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       
-      setNewService({ name: '', description: '', turnaround_time: '24hr', image_file: null });
+      setNewService({ 
+        name: '', 
+        description: '', 
+        long_description: '', 
+        turnaround_time: '24hr', 
+        image_file: null, 
+        gallery_files: null 
+      });
+      
+      // Reset inputs
       const fileInput = document.getElementById('service_image') as HTMLInputElement;
       if (fileInput) fileInput.value = '';
+      const galleryInput = document.getElementById('service_gallery') as HTMLInputElement;
+      if (galleryInput) galleryInput.value = '';
       
       fetchServices();
     } catch (err: any) {
@@ -103,11 +135,18 @@ export default function AdminServicesPage() {
       const formData = new FormData();
       formData.append('_method', 'PUT'); 
       formData.append('name', editingService.name);
-      formData.append('description', editingService.description);
+      formData.append('description', editingService.description || '');
+      formData.append('long_description', editingService.long_description || '');
       formData.append('turnaround_time', editingService.turnaround_time);
       
       if (editingService.new_image_file) {
         formData.append('image_file', editingService.new_image_file);
+      }
+
+      if (editingService.new_gallery_files) {
+        for (let i = 0; i < editingService.new_gallery_files.length; i++) {
+          formData.append('gallery[]', editingService.new_gallery_files[i]);
+        }
       }
 
       await api.post(`/admin/services/${editingService.id}`, formData, {
@@ -140,7 +179,8 @@ export default function AdminServicesPage() {
     try {
       const formData = new FormData();
       formData.append('name', `Copy of ${service.name}`);
-      formData.append('description', service.description);
+      formData.append('description', service.description || '');
+      formData.append('long_description', service.long_description || '');
       formData.append('turnaround_time', service.turnaround_time);
       
       await api.post('/admin/services', formData);
@@ -227,9 +267,8 @@ export default function AdminServicesPage() {
   return (
     <div className={`w-full min-h-screen bg-[#FAFBFF] overflow-x-hidden ${jakarta.className} pb-24`}>
       
-      {/* 1. PREMIUM HEADER SECTION (Dark Theme matching Landing Page) */}
+      {/* 1. PREMIUM HEADER SECTION */}
       <div className="bg-[#0a0c27] pt-16 pb-36 px-5 sm:px-6 lg:px-8 relative overflow-hidden">
-        {/* Background Effects */}
         <div className="absolute top-0 right-0 w-[40vw] h-[40vw] max-w-[500px] bg-orange-500/10 rounded-full blur-[80px] -translate-y-1/2 translate-x-1/4 pointer-events-none"></div>
         <div className="absolute bottom-0 left-0 w-[30vw] h-[30vw] max-w-[400px] bg-indigo-500/10 rounded-full blur-[80px] translate-y-1/2 -translate-x-1/4 pointer-events-none"></div>
 
@@ -237,7 +276,7 @@ export default function AdminServicesPage() {
           <div>
             <span className="text-orange-400 font-bold text-[11px] uppercase tracking-widest mb-2 block">Catalog Management</span>
             <h1 className="text-4xl sm:text-5xl font-black text-white tracking-tight mb-2">Services & Pricing</h1>
-            <p className="text-slate-400 text-sm">Configure your service offerings, turnaround expectations, and billing models.</p>
+            <p className="text-slate-400 text-sm">Configure your service offerings, galleries, turnaround expectations, and billing models.</p>
           </div>
           
           <div className="flex gap-4 w-full md:w-auto">
@@ -281,43 +320,64 @@ export default function AdminServicesPage() {
             </div>
             <div>
               <h2 className="text-xl font-black text-[#1a1c4b] leading-tight">Add New Service</h2>
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Expand your catalog</p>
+              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Expand your catalog with rich details & galleries</p>
             </div>
           </div>
 
           <form onSubmit={handleCreateService} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5 items-end">
-            <div className="sm:col-span-1 lg:col-span-3">
+            
+            <div className="sm:col-span-1 lg:col-span-4">
               <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Service Name</label>
               <input type="text" required className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 h-[52px] text-sm font-bold focus:bg-white focus:ring-2 focus:ring-orange-500 outline-none text-slate-800 transition-all shadow-sm" value={newService.name} onChange={e => setNewService({...newService, name: e.target.value})} placeholder="e.g. Dry Cleaning" />
             </div>
+
             <div className="sm:col-span-1 lg:col-span-4">
-              <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Description</label>
-              <input type="text" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 h-[52px] text-sm font-medium focus:bg-white focus:ring-2 focus:ring-orange-500 outline-none text-slate-800 transition-all shadow-sm" value={newService.description} onChange={e => setNewService({...newService, description: e.target.value})} placeholder="Brief description..." />
-            </div>
-            <div className="sm:col-span-1 lg:col-span-2">
-              <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Turnaround</label>
+              <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Turnaround Time</label>
               <input type="text" required className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 h-[52px] text-sm font-bold focus:bg-white focus:ring-2 focus:ring-orange-500 outline-none text-slate-800 transition-all shadow-sm" value={newService.turnaround_time} onChange={e => setNewService({...newService, turnaround_time: e.target.value})} placeholder="e.g. 8hr - 12hr" />
             </div>
-            <div className="sm:col-span-1 lg:col-span-3 relative">
+
+            <div className="sm:col-span-2 lg:col-span-4 relative">
               <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Cover Image</label>
               <div className="relative">
                 <input type="file" id="service_image" accept="image/*" onChange={e => e.target.files && setNewService({...newService, image_file: e.target.files[0]})} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
                 <div className="w-full border border-slate-200 bg-slate-50 rounded-xl px-4 h-[52px] text-sm font-bold text-[#1a1c4b] flex items-center justify-center gap-2 shadow-sm truncate">
                   <svg className="w-4 h-4 text-orange-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                  {newService.image_file ? newService.image_file.name : 'Upload File'}
+                  {newService.image_file ? newService.image_file.name : 'Upload Cover Image'}
                 </div>
               </div>
             </div>
+
+            <div className="sm:col-span-2 lg:col-span-6">
+              <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Short Description (Cards & Summaries)</label>
+              <textarea rows={3} className="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-orange-500 outline-none text-slate-800 transition-all shadow-sm resize-none" value={newService.description} onChange={e => setNewService({...newService, description: e.target.value})} placeholder="Brief overview..." />
+            </div>
+
+            <div className="sm:col-span-2 lg:col-span-6">
+              <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Detailed Description (Dedicated Service Page)</label>
+              <textarea rows={3} className="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-orange-500 outline-none text-slate-800 transition-all shadow-sm resize-none" value={newService.long_description} onChange={e => setNewService({...newService, long_description: e.target.value})} placeholder="Comprehensive details regarding fabric protection, stain removal, etc..." />
+            </div>
+
+            <div className="sm:col-span-2 lg:col-span-12 relative">
+              <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Gallery Images (Multiple Select)</label>
+              <div className="relative">
+                <input type="file" id="service_gallery" multiple accept="image/*" onChange={e => e.target.files && setNewService({...newService, gallery_files: e.target.files})} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
+                <div className="w-full border border-slate-200 bg-slate-50 rounded-xl px-4 h-[52px] text-sm font-bold text-[#1a1c4b] flex items-center justify-center gap-2 shadow-sm truncate">
+                  <svg className="w-4 h-4 text-indigo-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                  {newService.gallery_files ? `${newService.gallery_files.length} gallery image(s) selected` : 'Select Multiple Gallery Photos'}
+                </div>
+              </div>
+            </div>
+
             <div className="sm:col-span-2 lg:col-span-12 mt-2">
               <button type="submit" disabled={isProcessing} className="w-full bg-[#1a1c4b] hover:bg-indigo-900 text-white font-black tracking-widest uppercase h-[52px] rounded-xl shadow-lg transition-all hover:-translate-y-0.5 disabled:opacity-50 text-sm">
-                {isProcessing ? 'Saving...' : 'Confirm & Save Service'}
+                {isProcessing ? 'Saving Service...' : 'Confirm & Save Service'}
               </button>
             </div>
           </form>
         </div>
       </section>
 
-      {/* 3. SERVICE LIST (Premium Overlapping Glass Cards) */}
+      {/* 3. SERVICE LIST */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6">
         
         <div className="flex items-center gap-3 mb-8 ml-2">
@@ -336,22 +396,18 @@ export default function AdminServicesPage() {
             {services.map(service => (
               <div key={service.id} className={`group flex flex-col md:flex-row relative bg-white rounded-[1.5rem] shadow-[0_15px_40px_rgb(0,0,0,0.04)] border transition-all duration-300 ${selectedServices.includes(service.id) ? 'border-orange-400 ring-2 ring-orange-100 scale-[1.01]' : 'border-slate-100 hover:border-slate-200 hover:-translate-y-1'}`}>
                 
-                {/* Floating Orange Badge for Icon */}
                 <div className="absolute -top-5 -left-5 sm:top-6 sm:-left-6 w-14 h-14 bg-orange-500 rounded-[1rem] flex items-center justify-center text-white border-4 border-[#FAFBFF] shadow-lg z-10">
                   {getServiceIcon(service.name)}
                 </div>
 
-                {/* Checkbox Selector */}
                 <div className="absolute top-6 right-6 z-10">
                   <input type="checkbox" checked={selectedServices.includes(service.id)} onChange={() => handleSelectOne(service.id)} className="w-6 h-6 rounded-md border-slate-300 text-orange-500 focus:ring-orange-500 cursor-pointer shadow-sm" />
                 </div>
 
-                {/* Image Section */}
                 <div className="w-full md:w-64 shrink-0 h-48 md:h-auto overflow-hidden rounded-t-[1.5rem] md:rounded-l-[1.5rem] md:rounded-tr-none bg-slate-100">
                   <img src={service.image_url || 'https://images.unsplash.com/photo-1517677208171-0bc6725a3e60?q=80&w=600&auto=format&fit=crop'} alt={service.name} className="w-full h-full object-cover" />
                 </div>
 
-                {/* Content Section */}
                 <div className="p-6 sm:p-8 flex-1 flex flex-col">
                   
                   <div className="mb-6 pr-8">
@@ -360,9 +416,20 @@ export default function AdminServicesPage() {
                     </span>
                     <h3 className="text-2xl font-black text-[#1a1c4b] tracking-tight leading-none mb-3">{service.name}</h3>
                     <p className="text-slate-500 text-sm leading-relaxed max-w-2xl">{service.description || 'Premium garment care engineered for the perfect finish.'}</p>
+                    
+                    {/* Gallery Preview Indicator */}
+                    {service.gallery && service.gallery.length > 0 && (
+                      <div className="flex items-center gap-2 mt-4">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Gallery:</span>
+                        <div className="flex gap-1.5 overflow-x-auto">
+                          {service.gallery.map((imgUrl, gIdx) => (
+                            <img key={gIdx} src={imgUrl} alt="Gallery thumb" className="w-8 h-8 rounded-lg object-cover border border-slate-200 shadow-sm" />
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
-                  {/* Actions & Pricing Toggles */}
                   <div className="flex flex-wrap items-center gap-3 mt-auto pt-6 border-t border-slate-100">
                     <button onClick={() => setEditingService(service)} className="px-4 py-2 bg-slate-50 hover:bg-slate-100 text-[#1a1c4b] font-bold text-xs rounded-xl transition-colors border border-slate-200 flex items-center gap-2">
                       <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
@@ -391,7 +458,6 @@ export default function AdminServicesPage() {
                   {activeServiceId === service.id && (
                     <div className="mt-8 pt-8 border-t-2 border-dashed border-slate-100 animate-in slide-in-from-top-4 fade-in">
                       
-                      {/* Add Rule Inline Form */}
                       <form onSubmit={(e) => handleAddPricing(e, service.id)} className="bg-slate-50 p-5 rounded-[1.25rem] mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end border border-slate-100 shadow-inner">
                         <div>
                           <label className="block text-[9px] font-black text-slate-400 mb-1.5 uppercase tracking-widest">Item / Garment Name</label>
@@ -415,7 +481,6 @@ export default function AdminServicesPage() {
                         </div>
                       </form>
 
-                      {/* Pricing Rules Visual List */}
                       {service.pricing_rules && service.pricing_rules.length > 0 ? (
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                           {service.pricing_rules.map(rule => (
@@ -456,7 +521,7 @@ export default function AdminServicesPage() {
           <div className="bg-white max-w-2xl w-full rounded-[2rem] shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95">
             
             <div className="px-8 py-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-              <h2 className="text-xl font-black text-[#1a1c4b] uppercase tracking-wider">Modify Service</h2>
+              <h2 className="text-xl font-black text-[#1a1c4b] uppercase tracking-wider">Modify Service & Gallery</h2>
               <button onClick={() => setEditingService(null)} className="text-slate-400 hover:text-[#1a1c4b] bg-white shadow-sm border border-slate-200 rounded-full p-2 transition-all hover:rotate-90">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
               </button>
@@ -469,16 +534,24 @@ export default function AdminServicesPage() {
                   <input type="text" required className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 h-[52px] text-sm font-bold focus:bg-white focus:ring-2 focus:ring-orange-500 outline-none text-[#1a1c4b]" value={editingService.name} onChange={e => setEditingService({...editingService, name: e.target.value})} />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Description</label>
-                  <textarea className="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-orange-500 outline-none text-slate-600 resize-none" rows={4} value={editingService.description} onChange={e => setEditingService({...editingService, description: e.target.value})}></textarea>
+                  <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Short Description</label>
+                  <textarea className="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-orange-500 outline-none text-slate-600 resize-none" rows={3} value={editingService.description || ''} onChange={e => setEditingService({...editingService, description: e.target.value})}></textarea>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Detailed Description (For Dedicated Page)</label>
+                  <textarea className="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-orange-500 outline-none text-slate-600 resize-none" rows={4} value={editingService.long_description || ''} onChange={e => setEditingService({...editingService, long_description: e.target.value})}></textarea>
                 </div>
                 <div>
                   <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Turnaround Time</label>
                   <input type="text" required className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 h-[52px] text-sm font-bold focus:bg-white focus:ring-2 focus:ring-orange-500 outline-none text-[#1a1c4b]" value={editingService.turnaround_time} onChange={e => setEditingService({...editingService, turnaround_time: e.target.value})} placeholder="e.g. 8hr - 12hr" />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Replace Image (Optional)</label>
+                  <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Replace Cover Image (Optional)</label>
                   <input type="file" accept="image/*" onChange={e => e.target.files && setEditingService({...editingService, new_image_file: e.target.files[0]})} className="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-black file:uppercase file:tracking-widest file:bg-orange-50 file:text-orange-600 hover:file:bg-orange-100 cursor-pointer border border-slate-200 bg-slate-50 rounded-xl p-3" />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Add More Gallery Images (Optional)</label>
+                  <input type="file" multiple accept="image/*" onChange={e => e.target.files && setEditingService({...editingService, new_gallery_files: e.target.files})} className="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-black file:uppercase file:tracking-widest file:bg-indigo-50 file:text-indigo-600 hover:file:bg-indigo-100 cursor-pointer border border-slate-200 bg-slate-50 rounded-xl p-3" />
                 </div>
                 <div className="pt-6 flex gap-3 border-t border-slate-100">
                   <button type="button" onClick={() => setEditingService(null)} className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold uppercase tracking-wider text-xs h-[52px] rounded-xl transition-all">Cancel</button>

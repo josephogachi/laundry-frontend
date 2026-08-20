@@ -35,7 +35,6 @@ export default function ServicesPage() {
     fetchServices();
   }, []);
 
-  // Dynamic SVG Icon Generator based on Category Name
   const getServiceIcon = (name: string) => {
     const lowerName = name.toLowerCase();
     
@@ -72,7 +71,6 @@ export default function ServicesPage() {
     <PublicLayoutWrapper>
       <div className={`w-full bg-[#FAFBFF] min-h-screen pb-32 overflow-x-hidden ${jakarta.className}`}>
         
-        {/* HERO SECTION */}
         <section className="relative pt-28 pb-32 md:pt-36 md:pb-48 bg-[#0a0c27] overflow-hidden">
           <div className="absolute inset-0 opacity-[0.15] bg-[url('https://images.unsplash.com/photo-1542296332-2e4473faf563?q=80&w=2000&auto=format&fit=crop')] bg-cover bg-center"></div>
           <div className="absolute inset-0 bg-gradient-to-r from-[#0a0c27]/95 to-[#10202e]/90 backdrop-blur-sm"></div>
@@ -93,7 +91,6 @@ export default function ServicesPage() {
           </div>
         </section>
 
-        {/* OVERLAPPING CARD GRID */}
         <section className="relative z-20 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 -mt-16 md:-mt-24">
           {categories.length === 0 ? (
             <div className="bg-white rounded-[2rem] shadow-[0_20px_50px_rgba(26,28,75,0.06)] p-16 text-center border border-slate-100 max-w-3xl mx-auto">
@@ -106,8 +103,8 @@ export default function ServicesPage() {
               {categories.map((category, index) => (
                 <div key={category.id} className="group flex flex-col relative h-full">
                   
-                  {/* Top Image Box */}
-                  <Link href={`/services/${category.id}`} className="w-full h-72 overflow-hidden rounded-[1.5rem] bg-slate-100 shadow-md block">
+                  {/* UPDATED LINK 1 */}
+                  <Link href={`/services/view?id=${category.id}`} className="w-full h-72 overflow-hidden rounded-[1.5rem] bg-slate-100 shadow-md block">
                     <img 
                       src={category.image_url || 'https://images.unsplash.com/photo-1517677208171-0bc6725a3e60?q=80&w=600&auto=format&fit=crop'} 
                       alt={category.name}
@@ -115,10 +112,8 @@ export default function ServicesPage() {
                     />
                   </Link>
 
-                  {/* Overlapping White Box */}
                   <div className="relative bg-white mx-4 sm:mx-6 -mt-20 p-8 rounded-[1.25rem] shadow-[0_15px_40px_rgb(0,0,0,0.06)] hover:shadow-[0_20px_50px_rgb(0,0,0,0.12)] border border-slate-50 flex flex-col flex-1 z-10 transition-shadow duration-300">
                     
-                    {/* Floating Orange Badge */}
                     <div className="absolute -top-7 right-6 w-14 h-14 bg-orange-500 rounded-full flex items-center justify-center text-white border-4 border-white shadow-md transition-transform group-hover:-translate-y-1">
                       {getServiceIcon(category.name)}
                     </div>
@@ -134,7 +129,8 @@ export default function ServicesPage() {
                       )}
                     </div>
                     
-                    <Link href={`/services/${category.id}`}>
+                    {/* UPDATED LINK 2 */}
+                    <Link href={`/services/view?id=${category.id}`}>
                       <h3 className="text-2xl font-black text-[#1a1c4b] mb-4 leading-tight hover:text-orange-500 transition-colors">
                         {category.name}
                       </h3>
@@ -144,9 +140,9 @@ export default function ServicesPage() {
                       {category.description || 'Premium care tailored for your garments, ensuring they return fresh, clean, and perfectly preserved.'}
                     </p>
                     
-                    {/* Dynamic Link to Dedicated Service Page */}
+                    {/* UPDATED LINK 3 */}
                     <Link 
-                      href={`/services/${category.id}`} 
+                      href={`/services/view?id=${category.id}`} 
                       className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-orange-500 bg-orange-50 hover:bg-orange-100 px-5 py-3 rounded-xl w-max transition-colors"
                     >
                       View Details & Pricing 

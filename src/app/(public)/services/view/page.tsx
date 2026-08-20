@@ -1,11 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useParams } from 'next/navigation';
+import { useState, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import api from '@/lib/api';
 
-// Define the shape of your Laravel data
 interface PricingRule {
   id: number;
   item_name: string;
@@ -24,9 +23,10 @@ interface Service {
   pricing_rules: PricingRule[];
 }
 
-export default function ServiceDetailsPage() {
-  const params = useParams();
-  const serviceId = params.id;
+// 1. We move the main logic into a child component
+function ServiceDetailsContent() {
+  const searchParams = useSearchParams();
+  const serviceId = searchParams.get('id'); // Grabs the ID from ?id=...
 
   const [service, setService] = useState<Service | null>(null);
   const [loading, setLoading] = useState(true);
@@ -36,7 +36,6 @@ export default function ServiceDetailsPage() {
     const fetchServiceDetails = async () => {
       try {
         setLoading(true);
-        // Calls the show($id) method from your ServicePricingController
         const response = await api.get(`/services/${serviceId}`); 
         setService(response.data);
       } catch (err) {
@@ -183,5 +182,18 @@ export default function ServiceDetailsPage() {
 
       </div>
     </div>
+  );
+}
+
+// 2. Next.js Static Export requirement: Wrap useSearchParams in Suspense
+export default function ServiceDetailsPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-[#FAFBFF]">
+        <div className="w-12 h-12 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+      </div>
+    }>
+      <ServiceDetailsContent />
+    </Suspense>
   );
 }

@@ -260,40 +260,43 @@ export default function HomePage() {
                 }}
               />
 
-              <div className="absolute top-[15%] left-[5%] md:left-[10%] z-30 animate-float-1 hidden sm:flex items-center gap-3 bg-white/80 backdrop-blur-md px-5 py-3 rounded-2xl shadow-xl border border-white">
-                <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+              {/* Floating Metric 1 - Express Turnaround (Now scaled dynamically so it's always visible!) */}
+              <div className="absolute top-[10%] left-[-2%] sm:left-[10%] z-30 animate-float-1 flex items-center gap-2 sm:gap-3 bg-white/90 backdrop-blur-md px-3 sm:px-5 py-2 sm:py-3 rounded-xl sm:rounded-2xl shadow-xl border border-white scale-75 sm:scale-100 origin-left">
+                <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                  <svg className="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                 </div>
-                <span className="font-bold text-[#1a1c4b] text-sm whitespace-nowrap">Express Turnaround</span>
+                <span className="font-bold text-[#1a1c4b] text-xs sm:text-sm whitespace-nowrap">Express Turnaround</span>
               </div>
 
-              <div className="absolute bottom-[20%] left-[5%] lg:-left-[5%] z-30 animate-float-2 bg-white/80 backdrop-blur-md p-4 rounded-3xl shadow-xl border border-white text-center flex flex-col items-center">
-                <div className="relative w-16 h-16 flex items-center justify-center mb-2">
+              {/* Floating Metric 2 - Rating (Now perfectly positioned for mobile & desktop) */}
+              <div className="absolute bottom-[10%] left-[-5%] sm:-left-[5%] z-30 animate-float-2 bg-white/90 backdrop-blur-md p-3 sm:p-4 rounded-[1rem] sm:rounded-3xl shadow-xl border border-white text-center flex flex-col items-center scale-90 sm:scale-100">
+                <div className="relative w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-1 sm:mb-2">
                   <svg className="w-full h-full transform -rotate-90 absolute" viewBox="0 0 36 36">
                     <path strokeDasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#E2E8F0" strokeWidth="3" />
-                    <path strokeDasharray="95, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#ffd500" strokeWidth="3" className="drop-shadow-sm" />
+                    <path strokeDasharray="95, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#f97316" strokeWidth="3" className="drop-shadow-sm" />
                   </svg>
-                  <span className="font-black text-[#1a1c4b] text-sm relative z-10">4.9</span>
+                  <span className="font-black text-[#1a1c4b] text-xs sm:text-sm relative z-10">4.9</span>
                 </div>
-                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">User Rating</span>
+                <span className="text-[9px] sm:text-[10px] font-black text-slate-500 uppercase tracking-widest">User Rating</span>
               </div>
 
-              <div className="absolute top-[25%] right-[0%] lg:-right-[10%] z-30 animate-float-3 bg-white/80 backdrop-blur-md p-4 rounded-[24px] shadow-xl border border-white w-40 hidden md:block">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 bg-amber-200 rounded-full overflow-hidden shrink-0">
+              {/* Floating Metric 3 - Rider Tracking (Now visible on small screens!) */}
+              <div className="absolute top-[35%] sm:top-[25%] right-[-5%] sm:-right-[10%] z-30 animate-float-3 bg-white/90 backdrop-blur-md p-3 sm:p-4 rounded-xl sm:rounded-[24px] shadow-xl border border-white w-32 sm:w-40 scale-75 sm:scale-100 origin-right">
+                <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 bg-amber-200 rounded-full overflow-hidden shrink-0">
                     <img src="https://images.unsplash.com/photo-1531384441138-2736e62e0919?w=100&h=100&fit=crop" alt="Rider" className="w-full h-full object-cover"/>
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold text-[#1a1c4b]">David K.</h4>
-                    <p className="text-[9px] text-slate-500 font-semibold uppercase">Rider On Way</p>
+                    <h4 className="text-[10px] sm:text-xs font-bold text-[#1a1c4b]">David K.</h4>
+                    <p className="text-[8px] sm:text-[9px] text-slate-500 font-semibold uppercase tracking-wider">Rider On Way</p>
                   </div>
                 </div>
-                <div className="flex gap-2">
-                  <button className="flex-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded-lg py-2 flex items-center justify-center transition-colors">
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"></path></svg>
+                <div className="flex gap-1.5 sm:gap-2">
+                  <button className="flex-1 bg-indigo-50 hover:bg-indigo-100 text-[#1a1c4b] rounded-md sm:rounded-lg py-1.5 sm:py-2 flex items-center justify-center transition-colors">
+                    <svg className="w-3 h-3 sm:w-4 sm:h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"></path></svg>
                   </button>
-                  <button className="flex-1 bg-red-50 hover:bg-red-100 text-red-500 rounded-lg py-2 flex items-center justify-center transition-colors">
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd"></path></svg>
+                  <button className="flex-1 bg-red-50 hover:bg-red-100 text-red-500 rounded-md sm:rounded-lg py-1.5 sm:py-2 flex items-center justify-center transition-colors">
+                    <svg className="w-3 h-3 sm:w-4 sm:h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd"></path></svg>
                   </button>
                 </div>
               </div>
@@ -302,38 +305,37 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 2. THE BOOKING WIDGET (Premium Dark Theme) */}
-        <section id="booking-form" className="relative z-40 max-w-6xl mx-auto px-4 sm:px-6 -mt-20 md:-mt-28 mb-16 md:mb-24">
-          <div className="bg-[#1a1c4b] rounded-[2rem] shadow-[0_30px_60px_rgba(26,28,75,0.3)] p-6 lg:p-10 relative overflow-hidden border border-white/10">
+        {/* 2. THE BOOKING WIDGET (Compact, Solid Dark Blue, High Visibility Fields) */}
+        <section id="booking-form" className="relative z-40 max-w-6xl mx-auto px-4 sm:px-6 -mt-16 md:-mt-24 mb-16 md:mb-24">
+          
+          {/* Removed the glow background to ensure it looks like a solid dark-blue card */}
+          <div className="bg-[#1a1c4b] rounded-[1.5rem] md:rounded-[2rem] shadow-[0_20px_50px_rgba(26,28,75,0.25)] p-5 md:p-8 relative overflow-hidden border border-slate-800">
             
-            {/* Decorative Glow */}
-            <div className="absolute top-0 right-0 w-96 h-96 bg-orange-500/10 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3"></div>
-            
-            <div className="relative z-10 flex items-center gap-4 mb-8 border-b border-white/10 pb-6">
-              <div className="w-14 h-14 bg-white/10 text-orange-400 rounded-2xl flex items-center justify-center shrink-0 border border-white/10">
-                <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            <div className="relative z-10 flex items-center gap-3 mb-6 border-b border-white/10 pb-5">
+              <div className="w-10 h-10 md:w-12 md:h-12 bg-white/10 text-[#f97316] rounded-xl flex items-center justify-center shrink-0">
+                <svg className="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
               </div>
               <div>
-                <h2 className="text-2xl font-black text-white leading-tight">Schedule Your Service</h2>
-                <p className="text-[10px] font-black text-orange-400 uppercase tracking-widest mt-1">Kitengela Express Delivery</p>
+                <h2 className="text-xl md:text-2xl font-black text-white leading-tight">Schedule Pickup</h2>
+                <p className="text-[9px] md:text-[10px] font-black text-[#f97316] uppercase tracking-widest mt-0.5">Kitengela Express</p>
               </div>
             </div>
 
-            <form onSubmit={handleOrderSubmit} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-end">
+            <form onSubmit={handleOrderSubmit} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
               
-              {/* Location */}
-              <div className="w-full relative">
-                <label className="block text-[10px] font-black text-white/50 uppercase tracking-widest mb-2 ml-1">Your Location</label>
+              {/* Location Button (Made it a white pill for high visibility) */}
+              <div className="w-full">
+                <label className="block text-[10px] font-black text-slate-300 uppercase tracking-widest mb-1.5 ml-1">Your Location</label>
                 <button
                   type="button"
                   onClick={handleDetectLocation}
                   disabled={locating}
-                  className={`w-full rounded-xl py-3 px-4 transition-all font-bold text-sm border flex items-center justify-center gap-2 h-[56px] ${
+                  className={`w-full rounded-xl px-4 transition-all font-bold text-sm border flex items-center justify-center gap-2 h-[48px] md:h-[50px] shadow-sm ${
                     distanceKm !== null
                       ? isOutOfZone
-                        ? 'bg-red-500/20 border-red-500/50 text-red-200'
-                        : 'bg-emerald-500/20 border-emerald-500/50 text-emerald-200'
-                      : 'bg-white/5 border-white/10 hover:bg-white/10 text-white'
+                        ? 'bg-red-50 border-red-200 text-red-600'
+                        : 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                      : 'bg-white border-transparent hover:bg-slate-50 text-[#1a1c4b]'
                   }`}
                 >
                   {locating ? (
@@ -347,53 +349,57 @@ export default function HomePage() {
                     </>
                   ) : (
                     <>
-                      <svg className="w-5 h-5 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                      <svg className="w-4 h-4 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                       <span className="truncate">Detect Location</span>
                     </>
                   )}
                 </button>
               </div>
 
-              {/* Pickup Time */}
+              {/* Pickup Time (Solid White Input) */}
               <div className="w-full relative">
-                <label className="block text-[10px] font-black text-white/50 uppercase tracking-widest mb-2 ml-1">Pickup Time</label>
-                <div className="absolute inset-y-0 left-0 bottom-0 pl-3.5 pt-[28px] flex items-center pointer-events-none opacity-50">
-                  <svg className="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <label className="block text-[10px] font-black text-slate-300 uppercase tracking-widest mb-1.5 ml-1">Pickup Time</label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                    <svg className="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                  </div>
+                  <input
+                    type="datetime-local" 
+                    required
+                    className="w-full pl-10 bg-white border border-transparent rounded-xl px-4 h-[48px] md:h-[50px] text-sm focus:ring-2 focus:ring-[#f97316] outline-none text-[#1a1c4b] font-bold shadow-sm"
+                    value={pickupDate} 
+                    onChange={e => setPickupDate(e.target.value)}
+                  />
                 </div>
-                <input
-                  type="datetime-local" 
-                  required
-                  className="w-full pl-11 bg-white/5 border border-white/10 rounded-xl px-4 h-[56px] text-sm focus:bg-white/10 focus:ring-2 focus:ring-orange-500 outline-none text-white font-bold transition-all placeholder:text-white/30"
-                  value={pickupDate} 
-                  onChange={e => setPickupDate(e.target.value)}
-                />
               </div>
 
-              {/* Address */}
+              {/* Address (Solid White Input) */}
               <div className="w-full relative">
-                <label className="block text-[10px] font-black text-white/50 uppercase tracking-widest mb-2 ml-1">Delivery Address</label>
-                <div className="absolute inset-y-0 left-0 bottom-0 pl-3.5 pt-[28px] flex items-center pointer-events-none opacity-50">
-                  <svg className="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                <label className="block text-[10px] font-black text-slate-300 uppercase tracking-widest mb-1.5 ml-1">Delivery Address</label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                    <svg className="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                  </div>
+                  <input
+                    type="text" 
+                    placeholder="Total Station, House 4B" 
+                    required
+                    className="w-full pl-10 bg-white border border-transparent rounded-xl px-4 h-[48px] md:h-[50px] text-sm focus:ring-2 focus:ring-[#f97316] outline-none text-[#1a1c4b] font-bold shadow-sm placeholder:text-slate-400 placeholder:font-medium"
+                    value={pickupAddress} 
+                    onChange={e => setPickupAddress(e.target.value)}
+                  />
                 </div>
-                <input
-                  type="text" 
-                  placeholder="Total Station, House 4B" 
-                  required
-                  className="w-full pl-11 bg-white/5 border border-white/10 rounded-xl px-4 h-[56px] text-sm focus:bg-white/10 focus:ring-2 focus:ring-orange-500 outline-none text-white font-bold transition-all placeholder:text-white/30"
-                  value={pickupAddress} 
-                  onChange={e => setPickupAddress(e.target.value)}
-                />
               </div>
 
-              {/* Submit */}
+              {/* Submit (Solid Orange Button matching Cookie Banner) */}
               <div className="w-full">
                 <button
                   type="submit"
                   disabled={isOutOfZone || distanceKm === null}
-                  className={`w-full font-black uppercase tracking-widest text-[11px] rounded-xl h-[56px] transition-all shadow-lg flex items-center justify-center gap-2 ${
+                  className={`w-full font-black uppercase tracking-widest text-[11px] rounded-xl h-[48px] md:h-[50px] transition-all flex items-center justify-center gap-2 shadow-md ${
                     isOutOfZone || distanceKm === null 
-                      ? 'bg-white/10 text-white/30 cursor-not-allowed border border-white/5' 
-                      : 'bg-orange-500 hover:bg-orange-400 text-white hover:-translate-y-0.5'
+                      ? 'bg-slate-200 text-slate-400 cursor-not-allowed border border-slate-300' 
+                      : 'bg-[#f97316] hover:bg-[#ea580c] text-white hover:-translate-y-0.5'
                   }`}
                 >
                   {isOutOfZone ? 'Unavailable' : distanceKm === null ? 'Verify Location' : 'Confirm Request'}
@@ -404,7 +410,7 @@ export default function HomePage() {
             </form>
             
             {locationError && (
-              <p className="text-orange-400 text-[10px] font-black uppercase tracking-widest mt-4 text-center w-full">
+              <p className="text-red-400 text-[10px] font-black uppercase tracking-widest mt-4 text-center w-full">
                 {locationError}
               </p>
             )}
@@ -569,7 +575,7 @@ export default function HomePage() {
           </div>
         </section>
 
-{/* 5. SERVICES SECTION (Clean Overlapping Card Design) */}
+        {/* 5. SERVICES SECTION (Clean Overlapping Card Design) */}
         <section className="relative py-24 md:py-32 bg-white overflow-hidden">
           <div className="absolute top-1/2 left-0 -translate-y-1/2 -translate-x-1/2 opacity-5 pointer-events-none">
             <svg width="200" height="400" viewBox="0 0 100 200" fill="none"><path d="M50 0L100 50L50 100L0 50L50 0ZM50 100L100 150L50 200L0 150L50 100Z" fill="#f97316"/></svg>
@@ -620,7 +626,6 @@ export default function HomePage() {
                       {service.description || 'Premium care tailored for your garments, optimizing fabric lifespan.'}
                     </p>
                     
-                    {/* CHANGED LINK HERE */}
                     <Link href={`/services/${service.id}`} className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-500 bg-orange-50 hover:bg-orange-100 px-5 py-2.5 rounded-lg w-max transition-colors">
                       View Details 
                       <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>

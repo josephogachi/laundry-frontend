@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import api from '@/lib/api';
+import CookieConsentBanner from '@/components/CookieConsentBanner'; // Ensure this path matches your folder structure
 
 export default function PublicLayoutWrapper({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<any>({});
@@ -319,6 +320,9 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
         </div>
       </footer>
 
+      {/* Global Cookie Consent Banner */}
+      <CookieConsentBanner />
+      
     </div>
   );
 }

@@ -13,7 +13,8 @@ interface ServiceCategory {
   name: string;
   description: string;
   image_url?: string;
-  turnaround_hours: number;
+  turnaround_time?: string;
+  turnaround_hours?: number;
 }
 
 export default function ServicesPage() {
@@ -71,9 +72,7 @@ export default function ServicesPage() {
     <PublicLayoutWrapper>
       <div className={`w-full bg-[#FAFBFF] min-h-screen pb-32 overflow-x-hidden ${jakarta.className}`}>
         
-        {/* =========================================
-            1. CLASSIC PREMIUM HERO SECTION
-        ========================================= */}
+        {/* HERO SECTION */}
         <section className="relative pt-28 pb-32 md:pt-36 md:pb-48 bg-[#0a0c27] overflow-hidden">
           <div className="absolute inset-0 opacity-[0.15] bg-[url('https://images.unsplash.com/photo-1542296332-2e4473faf563?q=80&w=2000&auto=format&fit=crop')] bg-cover bg-center"></div>
           <div className="absolute inset-0 bg-gradient-to-r from-[#0a0c27]/95 to-[#10202e]/90 backdrop-blur-sm"></div>
@@ -94,9 +93,7 @@ export default function ServicesPage() {
           </div>
         </section>
 
-        {/* =========================================
-            2. OVERLAPPING CARD GRID
-        ========================================= */}
+        {/* OVERLAPPING CARD GRID */}
         <section className="relative z-20 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 -mt-16 md:-mt-24">
           {categories.length === 0 ? (
             <div className="bg-white rounded-[2rem] shadow-[0_20px_50px_rgba(26,28,75,0.06)] p-16 text-center border border-slate-100 max-w-3xl mx-auto">
@@ -110,13 +107,13 @@ export default function ServicesPage() {
                 <div key={category.id} className="group flex flex-col relative h-full">
                   
                   {/* Top Image Box */}
-                  <div className="w-full h-72 overflow-hidden rounded-[1.5rem] bg-slate-100 shadow-md">
+                  <Link href={`/services/${category.id}`} className="w-full h-72 overflow-hidden rounded-[1.5rem] bg-slate-100 shadow-md block">
                     <img 
                       src={category.image_url || 'https://images.unsplash.com/photo-1517677208171-0bc6725a3e60?q=80&w=600&auto=format&fit=crop'} 
                       alt={category.name}
                       className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
                     />
-                  </div>
+                  </Link>
 
                   {/* Overlapping White Box */}
                   <div className="relative bg-white mx-4 sm:mx-6 -mt-20 p-8 rounded-[1.25rem] shadow-[0_15px_40px_rgb(0,0,0,0.06)] hover:shadow-[0_20px_50px_rgb(0,0,0,0.12)] border border-slate-50 flex flex-col flex-1 z-10 transition-shadow duration-300">
@@ -130,24 +127,29 @@ export default function ServicesPage() {
                       <span className="text-orange-500 text-[10px] font-black uppercase tracking-widest block">
                         Category {index + 1 < 10 ? `0${index + 1}` : index + 1}
                       </span>
-                      {category.turnaround_hours && (
+                      {(category.turnaround_time || category.turnaround_hours) && (
                         <span className="bg-slate-50 text-slate-400 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border border-slate-100">
-                          {category.turnaround_hours}hr Turnaround
+                          {category.turnaround_time || `${category.turnaround_hours}hr Turnaround`}
                         </span>
                       )}
                     </div>
                     
-                    <h3 className="text-2xl font-black text-[#1a1c4b] mb-4 leading-tight">{category.name}</h3>
+                    <Link href={`/services/${category.id}`}>
+                      <h3 className="text-2xl font-black text-[#1a1c4b] mb-4 leading-tight hover:text-orange-500 transition-colors">
+                        {category.name}
+                      </h3>
+                    </Link>
                     
-                    <p className="text-slate-500 text-sm leading-relaxed mb-8 flex-1">
+                    <p className="text-slate-500 text-sm leading-relaxed mb-8 flex-1 line-clamp-3">
                       {category.description || 'Premium care tailored for your garments, ensuring they return fresh, clean, and perfectly preserved.'}
                     </p>
                     
+                    {/* Dynamic Link to Dedicated Service Page */}
                     <Link 
-                      href="/pricing" 
+                      href={`/services/${category.id}`} 
                       className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-orange-500 bg-orange-50 hover:bg-orange-100 px-5 py-3 rounded-xl w-max transition-colors"
                     >
-                      View Pricing 
+                      View Details & Pricing 
                       <svg className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                     </Link>
                   </div>

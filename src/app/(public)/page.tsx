@@ -159,7 +159,7 @@ export default function HomePage() {
   const isOutOfZone = distanceKm !== null && distanceKm > SHOP_LOCATION.maxRadiusKm;
 
   return (
-    <PublicLayoutWrapper>
+    
       <div className={`w-full overflow-x-hidden ${jakarta.className}`}>
 
         {/* CSS Animations */}
@@ -715,6 +715,6 @@ export default function HomePage() {
         </section>
 
       </div>
-    </PublicLayoutWrapper>
+    
   );
 }

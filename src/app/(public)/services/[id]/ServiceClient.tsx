@@ -49,18 +49,18 @@ export default function ServiceClient({ serviceId }: { serviceId: string }) {
 
   if (loading) {
     return (
-      <PublicLayoutWrapper>
+      
         <div className="min-h-[60vh] flex flex-col items-center justify-center bg-[#FAFBFF]">
           <div className="w-12 h-12 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
           <p className="mt-4 text-slate-500 font-medium animate-pulse">Loading service details...</p>
         </div>
-      </PublicLayoutWrapper>
+      
     );
   }
 
   if (error || !service) {
     return (
-      <PublicLayoutWrapper>
+      
         <div className="min-h-[60vh] flex flex-col items-center justify-center px-4 text-center bg-[#FAFBFF]">
           <div className="w-20 h-20 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center mb-6">
             <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -71,12 +71,12 @@ export default function ServiceClient({ serviceId }: { serviceId: string }) {
             Return to Services
           </Link>
         </div>
-      </PublicLayoutWrapper>
+      
     );
   }
 
   return (
-    <PublicLayoutWrapper>
+    
       <div className="bg-[#FAFBFF] pb-24">
         {/* 1. HERO SECTION (Main Image) */}
         <div className="relative w-full h-[40vh] min-h-[300px] bg-[#1a1c4b]">
@@ -182,6 +182,6 @@ export default function ServiceClient({ serviceId }: { serviceId: string }) {
 
         </div>
       </div>
-    </PublicLayoutWrapper>
+    
   );
 }

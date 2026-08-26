@@ -68,7 +68,7 @@ export default function ServicesPage() {
   }
 
   return (
-    <PublicLayoutWrapper>
+    
       <div className={`w-full bg-[#FAFBFF] min-h-screen pb-32 overflow-x-hidden ${jakarta.className}`}>
         
         <section className="relative pt-28 pb-32 md:pt-36 md:pb-48 bg-[#0a0c27] overflow-hidden">
@@ -103,8 +103,8 @@ export default function ServicesPage() {
               {categories.map((category, index) => (
                 <div key={category.id} className="group flex flex-col relative h-full">
                   
-                  {/* UPDATED LINK 1 */}
-                  <Link href={`/services/view?id=${category.id}`} className="w-full h-72 overflow-hidden rounded-[1.5rem] bg-slate-100 shadow-md block">
+                  {/* UPDATE 1: Dynamic Route Link */}
+                  <Link href={`/services/${category.id}`} className="w-full h-72 overflow-hidden rounded-[1.5rem] bg-slate-100 shadow-md block">
                     <img 
                       src={category.image_url || 'https://images.unsplash.com/photo-1517677208171-0bc6725a3e60?q=80&w=600&auto=format&fit=crop'} 
                       alt={category.name}
@@ -129,8 +129,8 @@ export default function ServicesPage() {
                       )}
                     </div>
                     
-                    {/* UPDATED LINK 2 */}
-                    <Link href={`/services/view?id=${category.id}`}>
+                    {/* UPDATE 2: Dynamic Route Link */}
+                    <Link href={`/services/${category.id}`}>
                       <h3 className="text-2xl font-black text-[#1a1c4b] mb-4 leading-tight hover:text-orange-500 transition-colors">
                         {category.name}
                       </h3>
@@ -140,9 +140,9 @@ export default function ServicesPage() {
                       {category.description || 'Premium care tailored for your garments, ensuring they return fresh, clean, and perfectly preserved.'}
                     </p>
                     
-                    {/* UPDATED LINK 3 */}
+                    {/* UPDATE 3: Dynamic Route Link */}
                     <Link 
-                      href={`/services/view?id=${category.id}`} 
+                      href={`/services/${category.id}`} 
                       className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-orange-500 bg-orange-50 hover:bg-orange-100 px-5 py-3 rounded-xl w-max transition-colors"
                     >
                       View Details & Pricing 
@@ -155,8 +155,7 @@ export default function ServicesPage() {
             </div>
           )}
         </section>
-
       </div>
-    </PublicLayoutWrapper>
+    
   );
 }

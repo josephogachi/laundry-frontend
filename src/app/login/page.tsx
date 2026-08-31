@@ -6,6 +6,21 @@ import Link from 'next/link';
 import api from '@/lib/api';
 import PublicLayoutWrapper from '@/components/PublicLayoutWrapper';
 
+const Icon = {
+  AlertCircle: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 8v4M12 16h.01" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  Spinner: (p: { className?: string }) => (
+    <svg className={`animate-spin ${p.className}`} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+    </svg>
+  )
+};
+
 export default function LoginPage() {
   const router = useRouter();
   const [phone, setPhone] = useState('');
@@ -39,23 +54,22 @@ export default function LoginPage() {
     window.location.href = 'https://api.freshmarkdrycleaners.co.ke/api/auth/google/redirect';
   };
 
+  const inputClass = "w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-sm p-2.5 text-sm font-medium outline-none focus:ring-1 focus:ring-slate-400 focus:border-slate-400 transition-all";
+
   return (
     <PublicLayoutWrapper>
-      {/* Main Form Container wrapped seamlessly */}
-      <div className="flex-1 flex items-center justify-center p-4 sm:p-6 relative overflow-hidden py-16 md:py-24">
-        <div className="absolute -top-32 -left-32 w-96 h-96 bg-indigo-600/10 rounded-full blur-[100px] pointer-events-none"></div>
-        <div className="absolute bottom-0 right-0 w-96 h-96 bg-[#ffd500]/10 rounded-full blur-[100px] pointer-events-none"></div>
-
-        <div className="max-w-md w-full bg-white p-8 sm:p-10 rounded-[2rem] shadow-[0_10px_40px_rgb(0,0,0,0.06)] border border-slate-100 relative z-10">
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-6 relative overflow-hidden py-16 md:py-24 bg-[#F4F5F7] dark:bg-slate-900">
+        <div className="max-w-md w-full bg-white dark:bg-slate-800 p-6 sm:p-8 rounded-md shadow-sm border border-slate-200 dark:border-slate-700 relative z-10">
           
-          <div className="text-center mb-8">
-            <h2 className="text-2xl font-black text-[#1a1c4b] tracking-tight">Welcome Back</h2>
-            <p className="text-slate-500 mt-1.5 text-sm font-medium">Sign in to manage your laundry orders and profile</p>
+          <div className="text-center mb-6">
+            <h2 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white tracking-tight">Welcome Back</h2>
+            <p className="text-slate-500 dark:text-slate-400 mt-1 text-xs font-medium">Sign in to manage your laundry orders and profile</p>
           </div>
 
           {error && (
-            <div className="bg-red-50 text-red-600 p-4 rounded-xl mb-6 text-xs font-bold text-center border border-red-100">
-              {error}
+            <div className="bg-red-50 border border-red-200 text-red-700 dark:bg-red-500/10 dark:border-red-500/20 dark:text-red-400 p-3 rounded-sm mb-5 text-xs font-medium flex items-center gap-2">
+              <Icon.AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{error}</span>
             </div>
           )}
 
@@ -63,9 +77,9 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={handleGoogleLogin}
-            className="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-50 text-slate-700 font-bold py-3.5 px-4 rounded-2xl border border-slate-200 transition-all shadow-sm mb-6 text-sm group"
+            className="w-full flex items-center justify-center gap-2.5 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium py-2.5 px-4 rounded-sm border border-slate-200 dark:border-slate-600 transition-colors shadow-sm mb-5 text-xs"
           >
-            <svg className="w-5 h-5" viewBox="0 0 24 24">
+            <svg className="w-4 h-4" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
               <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.13 0-5.78-2.11-6.73-4.96H1.18v3.15C3.15 21.32 7.23 24 12 24z"/>
               <path fill="#FBBC05" d="M5.27 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.61H1.18C.43 8.13 0 9.87 0 12s.43 3.87 1.18 5.39l4.09-3.15z"/>
@@ -74,19 +88,19 @@ export default function LoginPage() {
             <span>Continue with Google</span>
           </button>
 
-          <div className="flex items-center my-6">
-            <div className="flex-1 border-t border-slate-100"></div>
-            <span className="px-3 text-[10px] font-black text-slate-400 uppercase tracking-widest">Or with phone</span>
-            <div className="flex-1 border-t border-slate-100"></div>
+          <div className="flex items-center my-5">
+            <div className="flex-1 border-t border-slate-200 dark:border-slate-700"></div>
+            <span className="px-3 text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Or with phone</span>
+            <div className="flex-1 border-t border-slate-200 dark:border-slate-700"></div>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Phone Number</label>
+              <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Phone Number</label>
               <input
                 type="text"
                 required
-                className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5 text-sm focus:ring-2 focus:ring-[#1a1c4b] focus:bg-white outline-none transition-all font-bold text-slate-700 placeholder:text-slate-400"
+                className={inputClass}
                 placeholder="e.g. 0712345678"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
@@ -95,15 +109,15 @@ export default function LoginPage() {
 
             <div>
               <div className="flex justify-between items-center mb-2">
-                <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest">Password</label>
-                <Link href="/forgot-password" className="text-xs font-bold text-indigo-600 hover:underline">
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider">Password</label>
+                <Link href="/forgot-password" className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
                   Forgot Password?
                 </Link>
               </div>
               <input
                 type="password"
                 required
-                className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5 text-sm focus:ring-2 focus:ring-[#1a1c4b] focus:bg-white outline-none transition-all font-bold text-slate-700 placeholder:text-slate-400"
+                className={inputClass}
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -113,15 +127,16 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#1a1c4b] hover:bg-indigo-900 text-white font-black py-4 rounded-2xl transition-all shadow-[0_8px_20px_rgba(26,28,75,0.2)] disabled:bg-slate-300 mt-2 text-sm tracking-wide"
+              className="w-full bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white font-medium py-2.5 rounded-sm transition-colors shadow-sm disabled:opacity-50 mt-2 text-xs flex items-center justify-center gap-2"
             >
-              {loading ? 'SIGNING IN...' : 'SIGN IN'}
+              {loading && <Icon.Spinner className="w-4 h-4" />}
+              {loading ? 'Signing In...' : 'Sign In'}
             </button>
           </form>
 
-          <p className="text-center mt-8 text-xs font-bold text-slate-500">
+          <p className="text-center mt-6 text-xs text-slate-500 dark:text-slate-400">
             Don't have an account?{' '}
-            <Link href="/register" className="text-[#1a1c4b] font-black hover:underline">
+            <Link href="/register" className="text-slate-900 dark:text-white font-semibold hover:underline">
               Register here
             </Link>
           </p>

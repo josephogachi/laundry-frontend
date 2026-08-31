@@ -24,6 +24,32 @@ interface CartItem {
   quantity: number;
 }
 
+// --- Uniform Line-Icon Set ---
+const Icon = {
+  ArrowLeft: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <line x1="19" y1="12" x2="5" y2="12" strokeLinecap="round" strokeLinejoin="round" />
+      <polyline points="12 19 5 12 12 5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  X: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  ShoppingBag: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  Spinner: (p: { className?: string }) => (
+    <svg className={`animate-spin ${p.className}`} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+    </svg>
+  )
+};
+
 export default function NewOnlineOrderPage() {
   const router = useRouter();
   const [services, setServices] = useState<ServiceType[]>([]);
@@ -36,10 +62,9 @@ export default function NewOnlineOrderPage() {
   const [address, setAddress] = useState('');
 
   useEffect(() => {
-    // Ensure token is attached
-    const token = localStorage.getItem('customer_token');
+    const token = localStorage.getItem('customer_token') || localStorage.getItem('auth_token');
     if (!token) {
-      router.push('/customer/login');
+      router.push('/login');
       return;
     }
     api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
@@ -108,43 +133,46 @@ export default function NewOnlineOrderPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-4">
-        <div className="animate-pulse flex flex-col items-center">
-          <div className="w-12 h-12 rounded-full border-4 border-indigo-200 border-t-indigo-600 animate-spin mb-4"></div>
-          <p className="text-slate-500 font-medium">Loading services...</p>
+      <div className="min-h-screen bg-[#F4F5F7] dark:bg-slate-900 flex items-center justify-center p-4">
+        <div className="flex flex-col items-center gap-3">
+          <Icon.Spinner className="w-5 h-5 text-slate-400" />
+          <span className="font-medium text-sm text-slate-500">Loading services...</span>
         </div>
       </div>
     );
   }
 
+  const inputClass = "w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-sm p-2.5 text-sm font-medium outline-none focus:ring-1 focus:ring-slate-400 focus:border-slate-400 transition-all";
+
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-24">
+    <div className="min-h-screen bg-[#F4F5F7] dark:bg-slate-900 pb-16 font-sans text-slate-900 dark:text-slate-100">
+      
       {/* Header */}
-      <header className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-10 px-4 py-4 flex items-center gap-4">
-        <button type="button" onClick={() => router.back()} className="text-slate-500 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-700 p-2 rounded-full">
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+      <header className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-10 px-4 sm:px-6 py-4 flex items-center gap-3 shadow-sm">
+        <button type="button" onClick={() => router.back()} className="text-slate-500 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-700 p-2 rounded-sm transition-colors">
+          <Icon.ArrowLeft className="w-4 h-4" />
         </button>
-        <h1 className="text-lg font-black text-slate-900 dark:text-white">Request Pickup</h1>
+        <h1 className="text-base font-semibold text-slate-900 dark:text-white">Request Pickup</h1>
       </header>
 
-      <div className="max-w-3xl mx-auto px-4 py-6 flex flex-col md:flex-row gap-6">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 flex flex-col md:flex-row gap-6">
         
         {/* Service Menu */}
-        <div className="flex-1 space-y-6">
-          <h2 className="text-sm font-bold text-slate-500 uppercase tracking-wider">Select Items</h2>
+        <div className="flex-1 space-y-4">
+          <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Select Items</h2>
           {services.map(service => (
-            <div key={service.id} className="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700">
-              <h3 className="font-bold text-slate-900 dark:text-white mb-3">{service.name}</h3>
-              <div className="grid grid-cols-2 gap-2">
+            <div key={service.id} className="bg-white dark:bg-slate-800 p-5 rounded-md shadow-sm border border-slate-200 dark:border-slate-700">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">{service.name}</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {service.pricing_rules?.map(rule => (
                   <button 
                     type="button"
                     key={rule.id} 
                     onClick={() => addToCart(rule)} 
-                    className="p-3 text-left border border-slate-200 dark:border-slate-600 rounded-xl hover:border-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-colors group"
+                    className="p-3 text-left border border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 bg-white dark:bg-slate-900/40 rounded-sm transition-all group shadow-sm"
                   >
-                    <p className="text-sm font-bold text-slate-700 dark:text-slate-200 group-hover:text-indigo-600">{rule.item_name}</p>
-                    <p className="text-xs text-slate-500 mt-1">KES {parseFloat(rule.price).toLocaleString()}</p>
+                    <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">{rule.item_name}</p>
+                    <p className="text-xs text-slate-500 mt-1 tabular-nums">KES {parseFloat(rule.price).toLocaleString()}</p>
                   </button>
                 ))}
               </div>
@@ -154,51 +182,54 @@ export default function NewOnlineOrderPage() {
 
         {/* Cart & Checkout Form */}
         <div className="w-full md:w-80 flex flex-col gap-4">
-          <div className="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 sticky top-20">
-            <h2 className="font-black text-slate-900 dark:text-white mb-4">Your Bag</h2>
+          <div className="bg-white dark:bg-slate-800 p-5 rounded-md shadow-sm border border-slate-200 dark:border-slate-700 sticky top-20">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">
+              <Icon.ShoppingBag className="w-4 h-4 text-slate-400" />
+              Your Bag
+            </h2>
             
-            <div className="space-y-3 max-h-48 overflow-y-auto mb-4 pr-1">
+            <div className="space-y-2 max-h-48 overflow-y-auto mb-4 pr-1 custom-scrollbar">
               {cart.length === 0 ? (
-                <p className="text-sm text-slate-400 text-center py-4">Your bag is empty.</p>
+                <p className="text-xs text-slate-400 text-center py-6">Your bag is empty.</p>
               ) : (
                 cart.map(item => (
-                  <div key={item.unique_id} className="flex justify-between items-center bg-slate-50 dark:bg-slate-900 p-2 rounded-lg border border-slate-100 dark:border-slate-700">
+                  <div key={item.unique_id} className="flex justify-between items-center bg-slate-50 dark:bg-slate-900/60 p-2.5 rounded-sm border border-slate-200 dark:border-slate-700">
                     <div>
-                      <p className="text-xs font-bold text-slate-900 dark:text-white">{item.item_name} <span className="text-indigo-600">x{item.quantity}</span></p>
-                      <p className="text-[10px] text-slate-500">KES {(item.price * item.quantity).toLocaleString()}</p>
+                      <p className="text-xs font-semibold text-slate-900 dark:text-white">{item.item_name} <span className="text-indigo-600 dark:text-indigo-400 tabular-nums">x{item.quantity}</span></p>
+                      <p className="text-[11px] text-slate-500 mt-0.5 tabular-nums">KES {(item.price * item.quantity).toLocaleString()}</p>
                     </div>
-                    <button type="button" onClick={() => removeFromCart(item.unique_id)} className="text-slate-400 hover:text-red-500">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    <button type="button" onClick={() => removeFromCart(item.unique_id)} className="text-slate-400 hover:text-red-600 p-1">
+                      <Icon.X className="w-4 h-4" />
                     </button>
                   </div>
                 ))
               )}
             </div>
 
-            <form onSubmit={handleSubmitOrder} className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-700">
-              <div className="flex justify-between items-end mb-2">
-                <span className="text-sm font-bold text-slate-500">Est. Total</span>
-                <span className="text-xl font-black text-indigo-600">KES {subtotal.toLocaleString()}</span>
+            <form onSubmit={handleSubmitOrder} className="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-700">
+              <div className="flex justify-between items-end mb-1">
+                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Est. Total</span>
+                <span className="text-base font-semibold text-slate-900 dark:text-white tabular-nums">KES {subtotal.toLocaleString()}</span>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Preferred Pickup Time</label>
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Preferred Pickup Time</label>
                 <input 
                   type="datetime-local" 
                   required 
-                  className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                  className={inputClass}
                   value={pickupTime}
                   onChange={e => setPickupTime(e.target.value)}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Pickup Address / Room</label>
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Pickup Address / Room</label>
                 <input 
                   type="text" 
                   required
                   placeholder="e.g. Room 302 or Home Address"
-                  className="w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                  className={inputClass}
                   value={address}
                   onChange={e => setAddress(e.target.value)}
                 />
@@ -207,8 +238,9 @@ export default function NewOnlineOrderPage() {
               <button 
                 type="submit" 
                 disabled={submitting || cart.length === 0} 
-                className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl transition-all disabled:opacity-50"
+                className="w-full bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white font-medium py-2.5 rounded-sm text-sm transition-colors shadow-sm disabled:opacity-50 flex items-center justify-center gap-2"
               >
+                {submitting && <Icon.Spinner className="w-4 h-4" />}
                 {submitting ? 'Submitting...' : 'Request Pickup'}
               </button>
             </form>

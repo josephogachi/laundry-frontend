@@ -184,26 +184,26 @@ export default function HomePage() {
           .animate-float-3 { animation: float3 6s infinite; animation-delay: 0.5s; }
         `}} />
 
-        {/* PROMO MODAL */}
-        {showPromoModal && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4 animate-in fade-in duration-300">
-            <div className="relative w-full max-w-[500px] h-[500px] bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-300">
-              <button 
-                onClick={() => setShowPromoModal(false)}
-                className="absolute top-4 right-4 z-10 w-10 h-10 bg-black/30 hover:bg-black/50 text-white rounded-full flex items-center justify-center backdrop-blur-md transition-colors"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
-              </button>
-              <Link href={siteContent.promo_banner_link || '/login'} onClick={() => setShowPromoModal(false)} className="block w-full h-full">
-                <img 
-                  src={siteContent.promo_banner_image?.startsWith('http') ? siteContent.promo_banner_image : `https://api.freshmarkdrycleaners.co.ke/storage/${siteContent.promo_banner_image}`} 
-                  alt="Special Promotion" 
-                  className="w-full h-full object-cover"
-                />
-              </Link>
-            </div>
-          </div>
-        )}
+       {/* PROMO MODAL */}
+{showPromoModal && (
+  <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4 animate-in fade-in duration-300">
+    <div className="relative w-full max-w-[480px] aspect-square bg-white rounded-none shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-300">
+      <button 
+        onClick={() => setShowPromoModal(false)}
+        className="absolute top-3 right-3 z-10 w-9 h-9 bg-black/40 hover:bg-black/60 text-white rounded-none flex items-center justify-center transition-colors"
+      >
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+      <Link href={siteContent.promo_banner_link || '/login'} onClick={() => setShowPromoModal(false)} className="block w-full h-full">
+        <img 
+          src={siteContent.promo_banner_image?.startsWith('http') ? siteContent.promo_banner_image : `https://api.freshmarkdrycleaners.co.ke/storage/${siteContent.promo_banner_image}`} 
+          alt="Special Promotion" 
+          className="w-full h-full object-cover"
+        />
+      </Link>
+    </div>
+  </div>
+)}
 
         {/* 1. HERO SECTION */}
         <section className="relative min-h-[85vh] lg:min-h-[90vh] pt-24 pb-32 flex items-center overflow-hidden bg-[#FAFBFF]">

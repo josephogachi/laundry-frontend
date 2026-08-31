@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import api from '@/lib/api';
 
@@ -37,10 +37,93 @@ interface DashboardData {
   branch_performance?: any[];
 }
 
+/* ---------------------------------------------------------
+   Small, uniform line-icon set (stroke-based, no fills)
+   Kept as isolated components so every icon shares the same
+   stroke weight / viewBox behaviour across the page.
+--------------------------------------------------------- */
+const Icon = {
+  Cash: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <rect x="2.5" y="6" width="19" height="12" rx="1.5" />
+      <circle cx="12" cy="12" r="3" />
+      <path d="M6 9v.01M18 15v.01" strokeLinecap="round" />
+    </svg>
+  ),
+  TrendUp: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M3 17l6-6 4 4 8-9" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M15 6h6v6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  Clipboard: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <rect x="6" y="4" width="12" height="17" rx="1.5" />
+      <rect x="9" y="2.5" width="6" height="3" rx="1" />
+      <path d="M9 11h6M9 15h6" strokeLinecap="round" />
+    </svg>
+  ),
+  CheckCircle: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M8.5 12.5l2.3 2.3L15.5 9.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  Users: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <circle cx="9" cy="8" r="3" />
+      <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" strokeLinecap="round" />
+      <path d="M16 8.2c1.4.3 2.5 1.5 2.5 3s-1.1 2.7-2.5 3M20 20c0-2.6-1.6-4.7-3.8-5.6" strokeLinecap="round" />
+    </svg>
+  ),
+  Eye: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" strokeLinejoin="round" />
+      <circle cx="12" cy="12" r="2.6" />
+    </svg>
+  ),
+  Trash: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M4 7h16M9.5 7V4.8c0-.4.4-.8.9-.8h3.2c.5 0 .9.4.9.8V7" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M6.5 7l.8 12.2c0 .9.8 1.6 1.7 1.6h6c.9 0 1.7-.7 1.7-1.6L17.5 7" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M10 11v5M14 11v5" strokeLinecap="round" />
+    </svg>
+  ),
+  ArrowRight: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M4 12h16M13 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  Sun: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <circle cx="12" cy="12" r="4.2" />
+      <path d="M12 2.5v2.4M12 19v2.4M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M2.5 12h2.4M19 12h2.4M4.6 19.4l1.7-1.7M17.7 6.3l1.7-1.7" strokeLinecap="round" />
+    </svg>
+  ),
+  Moon: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z" strokeLinejoin="round" />
+    </svg>
+  ),
+  Sparkle: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M12 3.5l1.6 4.3 4.4 1.6-4.4 1.6L12 15.3l-1.6-4.3-4.4-1.6 4.4-1.6L12 3.5z" strokeLinejoin="round" />
+      <path d="M19 15.5l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7.7-1.9z" strokeLinejoin="round" />
+    </svg>
+  ),
+  Package: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M4 8l8-4.2L20 8v8l-8 4.2L4 16V8z" strokeLinejoin="round" />
+      <path d="M4 8l8 4 8-4M12 12v8.2" strokeLinejoin="round" />
+    </svg>
+  ),
+};
+
 export default function AdminOverviewPage() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
-  
+  const [userName, setUserName] = useState<string>('there');
+
   // Table Action States
   const [selectedOrders, setSelectedOrders] = useState<number[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -65,6 +148,20 @@ export default function AdminOverviewPage() {
     fetchDashboard();
   }, [fetchDashboard]);
 
+  // Resolve the logged-in user's name from local storage (falls back
+  // gracefully if the app stores auth data differently).
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('user');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        setUserName(parsed?.name || parsed?.first_name || parsed?.username || 'there');
+      }
+    } catch {
+      /* no-op: keep default */
+    }
+  }, []);
+
   // --- TABLE ACTIONS ---
   const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.checked && data?.recent_orders) {
@@ -84,7 +181,7 @@ export default function AdminOverviewPage() {
 
   const handleDeleteSingle = async (id: number) => {
     if (!confirm('Are you sure you want to delete this order? This action cannot be undone.')) return;
-    
+
     setIsProcessing(true);
     try {
       await api.delete(`/admin/orders/${id}`);
@@ -115,7 +212,6 @@ export default function AdminOverviewPage() {
   // --- MODAL ACTION ---
   const handleViewOrder = async (id: number) => {
     try {
-      // Assuming you have the standard show method in your OrderController
       const res = await api.get(`/admin/orders/${id}`);
       setSelectedOrderDetails(res.data);
       setIsViewModalOpen(true);
@@ -124,20 +220,83 @@ export default function AdminOverviewPage() {
     }
   };
 
-  if (loading) return <div className="py-12 flex justify-center items-center text-slate-500 font-bold gap-3"><div className="w-6 h-6 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div> Loading dashboard...</div>;
-  if (!data) return <div className="py-10 text-center text-red-500 font-bold">Failed to load dashboard data.</div>;
+  // --- GREETING + DAILY INSIGHT ---
+  const timeOfDay = useMemo(() => {
+    const hour = new Date().getHours();
+    if (hour < 5) return { label: 'Working late', icon: 'moon' as const };
+    if (hour < 12) return { label: 'Good morning', icon: 'sun' as const };
+    if (hour < 17) return { label: 'Good afternoon', icon: 'sun' as const };
+    return { label: 'Good evening', icon: 'moon' as const };
+  }, []);
+
+  const todayDate = useMemo(
+    () => new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }),
+    []
+  );
+
+  const insights = useMemo(() => {
+    if (!data) return [];
+    const m = data.metrics;
+    const list: string[] = [];
+
+    if (m.today_revenue > 0) {
+      list.push(`You've taken in KES ${Number(m.today_revenue).toLocaleString()} today.`);
+    } else {
+      list.push('No revenue recorded yet today.');
+    }
+
+    if (m.ready_orders > 0) {
+      list.push(`${m.ready_orders} order${m.ready_orders === 1 ? ' is' : 's are'} ready for customer pickup.`);
+    }
+
+    if (m.active_orders > 0) {
+      list.push(`${m.active_orders} order${m.active_orders === 1 ? ' is' : 's are'} currently in progress.`);
+    }
+
+    if (m.month_revenue > 0) {
+      const margin = m.month_revenue > 0 ? (m.month_profit / m.month_revenue) * 100 : 0;
+      list.push(`Month-to-date profit margin is running at ${margin.toFixed(0)}%.`);
+    }
+
+    if (m.new_customers_this_month > 0) {
+      list.push(`${m.new_customers_this_month} new customer${m.new_customers_this_month === 1 ? '' : 's'} joined this month.`);
+    }
+
+    return list.slice(0, 3);
+  }, [data]);
+
+  if (loading) {
+    return (
+      <div className="py-16 flex justify-center items-center text-slate-500 text-sm font-medium gap-3">
+        <div className="w-5 h-5 border-2 border-slate-300 border-t-slate-700 rounded-full animate-spin"></div>
+        Loading dashboard…
+      </div>
+    );
+  }
+  if (!data) {
+    return (
+      <div className="py-16 text-center text-sm font-medium text-red-600">
+        Failed to load dashboard data.
+      </div>
+    );
+  }
 
   const getStatusColor = (status: string) => {
     switch (status?.toLowerCase()) {
-      case 'pending': return 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400';
-      case 'washing': 
-      case 'processing': return 'bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400';
+      case 'pending':
+        return 'bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20';
+      case 'washing':
+      case 'processing':
+        return 'bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-500/10 dark:text-blue-400 dark:border-blue-500/20';
       case 'ready_for_pickup':
       case 'ready_for_delivery':
-      case 'ready': return 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400';
-      case 'delivered': 
-      case 'completed': return 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400';
-      default: return 'bg-slate-50 text-slate-600 dark:bg-slate-800 dark:text-slate-400';
+      case 'ready':
+        return 'bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-500/10 dark:text-indigo-400 dark:border-indigo-500/20';
+      case 'delivered':
+      case 'completed':
+        return 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20';
+      default:
+        return 'bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700';
     }
   };
 
@@ -146,314 +305,322 @@ export default function AdminOverviewPage() {
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   };
 
+  // Uniform metric card definitions — one shape, one weight, no exceptions.
+  const metricCards = [
+    {
+      label: "Today's Revenue",
+      value: `KES ${Number(data.metrics.today_revenue || 0).toLocaleString()}`,
+      icon: Icon.Cash,
+      tone: 'text-slate-700 border-l-slate-800 dark:text-slate-200 dark:border-l-slate-300',
+    },
+    {
+      label: 'Month Net Profit',
+      value: `KES ${Number(data.metrics.month_profit || 0).toLocaleString()}`,
+      icon: Icon.TrendUp,
+      tone: 'text-emerald-700 border-l-emerald-600 dark:text-emerald-400 dark:border-l-emerald-500',
+    },
+    {
+      label: 'Active Orders',
+      value: String(data.metrics.active_orders || 0),
+      icon: Icon.Clipboard,
+      tone: 'text-blue-700 border-l-blue-600 dark:text-blue-400 dark:border-l-blue-500',
+    },
+    {
+      label: 'Ready for Pickup',
+      value: String(data.metrics.ready_orders || data.orders_by_status?.['ready_for_pickup'] || 0),
+      icon: Icon.CheckCircle,
+      tone: 'text-indigo-700 border-l-indigo-600 dark:text-indigo-400 dark:border-l-indigo-500',
+    },
+  ];
+
   return (
-    <div className="w-full flex flex-col gap-8 font-sans pb-12 bg-[#FAFBFF] dark:bg-slate-900 min-h-screen">
-      
-      {/* Welcome Header */}
-      <div className="flex justify-between items-end">
-        <div>
-          <h2 className="text-3xl font-black text-[#1a1c4b] dark:text-white tracking-tight">Dashboard</h2>
-          <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">Here is what is happening at the shop today.</p>
-        </div>
-      </div>
-
-      {/* Top Metrics Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        
-        {/* Today's Revenue */}
-        <div className="bg-white dark:bg-slate-800 p-6 rounded-[1.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-none flex items-center gap-5 transition-transform hover:-translate-y-1 duration-300">
-          <div className="w-14 h-14 rounded-full bg-amber-50 dark:bg-amber-500/10 flex items-center justify-center text-amber-500 flex-shrink-0">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-          </div>
-          <div>
-            <p className="text-2xl font-black text-[#1a1c4b] dark:text-white leading-tight tracking-tight tabular-nums">
-              KES {Number(data.metrics.today_revenue || 0).toLocaleString()}
-            </p>
-            <p className="text-xs font-bold text-slate-400 mt-1 uppercase tracking-wider flex items-center gap-1.5">
-              Today's Revenue
-              <span className="text-emerald-500 flex items-center text-[10px]">
-                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
-              </span>
-            </p>
-          </div>
-        </div>
-
-        {/* Month Net Profit */}
-        <div className="bg-white dark:bg-slate-800 p-6 rounded-[1.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-none flex items-center gap-5 transition-transform hover:-translate-y-1 duration-300">
-          <div className="w-14 h-14 rounded-full bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center text-emerald-500 flex-shrink-0">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
-          </div>
-          <div>
-            <p className="text-2xl font-black text-[#1a1c4b] dark:text-white leading-tight tracking-tight tabular-nums">
-              KES {Number(data.metrics.month_profit || 0).toLocaleString()}
-            </p>
-            <p className="text-xs font-bold text-slate-400 mt-1 uppercase tracking-wider">Month Net Profit</p>
-          </div>
-        </div>
-
-        {/* Active Orders */}
-        <div className="bg-white dark:bg-slate-800 p-6 rounded-[1.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-none flex items-center gap-5 transition-transform hover:-translate-y-1 duration-300">
-          <div className="w-14 h-14 rounded-full bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center text-blue-500 flex-shrink-0">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
-          </div>
-          <div>
-            <p className="text-2xl font-black text-[#1a1c4b] dark:text-white leading-tight tracking-tight tabular-nums">
-              {data.metrics.active_orders || 0}
-            </p>
-            <p className="text-xs font-bold text-slate-400 mt-1 uppercase tracking-wider">Active Orders</p>
-          </div>
-        </div>
-
-        {/* Ready for Pickup */}
-        <div className="bg-white dark:bg-slate-800 p-6 rounded-[1.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-none flex items-center gap-5 transition-transform hover:-translate-y-1 duration-300">
-          <div className="w-14 h-14 rounded-full bg-indigo-50 dark:bg-indigo-500/10 flex items-center justify-center text-indigo-500 flex-shrink-0">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-          </div>
-          <div>
-            <p className="text-2xl font-black text-[#1a1c4b] dark:text-white leading-tight tracking-tight tabular-nums">
-              {data.metrics.ready_orders || (data.orders_by_status?.['ready_for_pickup'] || 0)}
-            </p>
-            <p className="text-xs font-bold text-slate-400 mt-1 uppercase tracking-wider">Ready for Pickup</p>
-          </div>
-        </div>
-
-      </div>
-
-      {/* Middle Analytics Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
-        {/* Top Ordered Services */}
-        <div className="lg:col-span-2 bg-white dark:bg-slate-800 p-8 rounded-[1.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-none">
-          <h3 className="text-base font-black text-[#1a1c4b] dark:text-white mb-6">Top Ordered Services</h3>
-          <div className="space-y-5">
-            {data.top_items && data.top_items.length > 0 ? data.top_items.map((item, index) => {
-              const maxQty = Number(data.top_items[0].total_quantity);
-              const pct = (Number(item.total_quantity) / maxQty) * 100;
-              return (
-                <div key={index} className="group">
-                  <div className="flex justify-between text-sm mb-2">
-                    <span className="font-bold text-slate-700 dark:text-slate-200">{item.item_name}</span>
-                    <span className="font-black text-indigo-600 dark:text-indigo-400">{item.total_quantity} Qty</span>
-                  </div>
-                  <div className="w-full bg-slate-100 dark:bg-slate-700/50 rounded-full h-2.5 overflow-hidden">
-                    <div 
-                      className="bg-gradient-to-r from-indigo-500 to-blue-400 h-full rounded-full transition-all duration-1000 ease-out" 
-                      style={{ width: `${pct}%` }}
-                    ></div>
-                  </div>
-                </div>
-              )
-            }) : <p className="text-sm text-slate-500 font-medium">No items ordered yet.</p>}
-          </div>
-        </div>
-
-        {/* CRM Quick Stats */}
-        <div className="bg-gradient-to-br from-indigo-600 to-[#2A2D7C] p-8 rounded-[1.5rem] shadow-xl shadow-indigo-500/20 text-white relative overflow-hidden flex flex-col justify-between">
-          <div className="absolute top-0 right-0 -mt-10 -mr-10 w-40 h-40 bg-white opacity-5 rounded-full blur-2xl"></div>
-          <div className="absolute bottom-0 left-0 -mb-10 -ml-10 w-32 h-32 bg-indigo-400 opacity-10 rounded-full blur-xl"></div>
-          
-          <div className="relative z-10">
-            <h3 className="text-indigo-100 text-xs font-bold uppercase tracking-wider mb-2">Customer Base</h3>
-            <div className="flex flex-col mt-2">
-              <span className="text-5xl font-black text-white tabular-nums tracking-tight">
-                {Number(data.metrics.total_customers || 0).toLocaleString()}
-              </span>
-              <span className="text-sm font-semibold text-emerald-300 mt-2 flex items-center gap-1">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
-                {data.metrics.new_customers_this_month || 0} New this month
-              </span>
+    <div className="w-full flex flex-col gap-6 font-sans pb-12 bg-[#F4F5F7] dark:bg-slate-900 min-h-screen">
+      {/* ================= GREETING PANEL ================= */}
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-5 p-5 sm:p-6 border-b border-slate-100 dark:border-slate-700/60">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 shrink-0 rounded flex items-center justify-center bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900">
+              {timeOfDay.icon === 'sun' ? <Icon.Sun className="w-5 h-5" /> : <Icon.Moon className="w-5 h-5" />}
+            </div>
+            <div>
+              <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
+                {timeOfDay.label}, {userName}
+              </h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">{todayDate}</p>
             </div>
           </div>
-          
-          <div className="relative z-10 pt-6 mt-6 border-t border-white/10">
-            <Link href="/admin/customers" className="text-sm font-bold text-white hover:text-indigo-200 flex items-center justify-between w-full transition-colors group">
-              View CRM Database
-              <span className="bg-white/20 group-hover:bg-white/30 p-1.5 rounded-full transition-colors">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7"></path></svg>
-              </span>
-            </Link>
+        </div>
+
+        {insights.length > 0 && (
+          <div className="p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {insights.map((line, i) => (
+              <div key={i} className="flex items-start gap-2.5">
+                <Icon.Sparkle className="w-4 h-4 mt-0.5 shrink-0 text-slate-400" />
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-snug">{line}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* ================= METRICS ================= */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {metricCards.map((card, i) => {
+          const CardIcon = card.icon;
+          return (
+            <div
+              key={i}
+              className={`bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 border-l-2 ${card.tone.split(' ').find(c => c.startsWith('border-l-'))} rounded-sm p-5 flex items-start justify-between`}
+            >
+              <div>
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">{card.label}</p>
+                <p className="text-xl font-semibold text-slate-900 dark:text-white tabular-nums">{card.value}</p>
+              </div>
+              <CardIcon className={`w-5 h-5 mt-0.5 ${card.tone.split(' ').find(c => c.startsWith('text-'))}`} />
+            </div>
+          );
+        })}
+      </div>
+
+      {/* ================= MIDDLE ANALYTICS ================= */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {/* Top Ordered Services */}
+        <div className="lg:col-span-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md p-6">
+          <div className="flex items-center gap-2 mb-5">
+            <Icon.Package className="w-4 h-4 text-slate-400" />
+            <h3 className="text-sm font-semibold text-slate-800 dark:text-white">Top Ordered Services</h3>
+          </div>
+          <div className="space-y-4">
+            {data.top_items && data.top_items.length > 0 ? (
+              data.top_items.map((item, index) => {
+                const maxQty = Number(data.top_items[0].total_quantity);
+                const pct = (Number(item.total_quantity) / maxQty) * 100;
+                return (
+                  <div key={index}>
+                    <div className="flex justify-between text-sm mb-1.5">
+                      <span className="font-medium text-slate-700 dark:text-slate-200">{item.item_name}</span>
+                      <span className="font-medium text-slate-500 dark:text-slate-400 tabular-nums">{item.total_quantity} qty</span>
+                    </div>
+                    <div className="w-full bg-slate-100 dark:bg-slate-700/50 h-1.5 rounded-sm overflow-hidden">
+                      <div
+                        className="bg-slate-800 dark:bg-indigo-400 h-full rounded-sm transition-all duration-700 ease-out"
+                        style={{ width: `${pct}%` }}
+                      ></div>
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <p className="text-sm text-slate-500">No items ordered yet.</p>
+            )}
           </div>
         </div>
 
+        {/* Customer Base */}
+        <div className="bg-slate-900 dark:bg-slate-950 border border-slate-800 rounded-md p-6 text-white flex flex-col justify-between">
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <Icon.Users className="w-4 h-4 text-slate-400" />
+              <h3 className="text-xs font-medium uppercase tracking-wide text-slate-400">Customer Base</h3>
+            </div>
+            <span className="text-3xl font-semibold tabular-nums block">
+              {Number(data.metrics.total_customers || 0).toLocaleString()}
+            </span>
+            <span className="text-sm text-emerald-400 mt-2 flex items-center gap-1.5">
+              <Icon.TrendUp className="w-3.5 h-3.5" />
+              {data.metrics.new_customers_this_month || 0} new this month
+            </span>
+          </div>
+
+          <Link
+            href="/admin/customers"
+            className="text-sm font-medium text-white flex items-center justify-between w-full pt-5 mt-5 border-t border-white/10 hover:text-slate-300 transition-colors"
+          >
+            View customer database
+            <Icon.ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
       </div>
 
-      {/* Recent Activity Table */}
-      <div className="bg-white dark:bg-slate-800 rounded-[1.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-none overflow-hidden p-2 sm:p-4">
-        
-        <div className="p-4 sm:p-5 flex flex-col sm:flex-row justify-between sm:items-center gap-4 border-b border-slate-50 dark:border-slate-700/50">
-          <h3 className="text-lg font-black text-[#1a1c4b] dark:text-white tracking-tight">Recent Trading Activities</h3>
-          
-          <div className="flex items-center gap-3">
-            <div className="hidden md:flex bg-slate-50 dark:bg-slate-900/50 p-1 rounded-full border border-slate-100 dark:border-slate-700">
-              <span className="px-4 py-1.5 rounded-full text-slate-500 dark:text-slate-400 text-xs font-bold cursor-pointer hover:text-slate-900 transition-colors">Monthly</span>
-              <span className="px-4 py-1.5 rounded-full text-slate-500 dark:text-slate-400 text-xs font-bold cursor-pointer hover:text-slate-900 transition-colors">Weekly</span>
-              <span className="px-4 py-1.5 rounded-full bg-[#1a1c4b] dark:bg-indigo-600 text-white shadow-sm text-xs font-bold cursor-pointer transition-colors">Today</span>
+      {/* ================= RECENT ORDERS TABLE ================= */}
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md overflow-hidden">
+        <div className="p-5 flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-200 dark:border-slate-700">
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-white">Recent Orders</h3>
+
+          <div className="flex items-center gap-2">
+            <div className="hidden md:flex border border-slate-200 dark:border-slate-700 rounded-sm overflow-hidden text-xs font-medium">
+              <span className="px-3 py-1.5 text-slate-500 dark:text-slate-400 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors border-r border-slate-200 dark:border-slate-700">
+                Monthly
+              </span>
+              <span className="px-3 py-1.5 text-slate-500 dark:text-slate-400 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors border-r border-slate-200 dark:border-slate-700">
+                Weekly
+              </span>
+              <span className="px-3 py-1.5 bg-slate-900 dark:bg-indigo-600 text-white cursor-pointer">Today</span>
             </div>
 
             {selectedOrders.length > 0 && (
-              <button 
+              <button
                 onClick={handleBulkDelete}
                 disabled={isProcessing}
-                className="bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-500/20 px-4 py-2 rounded-full text-xs font-bold transition-colors flex items-center gap-2 border border-red-100 dark:border-red-500/20"
+                className="border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 px-3 py-1.5 rounded-sm text-xs font-medium transition-colors flex items-center gap-1.5 disabled:opacity-50"
               >
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                <Icon.Trash className="w-3.5 h-3.5" />
                 Delete ({selectedOrders.length})
               </button>
             )}
           </div>
         </div>
-        
+
         {data.recent_orders && data.recent_orders.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left whitespace-nowrap">
-              <thead className="text-xs text-slate-400 dark:text-slate-500 uppercase tracking-wider font-bold border-b border-slate-100 dark:border-slate-700/50">
+              <thead className="text-xs text-slate-500 dark:text-slate-400 font-medium border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/40">
                 <tr>
-                  <th className="px-6 py-5 w-12 text-center">
-                    <input 
-                      type="checkbox" 
-                      className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                  <th className="px-4 py-3 w-10 text-center">
+                    <input
+                      type="checkbox"
+                      className="w-3.5 h-3.5 rounded-sm border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 focus:ring-slate-500 cursor-pointer"
                       onChange={handleSelectAll}
                       checked={data.recent_orders.length > 0 && selectedOrders.length === data.recent_orders.length}
                     />
                   </th>
-                  <th className="px-6 py-5">Order ID</th>
-                  <th className="px-6 py-5">Customer</th>
-                  <th className="px-6 py-5">Date</th>
-                  <th className="px-6 py-5">Status</th>
-                  <th className="px-6 py-5 text-right">Amount</th>
-                  <th className="px-6 py-5 text-center">Actions</th>
+                  <th className="px-4 py-3">Order ID</th>
+                  <th className="px-4 py-3">Customer</th>
+                  <th className="px-4 py-3">Date</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 text-right">Amount</th>
+                  <th className="px-4 py-3 text-center">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-50 dark:divide-slate-700/30">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">
                 {data.recent_orders.map((order) => (
-                  <tr key={order.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-700/20 transition-colors">
-                    
-                    <td className="px-6 py-4 text-center">
-                      <input 
-                        type="checkbox" 
-                        className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                  <tr key={order.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/20 transition-colors">
+                    <td className="px-4 py-3 text-center">
+                      <input
+                        type="checkbox"
+                        className="w-3.5 h-3.5 rounded-sm border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 focus:ring-slate-500 cursor-pointer"
                         checked={selectedOrders.includes(order.id)}
                         onChange={() => handleSelectOne(order.id)}
                       />
                     </td>
-                    
-                    <td className="px-6 py-4">
-                      <span className="font-bold text-[#1a1c4b] dark:text-indigo-400 bg-indigo-50/50 dark:bg-indigo-500/10 px-3 py-1.5 rounded-lg">
+
+                    <td className="px-4 py-3">
+                      <span className="font-medium text-slate-800 dark:text-indigo-400 bg-slate-50 dark:bg-indigo-500/10 border border-slate-200 dark:border-transparent px-2 py-1 rounded-sm text-xs">
                         {order.order_number || `#ORD-${order.id}`}
                       </span>
                     </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500 font-bold text-xs uppercase">
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-7 h-7 rounded-sm bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500 font-medium text-xs uppercase">
                           {(order.customer?.name || 'W')[0]}
                         </div>
-                        <span className="font-bold text-slate-800 dark:text-white">
+                        <span className="font-medium text-slate-800 dark:text-white">
                           {order.customer?.name || 'Walk-in Customer'}
                         </span>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-slate-500 dark:text-slate-400 font-medium">
-                      {formatDate(order.created_at)}
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider ${getStatusColor(order.status)}`}>
+                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{formatDate(order.created_at)}</td>
+                    <td className="px-4 py-3">
+                      <span className={`px-2 py-1 rounded-sm text-[11px] font-medium ${getStatusColor(order.status)}`}>
                         {order.status.replace(/_/g, ' ')}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-right text-slate-900 dark:text-white font-black tabular-nums">
+                    <td className="px-4 py-3 text-right text-slate-900 dark:text-white font-semibold tabular-nums">
                       +KES {Number(order.total_amount).toLocaleString()}
                     </td>
-                    
-                    <td className="px-6 py-4 flex items-center justify-center gap-2">
-                      {/* FIX: Changed Link to button that opens the modal */}
-                      <button 
-                        onClick={() => handleViewOrder(order.id)}
-                        className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 rounded-full transition-colors"
-                        title="View Order Details"
-                      >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                      </button>
-                      
-                      <button 
-                        onClick={() => handleDeleteSingle(order.id)}
-                        disabled={isProcessing}
-                        className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-full transition-colors disabled:opacity-50"
-                        title="Delete Order"
-                      >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                      </button>
-                    </td>
 
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-center gap-1.5">
+                        <button
+                          onClick={() => handleViewOrder(order.id)}
+                          className="w-8 h-8 flex items-center justify-center text-slate-500 border border-slate-200 dark:border-slate-600 hover:text-slate-900 hover:border-slate-400 dark:hover:text-white rounded-sm transition-colors"
+                          title="View order details"
+                        >
+                          <Icon.Eye className="w-4 h-4" />
+                        </button>
+
+                        <button
+                          onClick={() => handleDeleteSingle(order.id)}
+                          disabled={isProcessing}
+                          className="w-8 h-8 flex items-center justify-center text-slate-500 border border-slate-200 dark:border-slate-600 hover:text-red-600 hover:border-red-300 dark:hover:text-red-400 rounded-sm transition-colors disabled:opacity-50"
+                          title="Delete order"
+                        >
+                          <Icon.Trash className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ) : (
-          <div className="p-10 text-center flex flex-col items-center">
-            <div className="w-16 h-16 bg-slate-50 dark:bg-slate-700/50 rounded-full flex items-center justify-center text-slate-300 dark:text-slate-500 mb-4">
-              <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+          <div className="p-12 text-center flex flex-col items-center">
+            <div className="w-12 h-12 border border-slate-200 dark:border-slate-700 rounded-sm flex items-center justify-center text-slate-300 dark:text-slate-500 mb-3">
+              <Icon.Clipboard className="w-5 h-5" />
             </div>
-            <p className="text-slate-500 dark:text-slate-400 font-bold">No orders have been placed yet.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">No orders have been placed yet.</p>
           </div>
         )}
       </div>
 
       {/* ================= ORDER DETAILS MODAL ================= */}
       {isViewModalOpen && selectedOrderDetails && (
-        <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white dark:bg-slate-800 max-w-2xl w-full rounded-[1.5rem] shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col max-h-[90vh]">
-            
+        <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+          <div className="bg-white dark:bg-slate-800 max-w-lg w-full rounded-md border border-slate-200 dark:border-slate-700 shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
             {/* Modal Header */}
-            <div className="p-6 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-900/50">
+            <div className="p-5 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-900/40">
               <div>
-                <h2 className="text-xl font-black text-[#1a1c4b] dark:text-white tracking-tight flex items-center gap-3">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2.5">
                   {selectedOrderDetails.order_number}
-                  <span className={`px-2.5 py-1 rounded-md text-[10px] uppercase font-bold tracking-wider ${getStatusColor(selectedOrderDetails.status)}`}>
+                  <span className={`px-2 py-0.5 rounded-sm text-[10px] font-medium ${getStatusColor(selectedOrderDetails.status)}`}>
                     {selectedOrderDetails.status.replace(/_/g, ' ')}
                   </span>
                 </h2>
-                <p className="text-xs font-bold text-slate-500 mt-1">{formatDate(selectedOrderDetails.created_at)}</p>
+                <p className="text-xs text-slate-500 mt-1">{formatDate(selectedOrderDetails.created_at)}</p>
               </div>
-              <button 
-                onClick={() => setIsViewModalOpen(false)} 
-                className="text-slate-400 hover:text-red-500 bg-white dark:bg-slate-800 shadow-sm border border-slate-200 dark:border-slate-600 rounded-full p-2 transition-all"
+              <button
+                onClick={() => setIsViewModalOpen(false)}
+                className="w-8 h-8 flex items-center justify-center text-slate-500 border border-slate-200 dark:border-slate-600 hover:text-red-600 hover:border-red-300 rounded-sm transition-colors"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.8">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
               </button>
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 overflow-y-auto space-y-6 flex-1">
-              
-              {/* Customer Info Card */}
-              <div className="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-700 flex items-center gap-4">
-                 <div className="w-12 h-12 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400 font-black text-lg uppercase">
-                    {(selectedOrderDetails.customer?.name || 'W')[0]}
-                 </div>
-                 <div>
-                    <p className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-0.5">Customer</p>
-                    <p className="text-base font-black text-slate-900 dark:text-white">{selectedOrderDetails.customer?.name || 'Walk-in Customer'}</p>
-                    <p className="text-xs text-slate-500 font-medium">{selectedOrderDetails.customer?.phone || 'No phone provided'}</p>
-                 </div>
+            <div className="p-5 overflow-y-auto space-y-5 flex-1">
+              {/* Customer Info */}
+              <div className="bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-700 rounded-sm p-4 flex items-center gap-3">
+                <div className="w-10 h-10 rounded-sm bg-slate-900 dark:bg-slate-700 flex items-center justify-center text-white font-medium text-sm uppercase">
+                  {(selectedOrderDetails.customer?.name || 'W')[0]}
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0.5">Customer</p>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                    {selectedOrderDetails.customer?.name || 'Walk-in Customer'}
+                  </p>
+                  <p className="text-xs text-slate-500">{selectedOrderDetails.customer?.phone || 'No phone provided'}</p>
+                </div>
               </div>
 
               {/* Items List */}
               <div>
-                <h3 className="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3">Order Items</h3>
-                <div className="space-y-3">
+                <h3 className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-3">Order items</h3>
+                <div className="space-y-2.5">
                   {selectedOrderDetails.items && selectedOrderDetails.items.length > 0 ? (
                     selectedOrderDetails.items.map((item: any) => (
-                      <div key={item.id} className="flex justify-between items-center border-b border-slate-100 dark:border-slate-700/50 pb-3 last:border-0">
+                      <div key={item.id} className="flex justify-between items-center border-b border-slate-100 dark:border-slate-700/50 pb-2.5 last:border-0">
                         <div>
-                          <p className="font-bold text-slate-800 dark:text-slate-200 text-sm">
+                          <p className="font-medium text-slate-800 dark:text-slate-200 text-sm">
                             {item.pricing_rule?.item_name || 'Service Item'}
                           </p>
-                          <p className="text-xs font-medium text-slate-500">
+                          <p className="text-xs text-slate-500">
                             {item.quantity} x KES {Number(item.unit_price).toLocaleString()}
                           </p>
                         </div>
-                        <p className="font-black text-slate-900 dark:text-white">
+                        <p className="font-semibold text-slate-900 dark:text-white text-sm tabular-nums">
                           KES {Number(item.subtotal).toLocaleString()}
                         </p>
                       </div>
@@ -465,26 +632,30 @@ export default function AdminOverviewPage() {
               </div>
 
               {/* Financial Summary */}
-              <div className="bg-slate-50 dark:bg-slate-900/50 p-5 rounded-xl border border-slate-100 dark:border-slate-700 space-y-2">
+              <div className="bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-700 rounded-sm p-4 space-y-2">
                 <div className="flex justify-between text-sm">
-                  <span className="font-bold text-slate-500">Subtotal</span>
-                  <span className="font-bold text-slate-800 dark:text-slate-200">KES {(Number(selectedOrderDetails.total_amount) + Number(selectedOrderDetails.discount)).toLocaleString()}</span>
+                  <span className="text-slate-500">Subtotal</span>
+                  <span className="font-medium text-slate-800 dark:text-slate-200 tabular-nums">
+                    KES {(Number(selectedOrderDetails.total_amount) + Number(selectedOrderDetails.discount)).toLocaleString()}
+                  </span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="font-bold text-slate-500">Discount applied</span>
-                  <span className="font-bold text-emerald-600">- KES {Number(selectedOrderDetails.discount || 0).toLocaleString()}</span>
+                  <span className="text-slate-500">Discount applied</span>
+                  <span className="font-medium text-emerald-700 dark:text-emerald-400 tabular-nums">
+                    - KES {Number(selectedOrderDetails.discount || 0).toLocaleString()}
+                  </span>
                 </div>
-                <div className="pt-3 mt-3 border-t border-slate-200 dark:border-slate-700 flex justify-between">
-                  <span className="text-base font-black text-[#1a1c4b] dark:text-white uppercase">Total Paid</span>
-                  <span className="text-xl font-black text-indigo-600 dark:text-indigo-400 tabular-nums">KES {Number(selectedOrderDetails.total_amount).toLocaleString()}</span>
+                <div className="pt-2.5 mt-2.5 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center">
+                  <span className="text-sm font-semibold text-slate-900 dark:text-white">Total paid</span>
+                  <span className="text-lg font-semibold text-slate-900 dark:text-white tabular-nums">
+                    KES {Number(selectedOrderDetails.total_amount).toLocaleString()}
+                  </span>
                 </div>
               </div>
-
             </div>
           </div>
         </div>
       )}
-
     </div>
   );
 }

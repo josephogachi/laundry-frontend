@@ -41,6 +41,12 @@ const Icon = {
       <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
+  MapPin: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="12" cy="10" r="3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
   Spinner: (p: { className?: string }) => (
     <svg className={`animate-spin ${p.className}`} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
@@ -56,8 +62,12 @@ export default function NewOnlineOrderPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
+  // Form inputs & Geolocation
   const [pickupTime, setPickupTime] = useState('');
   const [address, setAddress] = useState('');
+  const [latitude, setLatitude] = useState<number | null>(null);
+  const [longitude, setLongitude] = useState<number | null>(null);
+  const [locationStatus, setLocationStatus] = useState('Detecting location...');
 
   useEffect(() => {
     const token = localStorage.getItem('customer_token') || localStorage.getItem('auth_token');
@@ -66,6 +76,24 @@ export default function NewOnlineOrderPage() {
       return;
     }
     api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+
+    // Grab user coordinates for backend geofencing validation
+    if ('geolocation' in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setLatitude(position.coords.latitude);
+          setLongitude(position.coords.longitude);
+          setLocationStatus('Location verified within service zone.');
+        },
+        (error) => {
+          console.warn('Geolocation error:', error.message);
+          setLocationStatus('Please enable location access to verify service radius.');
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    } else {
+      setLocationStatus('Geolocation is not supported by your browser.');
+    }
 
     const fetchServices = async () => {
       try {
@@ -107,12 +135,17 @@ export default function NewOnlineOrderPage() {
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (cart.length === 0) return alert('Please add at least one item.');
+    if (latitude === null || longitude === null) {
+      return alert('Location coordinates are required to verify that you are within our pickup radius. Please allow location access.');
+    }
     
     setSubmitting(true);
     try {
       await api.post('/customer/orders', {
         collection_time: pickupTime,
         delivery_address: address,
+        latitude: latitude,
+        longitude: longitude,
         items: cart.map(item => ({
           pricing_rule_id: item.rule_id,
           quantity: item.quantity,
@@ -121,9 +154,10 @@ export default function NewOnlineOrderPage() {
       });
       
       alert('Pickup request submitted successfully!');
-      router.push('/dashboard'); // Updated to match folder structure
+      router.push('/dashboard');
     } catch (err: any) {
-      alert(`Error: ${err.response?.data?.message || 'Failed to submit order'}`);
+      const errorMsg = err.response?.data?.message || JSON.stringify(err.response?.data?.errors) || 'Failed to submit order';
+      alert(`Error: ${errorMsg}`);
     } finally {
       setSubmitting(false);
     }
@@ -131,7 +165,7 @@ export default function NewOnlineOrderPage() {
 
   if (loading) {
     return (
-      <div className="min-h-[70vh] bg-[#F4F5F7] flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#F4F5F7] flex items-center justify-center p-4">
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 border-4 border-slate-200 border-t-[#f97316] rounded-full animate-spin"></div>
           <span className="font-semibold text-xs text-slate-500 uppercase tracking-widest">Loading Catalog...</span>
@@ -143,9 +177,12 @@ export default function NewOnlineOrderPage() {
   const inputClass = "w-full border border-slate-200 bg-white rounded-sm px-4 py-2.5 text-sm font-medium outline-none focus:ring-1 focus:ring-[#f97316] focus:border-[#f97316] transition-all text-slate-900";
 
   return (
-    <div className="w-full font-sans text-slate-800 bg-[#F4F5F7] min-h-screen py-8">
+    <div className="w-full font-sans text-slate-800 bg-[#F4F5F7] min-h-screen pt-24 sm:pt-28 pb-16">
       <main className="max-w-6xl mx-auto px-4 sm:px-6 w-full space-y-6">
         
+        {/* =========================================
+            1. MINIMALIST PAGE HEADER
+        ========================================= */}
         <div className="bg-white border border-slate-200 rounded-md p-6 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <h1 className="text-xl sm:text-2xl font-semibold text-[#1A1C4B] tracking-tight">
@@ -165,7 +202,18 @@ export default function NewOnlineOrderPage() {
           </button>
         </div>
 
+        {/* Location Status Pill */}
+        <div className={`p-3 rounded-sm border text-xs font-semibold flex items-center gap-2 ${latitude !== null ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>
+          <Icon.MapPin className="w-4 h-4 shrink-0" />
+          <span>{locationStatus}</span>
+        </div>
+
+        {/* =========================================
+            2. MAIN ORDER INTERFACE (GRID)
+        ========================================= */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          {/* Service Menu (Left 2 Columns) */}
           <div className="lg:col-span-2 space-y-6">
             {services.map(service => (
               <div key={service.id} className="bg-white rounded-md p-6 shadow-sm border border-slate-200">
@@ -196,8 +244,9 @@ export default function NewOnlineOrderPage() {
             ))}
           </div>
 
+          {/* Cart & Checkout Form (Right Sidebar) */}
           <div className="w-full">
-            <div className="bg-white rounded-md p-6 shadow-sm border border-slate-200 sticky top-24">
+            <div className="bg-white rounded-md p-6 shadow-sm border border-slate-200 sticky top-28">
               <h2 className="text-sm font-semibold text-[#1A1C4B] mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
                 <Icon.ShoppingBag className="w-4 h-4 text-[#f97316]" />
                 Your Bag ({cart.reduce((sum, i) => sum + i.quantity, 0)})
@@ -257,7 +306,7 @@ export default function NewOnlineOrderPage() {
 
                 <button 
                   type="submit" 
-                  disabled={submitting || cart.length === 0} 
+                  disabled={submitting || cart.length === 0 || latitude === null} 
                   className="w-full bg-[#f97316] hover:bg-[#ea580c] text-white font-semibold py-3 rounded-sm text-sm transition-colors shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
                 >
                   {submitting && <Icon.Spinner className="w-4 h-4" />}

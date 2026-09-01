@@ -305,112 +305,135 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 2. THE BOOKING WIDGET (Compact, Solid Dark Blue, High Visibility Fields) */}
-        <section id="booking-form" className="relative z-40 max-w-6xl mx-auto px-4 sm:px-6 -mt-16 md:-mt-24 mb-16 md:mb-24">
+        {/* 2. THE BOOKING WIDGET (Classic Professional, Solid Dark Blue, High Visibility Fields) */}
+        <section id="booking-form" className="relative z-40 max-w-5xl mx-auto px-4 sm:px-6 -mt-12 md:-mt-16 mb-16 md:mb-24">
           
-          {/* Removed the glow background to ensure it looks like a solid dark-blue card */}
-          <div className="bg-[#1a1c4b] rounded-[1.5rem] md:rounded-[2rem] shadow-[0_20px_50px_rgba(26,28,75,0.25)] p-5 md:p-8 relative overflow-hidden border border-slate-800">
+          <div className="bg-[#1A1C4B] rounded-md shadow-2xl p-6 md:p-8 relative overflow-hidden border border-[#2e3176]">
             
-            <div className="relative z-10 flex items-center gap-3 mb-6 border-b border-white/10 pb-5">
-              <div className="w-10 h-10 md:w-12 md:h-12 bg-white/10 text-[#f97316] rounded-xl flex items-center justify-center shrink-0">
-                <svg className="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            {/* Header Section */}
+            <div className="relative z-10 flex items-center gap-3 mb-6 border-b border-[#2e3176] pb-4">
+              <div className="w-10 h-10 bg-white/5 border border-white/10 text-[#f97316] rounded-sm flex items-center justify-center shrink-0 shadow-sm">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
               </div>
               <div>
-                <h2 className="text-xl md:text-2xl font-black text-white leading-tight">Schedule Pickup</h2>
-                <p className="text-[9px] md:text-[10px] font-black text-[#f97316] uppercase tracking-widest mt-0.5">Kitengela Express</p>
+                <h2 className="text-xl font-semibold text-white tracking-tight">Schedule Pickup</h2>
+                <p className="text-[10px] font-semibold text-[#f97316] uppercase tracking-wider mt-0.5">Kitengela Express Service</p>
               </div>
             </div>
 
-            <form onSubmit={handleOrderSubmit} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+            <form onSubmit={handleOrderSubmit} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end relative z-10">
               
-              {/* Location Button (Made it a white pill for high visibility) */}
+              {/* Location Detection Button */}
               <div className="w-full">
-                <label className="block text-[10px] font-black text-slate-300 uppercase tracking-widest mb-1.5 ml-1">Your Location</label>
+                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Your Location</label>
                 <button
                   type="button"
                   onClick={handleDetectLocation}
                   disabled={locating}
-                  className={`w-full rounded-xl px-4 transition-all font-bold text-sm border flex items-center justify-center gap-2 h-[48px] md:h-[50px] shadow-sm ${
+                  className={`w-full rounded-sm px-4 transition-colors font-medium text-sm border flex items-center justify-center gap-2.5 h-[42px] shadow-sm ${
                     distanceKm !== null
                       ? isOutOfZone
-                        ? 'bg-red-50 border-red-200 text-red-600'
+                        ? 'bg-red-50 border-red-200 text-red-700'
                         : 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                      : 'bg-white border-transparent hover:bg-slate-50 text-[#1a1c4b]'
+                      : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700'
                   }`}
                 >
                   {locating ? (
                     <>
-                      <svg className="animate-spin w-4 h-4 text-current" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                      <span>Detecting...</span>
+                      <span className="relative flex h-2.5 w-2.5">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#f97316] opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#f97316]"></span>
+                      </span>
+                      <span>Locating...</span>
                     </>
                   ) : distanceKm !== null ? (
                     <>
-                      <span className="truncate">{isOutOfZone ? `Outside (${distanceKm}km)` : `In Range (${distanceKm}km)`}</span>
+                      {isOutOfZone ? (
+                        <svg className="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                      ) : (
+                        <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
+                      )}
+                      <span className="truncate">{isOutOfZone ? `Out of Zone (${distanceKm}km)` : `In Range (${distanceKm}km)`}</span>
                     </>
                   ) : (
                     <>
-                      <svg className="w-4 h-4 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                      <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                       <span className="truncate">Detect Location</span>
                     </>
                   )}
                 </button>
               </div>
 
-              {/* Pickup Time (Solid White Input) */}
+              {/* Pickup Time Input */}
               <div className="w-full relative">
-                <label className="block text-[10px] font-black text-slate-300 uppercase tracking-widest mb-1.5 ml-1">Pickup Time</label>
+                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Pickup Time</label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                    <svg className="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <svg className="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" strokeWidth="1.5"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 6v6l4 2"></path></svg>
                   </div>
                   <input
                     type="datetime-local" 
                     required
-                    className="w-full pl-10 bg-white border border-transparent rounded-xl px-4 h-[48px] md:h-[50px] text-sm focus:ring-2 focus:ring-[#f97316] outline-none text-[#1a1c4b] font-bold shadow-sm"
+                    className="w-full pl-9 bg-white border border-slate-200 rounded-sm px-3 h-[42px] text-sm focus:ring-1 focus:ring-[#f97316] focus:border-[#f97316] outline-none text-slate-900 font-medium shadow-sm transition-colors"
                     value={pickupDate} 
                     onChange={e => setPickupDate(e.target.value)}
                   />
                 </div>
               </div>
 
-              {/* Address (Solid White Input) */}
+              {/* Address Input */}
               <div className="w-full relative">
-                <label className="block text-[10px] font-black text-slate-300 uppercase tracking-widest mb-1.5 ml-1">Delivery Address</label>
+                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Delivery Address</label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                    <svg className="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <svg className="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
                   </div>
                   <input
                     type="text" 
                     placeholder="Total Station, House 4B" 
                     required
-                    className="w-full pl-10 bg-white border border-transparent rounded-xl px-4 h-[48px] md:h-[50px] text-sm focus:ring-2 focus:ring-[#f97316] outline-none text-[#1a1c4b] font-bold shadow-sm placeholder:text-slate-400 placeholder:font-medium"
+                    className="w-full pl-9 bg-white border border-slate-200 rounded-sm px-3 h-[42px] text-sm focus:ring-1 focus:ring-[#f97316] focus:border-[#f97316] outline-none text-slate-900 font-medium shadow-sm placeholder:text-slate-400 transition-colors"
                     value={pickupAddress} 
                     onChange={e => setPickupAddress(e.target.value)}
                   />
                 </div>
               </div>
 
-              {/* Submit (Solid Orange Button matching Cookie Banner) */}
+              {/* Submit Button */}
               <div className="w-full">
                 <button
                   type="submit"
                   disabled={isOutOfZone || distanceKm === null}
-                  className={`w-full font-black uppercase tracking-widest text-[11px] rounded-xl h-[48px] md:h-[50px] transition-all flex items-center justify-center gap-2 shadow-md ${
+                  className={`w-full font-semibold uppercase tracking-wider text-xs rounded-sm h-[42px] transition-colors flex items-center justify-center gap-2 shadow-sm ${
                     isOutOfZone || distanceKm === null 
-                      ? 'bg-slate-200 text-slate-400 cursor-not-allowed border border-slate-300' 
-                      : 'bg-[#f97316] hover:bg-[#ea580c] text-white hover:-translate-y-0.5'
+                      ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700' 
+                      : 'bg-[#f97316] hover:bg-[#ea580c] text-white border border-[#f97316]'
                   }`}
                 >
-                  {isOutOfZone ? 'Unavailable' : distanceKm === null ? 'Verify Location' : 'Confirm Request'}
-                  {!isOutOfZone && distanceKm !== null && <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="3"><path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>}
+                  {isOutOfZone ? 'Service Unavailable' : distanceKm === null ? 'Verify Location' : 'Confirm Request'}
+                  {!isOutOfZone && distanceKm !== null && <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>}
                 </button>
               </div>
 
             </form>
             
-            {locationError && (
-              <p className="text-red-400 text-[10px] font-black uppercase tracking-widest mt-4 text-center w-full">
+            {/* Creative Professional Notification for Out of Zone */}
+            {isOutOfZone && distanceKm !== null && (
+              <div className="mt-5 p-4 bg-[#f97316]/10 border border-[#f97316]/20 rounded-sm flex items-start gap-3 animate-in fade-in slide-in-from-top-2 relative z-10">
+                <svg className="text-[#f97316] w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <div>
+                  <h4 className="text-sm font-semibold text-white">Location Outside Service Area</h4>
+                  <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+                    Thank you for your interest! Currently, our Express pickup service is optimized for a strict operational radius to maintain efficiency. Your location is detected at <strong className="text-white">{distanceKm}km</strong> away, which falls outside this zone. You are welcome to drop off your items directly at our store location.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* Standard Location Error Fallback */}
+            {locationError && !isOutOfZone && (
+              <p className="text-red-400 text-xs font-medium mt-4 text-center w-full relative z-10 flex items-center justify-center gap-1.5">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" strokeWidth="1.5"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 8v4M12 16h.01"/></svg>
                 {locationError}
               </p>
             )}
@@ -514,60 +537,61 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+        
 
-        {/* 4. PREMIUM STATS SECTION (Dark Glass Design) */}
-        <section className="relative py-16 md:py-24 bg-[#0d161e] overflow-hidden">
-          <div className="absolute inset-0 opacity-[0.15] bg-[url('https://images.unsplash.com/photo-1542296332-2e4473faf563?q=80&w=2000&auto=format&fit=crop')] bg-cover bg-center"></div>
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0d161e]/90 to-[#10202e]/80 backdrop-blur-sm"></div>
+        {/* 4. PREMIUM STATS SECTION (Classic Professional Glass Design) */}
+        <section className="relative py-16 md:py-24 bg-[#1A1C4B] overflow-hidden">
+          <div className="absolute inset-0 opacity-[0.12] bg-[url('https://images.unsplash.com/photo-1542296332-2e4473faf563?q=80&w=2000&auto=format&fit=crop')] bg-cover bg-center"></div>
+          <div className="absolute inset-0 bg-gradient-to-r from-[#1A1C4B]/95 to-[#1A1C4B]/80 backdrop-blur-sm"></div>
 
-          <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
-            <div className="flex flex-wrap justify-center gap-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
               
-              <div className="flex items-center gap-5 bg-white/5 backdrop-blur-md border border-white/10 rounded-[1.5rem] p-6 min-w-[260px] flex-1 hover:bg-white/10 transition-colors">
-                <div className="text-orange-500 shrink-0">
-                  <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              <div className="flex items-center gap-4 bg-white/5 backdrop-blur-md border border-white/10 rounded-md p-6 min-w-[240px] flex-1 hover:bg-white/10 transition-colors shadow-sm">
+                <div className="text-[#f97316] shrink-0">
+                  <svg className="w-8 h-8 sm:w-10 sm:h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </div>
                 <div>
-                  <h3 className="text-3xl font-black text-white tracking-tight">
+                  <h3 className="text-2xl sm:text-3xl font-semibold text-white tracking-tight">
                     <AnimatedNumber end={2} suffix="+" />
                   </h3>
-                  <p className="text-slate-300 text-xs font-semibold tracking-wide">Years in business</p>
+                  <p className="text-slate-300 text-[11px] sm:text-xs font-medium uppercase tracking-wider mt-0.5">Years in business</p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-5 bg-white/5 backdrop-blur-md border border-white/10 rounded-[1.5rem] p-6 min-w-[260px] flex-1 hover:bg-white/10 transition-colors">
-                <div className="text-orange-500 shrink-0">
-                  <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+              <div className="flex items-center gap-4 bg-white/5 backdrop-blur-md border border-white/10 rounded-md p-6 min-w-[240px] flex-1 hover:bg-white/10 transition-colors shadow-sm">
+                <div className="text-[#f97316] shrink-0">
+                  <svg className="w-8 h-8 sm:w-10 sm:h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                 </div>
                 <div>
-                  <h3 className="text-3xl font-black text-white tracking-tight">
+                  <h3 className="text-2xl sm:text-3xl font-semibold text-white tracking-tight">
                     <AnimatedNumber end={500} suffix="+" />
                   </h3>
-                  <p className="text-slate-300 text-xs font-semibold tracking-wide">Customers served</p>
+                  <p className="text-slate-300 text-[11px] sm:text-xs font-medium uppercase tracking-wider mt-0.5">Customers served</p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-5 bg-white/5 backdrop-blur-md border border-white/10 rounded-[1.5rem] p-6 min-w-[260px] flex-1 hover:bg-white/10 transition-colors">
-                <div className="text-orange-500 shrink-0">
-                  <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              <div className="flex items-center gap-4 bg-white/5 backdrop-blur-md border border-white/10 rounded-md p-6 min-w-[240px] flex-1 hover:bg-white/10 transition-colors shadow-sm">
+                <div className="text-[#f97316] shrink-0">
+                  <svg className="w-8 h-8 sm:w-10 sm:h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </div>
                 <div>
-                  <h3 className="text-3xl font-black text-white tracking-tight">
+                  <h3 className="text-2xl sm:text-3xl font-semibold text-white tracking-tight">
                     <AnimatedNumber end={900} suffix="+" />
                   </h3>
-                  <p className="text-slate-300 text-xs font-semibold tracking-wide">Orders completed</p>
+                  <p className="text-slate-300 text-[11px] sm:text-xs font-medium uppercase tracking-wider mt-0.5">Orders completed</p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-5 bg-white/5 backdrop-blur-md border border-white/10 rounded-[1.5rem] p-6 min-w-[260px] flex-1 hover:bg-white/10 transition-colors">
-                <div className="text-orange-500 shrink-0">
-                  <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
+              <div className="flex items-center gap-4 bg-white/5 backdrop-blur-md border border-white/10 rounded-md p-6 min-w-[240px] flex-1 hover:bg-white/10 transition-colors shadow-sm">
+                <div className="text-[#f97316] shrink-0">
+                  <svg className="w-8 h-8 sm:w-10 sm:h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
                 </div>
                 <div>
-                  <h3 className="text-3xl font-black text-white tracking-tight flex items-end gap-1">
+                  <h3 className="text-2xl sm:text-3xl font-semibold text-white tracking-tight flex items-end gap-1">
                     <AnimatedNumber end={4.9} decimals={1} />
                   </h3>
-                  <p className="text-slate-300 text-xs font-semibold tracking-wide">Google rating</p>
+                  <p className="text-slate-300 text-[11px] sm:text-xs font-medium uppercase tracking-wider mt-0.5">Google rating</p>
                 </div>
               </div>
 

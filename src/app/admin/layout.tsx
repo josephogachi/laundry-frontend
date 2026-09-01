@@ -256,7 +256,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   if (isCheckingAuth || !mounted) {
     return (
       <div className="min-h-screen bg-[#F4F5F7] dark:bg-slate-900 flex flex-col items-center justify-center text-slate-500">
-        <div className="animate-spin rounded-full h-8 w-8 border-2 border-slate-300 border-t-slate-900 dark:border-slate-600 dark:border-t-white mb-3"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-2 border-slate-300 border-t-[#f97316] mb-3"></div>
         <p className="text-xs font-semibold tracking-wider uppercase text-slate-500">Loading Workspace...</p>
       </div>
     );
@@ -264,121 +264,133 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const userInitials = user?.name ? user.name.substring(0, 2).toUpperCase() : 'U';
 
+  const NavItem = ({ href, icon: IconComp, label, exact = false }: { href: string, icon: any, label: string, exact?: boolean }) => {
+    const isActive = exact ? pathname === href : pathname?.includes(href);
+    return (
+      <Link 
+        href={href} 
+        onClick={() => setIsMobileMenuOpen(false)} 
+        className={`flex items-center gap-3 px-4 py-2.5 rounded-md text-xs font-semibold transition-all duration-200 group relative ${
+          isActive 
+            ? 'bg-[#1A1C4B] text-white shadow-md dark:bg-slate-700' 
+            : 'text-slate-600 dark:text-slate-400 hover:bg-[#1A1C4B]/5 dark:hover:bg-slate-700/50 hover:text-[#1A1C4B] dark:hover:text-white'
+        }`}
+      >
+        <IconComp className={`w-4 h-4 transition-colors ${isActive ? 'text-[#f97316]' : 'group-hover:text-[#f97316]'}`} />
+        {label}
+      </Link>
+    );
+  };
+
   return (
     <div className="min-h-screen bg-[#F4F5F7] dark:bg-slate-900 flex font-sans text-slate-900 dark:text-slate-100 transition-colors duration-200">
       
       {/* Mobile Overlay */}
       {isMobileMenuOpen && (
         <div 
-          className="fixed inset-0 bg-slate-900/40 z-40 lg:hidden backdrop-blur-sm"
+          className="fixed inset-0 bg-slate-900/60 z-40 lg:hidden backdrop-blur-sm"
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}
 
       {/* Sidebar */}
-      <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex flex-col border-r border-slate-200 dark:border-slate-700 transition-transform duration-200 ease-in-out lg:translate-x-0 lg:static ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        <div className="h-16 flex items-center justify-between px-6 font-semibold text-slate-900 dark:text-white text-base tracking-tight border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <span>FreshMark<span className="text-indigo-600 dark:text-indigo-400">.</span></span>
-          <button className="lg:hidden text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" onClick={() => setIsMobileMenuOpen(false)}>
+      <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-slate-800 flex flex-col border-r border-slate-200 dark:border-slate-700 transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static shadow-xl lg:shadow-none ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        
+        {/* Sidebar Header (Logo) */}
+        <div className="h-16 shrink-0 flex items-center justify-between px-6 font-bold text-lg tracking-tight border-b border-slate-200 dark:border-slate-700">
+          <span className="text-[#1A1C4B] dark:text-white">FreshMark<span className="text-[#f97316]">.</span></span>
+          <button className="lg:hidden text-slate-400 hover:text-[#f97316] transition-colors" onClick={() => setIsMobileMenuOpen(false)}>
             <Icon.X className="w-5 h-5" />
           </button>
         </div>
         
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto custom-scrollbar">
-          <div className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 px-3">Daily Operations</div>
+        {/* Navigation Links */}
+        <nav className="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto custom-scrollbar">
+          <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 px-4">Daily Operations</div>
           
-          <Link href="/admin" onClick={() => setIsMobileMenuOpen(false)} className={`flex items-center gap-2.5 px-3 py-2 rounded-sm text-xs font-medium transition-colors ${pathname === '/admin' ? 'bg-slate-100 dark:bg-slate-700/60 text-slate-900 dark:text-white font-semibold' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/30 hover:text-slate-900 dark:hover:text-slate-200'}`}>
-            <Icon.Home className="w-4 h-4" />
-            Overview
-          </Link>
-
-          <Link href="/admin/orders" onClick={() => setIsMobileMenuOpen(false)} className={`flex items-center gap-2.5 px-3 py-2 rounded-sm text-xs font-medium transition-colors ${pathname === '/admin/orders' ? 'bg-slate-100 dark:bg-slate-700/60 text-slate-900 dark:text-white font-semibold' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/30 hover:text-slate-900 dark:hover:text-slate-200'}`}>
-            <Icon.ShoppingCart className="w-4 h-4" />
-            POS Checkout
-          </Link>
-
-          <Link href="/admin/orders/tracking" onClick={() => setIsMobileMenuOpen(false)} className={`flex items-center gap-2.5 px-3 py-2 rounded-sm text-xs font-medium transition-colors ${pathname?.includes('/admin/orders/tracking') ? 'bg-slate-100 dark:bg-slate-700/60 text-slate-900 dark:text-white font-semibold' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/30 hover:text-slate-900 dark:hover:text-slate-200'}`}>
-            <Icon.FileText className="w-4 h-4" />
-            Order Tracking
-          </Link>
-
-          <Link href="/admin/messages" onClick={() => setIsMobileMenuOpen(false)} className={`flex items-center gap-2.5 px-3 py-2 rounded-sm text-xs font-medium transition-colors ${pathname?.includes('/admin/messages') ? 'bg-slate-100 dark:bg-slate-700/60 text-slate-900 dark:text-white font-semibold' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/30 hover:text-slate-900 dark:hover:text-slate-200'}`}>
-            <Icon.Mail className="w-4 h-4" />
-            Contact Messages
-          </Link>
+          <NavItem href="/admin" icon={Icon.Home} label="Overview" exact />
+          <NavItem href="/admin/orders" icon={Icon.ShoppingCart} label="POS Checkout" exact />
+          <NavItem href="/admin/orders/tracking" icon={Icon.FileText} label="Order Tracking" />
+          <NavItem href="/admin/messages" icon={Icon.Mail} label="Contact Messages" />
 
           {(user?.role === 'admin' || user?.role === 'super_admin') && (
             <>
-              <div className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 mt-5 px-3 pt-3 border-t border-slate-100 dark:border-slate-700/60">Management</div>
+              <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 mt-6 px-4 pt-4 border-t border-slate-100 dark:border-slate-700/60">Management</div>
               
-              <Link href="/admin/customers" onClick={() => setIsMobileMenuOpen(false)} className={`flex items-center gap-2.5 px-3 py-2 rounded-sm text-xs font-medium transition-colors ${pathname?.includes('/admin/customers') ? 'bg-slate-100 dark:bg-slate-700/60 text-slate-900 dark:text-white font-semibold' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/30 hover:text-slate-900 dark:hover:text-slate-200'}`}>
-                <Icon.Users className="w-4 h-4" />
-                Customers (CRM)
-              </Link>
-
-              <Link href="/admin/operations" onClick={() => setIsMobileMenuOpen(false)} className={`flex items-center gap-2.5 px-3 py-2 rounded-sm text-xs font-medium transition-colors ${pathname?.includes('/admin/operations') ? 'bg-slate-100 dark:bg-slate-700/60 text-slate-900 dark:text-white font-semibold' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/30 hover:text-slate-900 dark:hover:text-slate-200'}`}>
-                <Icon.Activity className="w-4 h-4" />
-                Finance & Operations
-              </Link>
-
-              <Link href="/admin/services" onClick={() => setIsMobileMenuOpen(false)} className={`flex items-center gap-2.5 px-3 py-2 rounded-sm text-xs font-medium transition-colors ${pathname?.includes('/admin/services') ? 'bg-slate-100 dark:bg-slate-700/60 text-slate-900 dark:text-white font-semibold' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/30 hover:text-slate-900 dark:hover:text-slate-200'}`}>
-                <Icon.Layers className="w-4 h-4" />
-                Services & Pricing
-              </Link>
-
-              <Link href="/admin/staff" onClick={() => setIsMobileMenuOpen(false)} className={`flex items-center gap-2.5 px-3 py-2 rounded-sm text-xs font-medium transition-colors ${pathname?.includes('/admin/staff') ? 'bg-slate-100 dark:bg-slate-700/60 text-slate-900 dark:text-white font-semibold' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/30 hover:text-slate-900 dark:hover:text-slate-200'}`}>
-                <Icon.Users className="w-4 h-4" />
-                Team & Staff
-              </Link>
-
-              <Link href="/admin/settings" onClick={() => setIsMobileMenuOpen(false)} className={`flex items-center gap-2.5 px-3 py-2 rounded-sm text-xs font-medium transition-colors ${pathname?.includes('/admin/settings') ? 'bg-slate-100 dark:bg-slate-700/60 text-slate-900 dark:text-white font-semibold' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/30 hover:text-slate-900 dark:hover:text-slate-200'}`}>
-                <Icon.Settings className="w-4 h-4" />
-                Website CMS
-              </Link>
+              <NavItem href="/admin/customers" icon={Icon.Users} label="Customers (CRM)" />
+              <NavItem href="/admin/operations" icon={Icon.Activity} label="Finance & Operations" />
+              <NavItem href="/admin/services" icon={Icon.Layers} label="Services & Pricing" />
+              <NavItem href="/admin/staff" icon={Icon.Users} label="Team & Staff" />
+              <NavItem href="/admin/settings" icon={Icon.Settings} label="Website CMS" />
             </>
           )}
 
           {user?.role === 'super_admin' && (
             <>
-              <div className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 mt-5 px-3 pt-3 border-t border-slate-100 dark:border-slate-700/60">System Access</div>
-              <Link href="/admin/branches" onClick={() => setIsMobileMenuOpen(false)} className={`flex items-center gap-2.5 px-3 py-2 rounded-sm text-xs font-medium transition-colors ${pathname?.includes('/admin/branches') ? 'bg-slate-100 dark:bg-slate-700/60 text-slate-900 dark:text-white font-semibold' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/30 hover:text-slate-900 dark:hover:text-slate-200'}`}>
-                <Icon.Building className="w-4 h-4" />
-                Manage Branches
-              </Link>
+              <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 mt-6 px-4 pt-4 border-t border-slate-100 dark:border-slate-700/60">System Access</div>
+              <NavItem href="/admin/branches" icon={Icon.Building} label="Manage Branches" />
             </>
           )}
         </nav>
+
+        {/* Lower Sidebar (Profile & Logout) */}
+        <div className="shrink-0 p-4 border-t border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/80">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="h-9 w-9 rounded-sm bg-[#1A1C4B] dark:bg-slate-700 border border-[#1A1C4B]/10 flex items-center justify-center text-white font-bold text-xs shadow-sm relative overflow-hidden">
+                <div className="absolute inset-0 bg-[#f97316] opacity-10"></div>
+                <span className="relative z-10">{userInitials}</span>
+              </div>
+              <div className="flex flex-col min-w-0">
+                <span className="text-xs font-bold text-[#1A1C4B] dark:text-white truncate max-w-[110px]">{user?.name || 'Loading...'}</span>
+                <span className="text-[10px] font-semibold text-[#f97316] uppercase tracking-wider truncate max-w-[110px]">
+                  {user?.role ? roleNames[user.role] || user.role : 'Staff'}
+                </span>
+              </div>
+            </div>
+            <button 
+              onClick={handleLogout}
+              className="p-2 text-slate-400 hover:text-white hover:bg-red-500 dark:hover:bg-red-600 rounded-sm transition-all border border-transparent hover:border-red-600 dark:hover:border-red-500 shadow-sm hover:shadow-md bg-white dark:bg-slate-800 dark:border-slate-700"
+              title="Sign out"
+            >
+              <Icon.LogOut className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden relative">
         
         {/* Topbar */}
-        <header className="h-16 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between px-4 lg:px-8 z-10 shrink-0">
+        <header className="h-16 bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 flex items-center justify-between px-4 lg:px-6 z-30 shrink-0">
           
           <div className="flex items-center gap-3">
-            <button className="lg:hidden p-2 -ml-2 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors" onClick={() => setIsMobileMenuOpen(true)}>
+            <button className="lg:hidden p-2 -ml-2 text-slate-500 hover:text-[#f97316] transition-colors" onClick={() => setIsMobileMenuOpen(true)}>
               <Icon.Menu className="w-5 h-5" />
             </button>
             <div>
-              <h1 className="text-slate-900 dark:text-white font-semibold capitalize text-sm tracking-tight hidden sm:block">
+              <h1 className="text-[#1A1C4B] dark:text-white font-bold capitalize text-sm tracking-tight hidden sm:block">
                 {pathname?.split('/').pop()?.replace('-', ' ') || 'Dashboard'}
               </h1>
               {user?.branch_name && (
-                <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 hidden sm:block uppercase tracking-wider">{user.branch_name}</p>
+                <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 hidden sm:block uppercase tracking-wider">{user.branch_name}</p>
               )}
             </div>
           </div>
           
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3">
             
-            <div className="hidden md:flex items-center text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900 px-3 py-1.5 rounded-sm border border-slate-200 dark:border-slate-700 tabular-nums">
+            <div className="hidden md:flex items-center text-[11px] font-bold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900 px-3 py-1.5 rounded-sm border border-slate-200 dark:border-slate-700 tabular-nums shadow-inner uppercase tracking-wider">
               {time}
             </div>
 
-            <div className="flex items-center gap-1 border-r border-slate-200 dark:border-slate-700 pr-3 sm:pr-4">
-              
-              <button onClick={toggleTheme} className="p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-sm transition-colors" title="Toggle Theme">
+            <div className="flex items-center gap-1">
+              <button 
+                onClick={toggleTheme} 
+                className="p-2 text-slate-400 hover:bg-[#1A1C4B]/5 dark:hover:bg-slate-700 hover:text-[#f97316] rounded-sm transition-colors" 
+                title="Toggle Theme"
+              >
                 {theme === 'light' ? <Icon.Moon className="w-4 h-4" /> : <Icon.Sun className="w-4 h-4" />}
               </button>
               
@@ -389,11 +401,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     setShowNotifications(!showNotifications);
                     if (!showNotifications) fetchNotifications();
                   }} 
-                  className="p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-sm transition-colors relative" 
+                  className="p-2 text-slate-400 hover:bg-[#1A1C4B]/5 dark:hover:bg-slate-700 hover:text-[#f97316] rounded-sm transition-colors relative" 
                   title="Notifications"
                 >
                   {unreadCount > 0 && (
-                    <span className="absolute top-1 right-1 w-3.5 h-3.5 bg-red-600 text-white text-[9px] font-semibold flex items-center justify-center rounded-sm tabular-nums">
+                    <span className="absolute top-1 right-1 w-3.5 h-3.5 bg-[#f97316] text-white text-[9px] font-bold flex items-center justify-center rounded-sm tabular-nums shadow-sm border border-white dark:border-slate-800">
                       {unreadCount > 9 ? '9+' : unreadCount}
                     </span>
                   )}
@@ -402,11 +414,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
                 {/* Notifications Dropdown Panel */}
                 {showNotifications && (
-                  <div className="absolute right-0 mt-3 w-80 sm:w-96 bg-white dark:bg-slate-800 rounded-md shadow-lg border border-slate-200 dark:border-slate-700 z-50 overflow-hidden animate-in fade-in">
+                  <div className="absolute right-0 mt-3 w-80 sm:w-96 bg-white dark:bg-slate-800 rounded-md shadow-2xl border border-slate-200 dark:border-slate-700 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
                     <div className="p-3.5 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-900/40">
-                      <h3 className="font-semibold text-slate-900 dark:text-white text-xs">Alerts & Notifications</h3>
+                      <h3 className="font-bold text-[#1A1C4B] dark:text-white text-xs">Alerts & Notifications</h3>
                       {unreadCount > 0 && (
-                        <button onClick={markAllAsRead} className="text-[10px] uppercase tracking-wider font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-colors">
+                        <button onClick={markAllAsRead} className="text-[10px] uppercase tracking-wider font-bold text-[#f97316] hover:text-[#ea580c] transition-colors">
                           Mark all read
                         </button>
                       )}
@@ -415,8 +427,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     <div className="max-h-[60vh] overflow-y-auto custom-scrollbar">
                       {notifications.length === 0 ? (
                         <div className="p-8 text-center flex flex-col items-center">
-                          <Icon.Bell className="w-8 h-8 text-slate-300 dark:text-slate-600 mb-2 opacity-50" />
-                          <p className="text-slate-500 text-xs font-medium">You're all caught up!</p>
+                          <Icon.Bell className="w-8 h-8 text-slate-200 dark:text-slate-700 mb-3" />
+                          <p className="text-slate-400 text-xs font-bold uppercase tracking-wider">You're all caught up!</p>
                         </div>
                       ) : (
                         <div className="divide-y divide-slate-100 dark:divide-slate-700/50">
@@ -424,18 +436,18 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                             <div
                               key={notif.id}
                               onClick={() => markAsRead(notif.id, notif.data.type)}
-                              className={`p-3.5 cursor-pointer transition-colors hover:bg-slate-50 dark:hover:bg-slate-700/50 ${!notif.read_at ? 'bg-slate-50/80 dark:bg-slate-700/30' : ''}`}
+                              className={`p-4 cursor-pointer transition-colors hover:bg-slate-50 dark:hover:bg-slate-700/50 ${!notif.read_at ? 'bg-indigo-50/30 dark:bg-[#1A1C4B]/20' : ''}`}
                             >
-                              <div className="flex gap-2.5">
-                                <div className={`mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 ${!notif.read_at ? 'bg-indigo-600' : 'bg-transparent'}`}></div>
+                              <div className="flex gap-3">
+                                <div className={`mt-1.5 w-2 h-2 rounded-full shrink-0 shadow-sm ${!notif.read_at ? 'bg-[#f97316]' : 'bg-transparent'}`}></div>
                                 <div>
-                                  <p className={`text-xs ${!notif.read_at ? 'font-semibold text-slate-900 dark:text-white' : 'font-medium text-slate-700 dark:text-slate-300'}`}>
+                                  <p className={`text-xs ${!notif.read_at ? 'font-bold text-[#1A1C4B] dark:text-white' : 'font-semibold text-slate-700 dark:text-slate-300'}`}>
                                     {notif.data.title}
                                   </p>
-                                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed line-clamp-2">
+                                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed line-clamp-2 font-medium">
                                     {notif.data.message}
                                   </p>
-                                  <p className="text-[10px] text-slate-400 mt-1.5 uppercase font-semibold tracking-wider tabular-nums">
+                                  <p className="text-[9px] text-slate-400 mt-2 uppercase font-bold tracking-widest tabular-nums">
                                     {new Date(notif.created_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
                                   </p>
                                 </div>
@@ -448,25 +460,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   </div>
                 )}
               </div>
-            </div>
-
-            <div className="flex items-center gap-2.5">
-              <div className="flex flex-col items-end hidden sm:flex">
-                <span className="text-xs font-semibold text-slate-900 dark:text-white">{user?.name || 'Loading...'}</span>
-                <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                  {user?.role ? roleNames[user.role] || user.role : 'Staff'}
-                </span>
-              </div>
-              <div className="h-8 w-8 rounded-sm bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 font-semibold text-xs border border-slate-200 dark:border-slate-600">
-                {userInitials}
-              </div>
-              <button 
-                onClick={handleLogout}
-                className="p-2 text-slate-400 hover:text-red-600 dark:hover:text-red-400 rounded-sm transition-colors"
-                title="Sign out"
-              >
-                <Icon.LogOut className="w-4 h-4" />
-              </button>
             </div>
             
           </div>

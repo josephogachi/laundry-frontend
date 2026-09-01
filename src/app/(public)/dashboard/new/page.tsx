@@ -131,7 +131,7 @@ export default function NewOnlineOrderPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F4F5F7] flex items-center justify-center p-4">
+      <div className="min-h-[70vh] bg-[#F4F5F7] flex items-center justify-center p-4">
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 border-4 border-slate-200 border-t-[#f97316] rounded-full animate-spin"></div>
           <span className="font-semibold text-xs text-slate-500 uppercase tracking-widest">Loading Catalog...</span>
@@ -140,7 +140,7 @@ export default function NewOnlineOrderPage() {
     );
   }
 
-  const inputClass = "w-full border border-slate-200 bg-white rounded-sm px-3 py-2.5 text-sm font-medium outline-none focus:ring-1 focus:ring-[#f97316] focus:border-[#f97316] transition-all text-slate-900";
+  const inputClass = "w-full border border-slate-200 bg-white rounded-sm px-4 py-2.5 text-sm font-medium outline-none focus:ring-1 focus:ring-[#f97316] focus:border-[#f97316] transition-all text-slate-900";
 
   return (
     <div className="w-full font-sans text-slate-800 bg-[#F4F5F7] min-h-screen py-8">
@@ -160,7 +160,7 @@ export default function NewOnlineOrderPage() {
           </div>
           <button 
             type="button" 
-            onClick={() => router.back()} 
+            onClick={() => router.push('/customer/dashboard')} 
             className="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 font-semibold px-4 py-2 rounded-sm text-sm transition-colors flex items-center gap-2"
           >
             <Icon.ArrowLeft className="w-4 h-4" />

@@ -37,6 +37,84 @@ interface CustomerProfile {
   email_verified_at: string | null;
 }
 
+// --- Uniform Line-Icon Set ---
+const Icon = {
+  Check: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <polyline points="20 6 9 17 4 12" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  X: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  Mail: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  Settings: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  LogOut: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  Plus: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M12 5v14M5 12h14" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  AlertCircle: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 8v4M12 16h.01" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  ShoppingBag: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  Award: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <circle cx="12" cy="8" r="7" />
+      <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  Share2: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" strokeLinecap="round" strokeLinejoin="round" />
+      <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  Download: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  Clock: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <circle cx="12" cy="12" r="10" />
+      <polyline points="12 6 12 12 16 14" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  Spinner: (p: { className?: string }) => (
+    <svg className={`animate-spin ${p.className}`} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+    </svg>
+  )
+};
+
 export default function CustomerDashboardPage() {
   const router = useRouter();
   
@@ -46,6 +124,7 @@ export default function CustomerDashboardPage() {
   const [settings, setSettings] = useState<any>({});
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [greeting, setGreeting] = useState('');
   
   // Modals & Overlays
   const [showVerificationModal, setShowVerificationModal] = useState(false);
@@ -71,6 +150,12 @@ export default function CustomerDashboardPage() {
   });
 
   useEffect(() => {
+    // Intelligent Greeting Logic
+    const hour = new Date().getHours();
+    if (hour < 12) setGreeting('Good morning');
+    else if (hour < 18) setGreeting('Good afternoon');
+    else setGreeting('Good evening');
+
     const token = localStorage.getItem('auth_token') || localStorage.getItem('customer_token');
     if (!token) {
       router.push('/login');
@@ -205,180 +290,231 @@ export default function CustomerDashboardPage() {
 
   const tutorialSlides = [
     {
-      title: "Welcome to FreshMark Portal",
-      desc: "Manage all your laundry needs, track garments in real-time, and unlock exclusive rewards effortlessly.",
+      title: "Welcome to FreshMark",
+      desc: "Manage your laundry needs, track garments in real-time, and unlock rewards effortlessly.",
       badge: "Getting Started"
     },
     {
-      title: "Schedule Doorstep Pickups",
-      desc: "Tap the request button anytime. We will collect your items right from your door and handle the cleaning professionally.",
-      badge: "Convenient Service"
+      title: "Schedule Pickups",
+      desc: "Request a pickup anytime. We collect your items right from your door and handle the cleaning.",
+      badge: "Convenience"
     },
     {
       title: "Live Order Tracking",
-      desc: "Follow your clothes transparently through every stage—from Washing and Drying to Ironing and Ready states.",
+      desc: "Follow your clothes transparently through every stage—from Washing to Ready for collection.",
       badge: "Real-Time Updates"
     },
     {
-      title: "Earn Loyalty & Referrals",
-      desc: "Earn loyalty points on every single order, and share your unique referral code with friends to enjoy shared bonuses!",
+      title: "Earn Loyalty Rewards",
+      desc: "Earn loyalty points on every order, and share your referral code to enjoy shared bonuses!",
       badge: "Rewards Program"
     }
   ];
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="animate-pulse flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-indigo-200 border-t-[#1a1c4b] rounded-full animate-spin"></div>
-          <p className="text-slate-500 font-bold text-sm uppercase tracking-widest">Loading Portal...</p>
+      <div className="min-h-screen bg-[#F4F5F7] flex items-center justify-center p-4">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 border-4 border-slate-200 border-t-[#f97316] rounded-full animate-spin"></div>
+          <span className="font-semibold text-xs text-slate-500 uppercase tracking-widest">Loading Portal...</span>
         </div>
       </div>
     );
   }
 
+  const inputClass = "w-full border border-slate-200 bg-white rounded-sm p-2.5 text-sm font-medium outline-none focus:ring-1 focus:ring-[#f97316] focus:border-[#f97316] transition-all text-slate-900";
+
   return (
-    <div className="w-full font-sans text-slate-800 bg-slate-50 min-h-screen pb-24 overflow-hidden">
+    <div className="w-full font-sans text-slate-800 bg-[#F4F5F7] min-h-screen py-8">
       
-      {/* =========================================
-          1. CREATIVE ABSTRACT HERO SECTION
-      ========================================= */}
-      <section className="relative bg-[#1a1c4b] pt-28 pb-48 overflow-hidden">
-        <div className="absolute -top-32 -left-32 w-96 h-96 bg-indigo-600/30 rounded-full blur-[100px]"></div>
-        <div className="absolute top-10 -right-20 w-[500px] h-[500px] bg-[#ffd500]/10 rounded-full blur-[120px]"></div>
-        <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(white 2px, transparent 2px)', backgroundSize: '30px 30px' }}></div>
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 text-center">
-          <div className="flex items-center justify-center gap-4 mb-6">
-            <div className="h-px w-12 bg-white/20"></div>
-            <p className="text-[#ffd500] font-black uppercase tracking-[0.2em] text-xs">Customer Portal Hub</p>
-            <div className="h-px w-12 bg-white/20"></div>
-          </div>
-          
-          <h1 className="text-4xl md:text-6xl font-black text-white tracking-tight leading-[1.1] mb-6 drop-shadow-lg">
-            Welcome back, <br className="hidden sm:block" />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#ffd500] to-yellow-200">{customer?.name}</span>
-          </h1>
-          <p className="text-indigo-100/80 max-w-xl mx-auto text-base md:text-lg font-medium mb-8">
-            Manage your active laundry pickups, track live garment statuses, and check your rewards.
-          </p>
-
-          <div className="flex flex-wrap justify-center gap-4">
-            {isVerified ? (
-              <button onClick={() => router.push('/new-order')} className="bg-[#ffd500] hover:bg-yellow-400 text-[#1a1c4b] font-black py-3.5 px-8 rounded-xl shadow-lg transition-transform hover:-translate-y-1 text-sm tracking-wide">
-                Request Pickup Now
-              </button>
-            ) : (
-              <button onClick={() => setShowVerificationModal(true)} className="bg-amber-400 hover:bg-amber-500 text-[#1a1c4b] font-black py-3.5 px-8 rounded-xl shadow-lg transition-transform hover:-translate-y-1 text-sm tracking-wide flex items-center gap-2">
-                Verify Email to Order
-              </button>
-            )}
-            <button onClick={() => setShowSettings(true)} className="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-black py-3.5 px-8 rounded-xl backdrop-blur-md transition-all text-sm tracking-wide">
-              Profile Settings
-            </button>
-            <button onClick={handleLogout} className="bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 text-red-200 font-black py-3.5 px-6 rounded-xl transition-all text-sm tracking-wide">
-              Sign Out
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================
-          2. FLOATING DASHBOARD METRICS & CONTENT
-      ========================================= */}
-      <section className="relative z-20 max-w-5xl mx-auto px-4 sm:px-6 -mt-24 space-y-12">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 w-full space-y-6">
         
-        {/* STATS GRID */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white rounded-[2rem] p-8 shadow-[0_10px_40px_rgb(0,0,0,0.06)] border border-slate-100 flex flex-col justify-between">
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Total Orders</span>
-              <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-black">📦</div>
-            </div>
-            <p className="text-3xl font-black text-[#1a1c4b] tabular-nums">{orders.length}</p>
-          </div>
-
-          <div className="bg-white rounded-[2rem] p-8 shadow-[0_10px_40px_rgb(0,0,0,0.06)] border border-slate-100 flex flex-col justify-between">
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-xs font-bold text-emerald-600 uppercase tracking-widest">Loyalty Balance</span>
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-black">⭐</div>
-            </div>
-            <p className="text-3xl font-black text-[#1a1c4b] tabular-nums">
-              {Number(customer?.loyalty_balance || 0).toLocaleString()} <span className="text-sm font-bold text-slate-400">pts</span>
+        {/* =========================================
+            1. INTELLIGENT WELCOME HEADER
+        ========================================= */}
+        <div className="bg-white border border-slate-200 rounded-md p-6 sm:p-8 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+          <div>
+            <h1 className="text-xl sm:text-2xl font-semibold text-[#1A1C4B] tracking-tight mb-1">
+              {greeting}, {customer?.name?.split(' ')[0]}
+            </h1>
+            <p className="text-sm text-slate-500 font-medium">
+              You currently have <span className="text-[#f97316] font-semibold">{activeOrders.length} active orders</span> in progress and <span className="font-semibold text-[#1A1C4B]">{Number(customer?.loyalty_balance || 0).toLocaleString()} loyalty points</span> available.
             </p>
           </div>
-
-          <div className="bg-white rounded-[2rem] p-8 shadow-[0_10px_40px_rgb(0,0,0,0.06)] border border-slate-100 flex flex-col justify-between">
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-xs font-bold text-purple-600 uppercase tracking-widest">Referral Code</span>
-              <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-black">🎁</div>
-            </div>
-            <div className="flex items-center justify-between">
-              <p className="text-xl font-black text-[#1a1c4b] font-mono">{customer?.referral_code || '------'}</p>
-              <button onClick={copyReferral} className="text-xs font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 px-3 py-1.5 rounded-lg transition-colors">
-                {copied ? 'Copied!' : 'Copy Code'}
+          <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+            {isVerified ? (
+              <button onClick={() => router.push('/new-order')} className="flex-1 md:flex-none bg-[#f97316] hover:bg-[#ea580c] text-white font-semibold py-2.5 px-6 rounded-sm text-sm transition-colors shadow-sm flex items-center justify-center gap-2">
+                <Icon.Plus className="w-4 h-4" />
+                Request Pickup
+              </button>
+            ) : (
+              <button onClick={() => setShowVerificationModal(true)} className="flex-1 md:flex-none bg-amber-50 border border-amber-200 text-amber-700 font-semibold py-2.5 px-6 rounded-sm text-sm flex items-center justify-center gap-2">
+                <Icon.AlertCircle className="w-4 h-4" />
+                Verify Email
+              </button>
+            )}
+            
+            <div className="flex items-center gap-2">
+              <button onClick={() => setShowSettings(true)} className="p-2.5 rounded-sm border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors" title="Profile Settings">
+                <Icon.Settings className="w-4 h-4" />
+              </button>
+              <button onClick={handleLogout} className="p-2.5 rounded-sm border border-slate-200 text-slate-600 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors" title="Sign out">
+                <Icon.LogOut className="w-4 h-4" />
               </button>
             </div>
           </div>
         </div>
 
-        {/* ACTIVE ORDERS SECTION */}
-        <div className="bg-white rounded-[2rem] shadow-[0_10px_40px_rgb(0,0,0,0.06)] border border-slate-100 p-8 md:p-10 space-y-6">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-6">
-            <h2 className="text-2xl font-black text-[#1a1c4b] tracking-tight">Active Laundry Orders</h2>
-            <span className="text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-xl">{activeOrders.length} In Progress</span>
+        {/* =========================================
+            2. DOWNLOADS & QUICK ACTIONS (Admin Uploads)
+        ========================================= */}
+        {(settings.company_profile_url || settings.rates_document_url) && (
+          <div className="flex flex-wrap items-center gap-3">
+            {settings.company_profile_url && (
+              <a href={settings.company_profile_url} target="_blank" rel="noreferrer" className="bg-white border border-slate-200 hover:border-[#1A1C4B] text-slate-700 hover:text-[#1A1C4B] font-semibold py-2 px-4 rounded-sm text-xs transition-colors flex items-center gap-2 shadow-sm">
+                <Icon.Download className="w-4 h-4" />
+                Company Profile
+              </a>
+            )}
+            {settings.rates_document_url && (
+              <a href={settings.rates_document_url} target="_blank" rel="noreferrer" className="bg-white border border-slate-200 hover:border-[#1A1C4B] text-slate-700 hover:text-[#1A1C4B] font-semibold py-2 px-4 rounded-sm text-xs transition-colors flex items-center gap-2 shadow-sm">
+                <Icon.Download className="w-4 h-4" />
+                Pricing Rates
+              </a>
+            )}
+          </div>
+        )}
+
+        {/* =========================================
+            3. METRICS & REFERRAL PROGRAM
+        ========================================= */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          {/* Stats Column */}
+          <div className="lg:col-span-1 flex flex-col gap-6">
+            <div className="bg-white rounded-md p-6 shadow-sm border border-slate-200 flex flex-col justify-between h-full">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-8 h-8 rounded-sm bg-indigo-50 text-[#1A1C4B] flex items-center justify-center">
+                  <Icon.ShoppingBag className="w-4 h-4" />
+                </div>
+                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Orders</span>
+              </div>
+              <p className="text-3xl font-semibold text-[#1A1C4B] tabular-nums mt-2">{orders.length}</p>
+            </div>
+
+            <div className="bg-white rounded-md p-6 shadow-sm border border-slate-200 flex flex-col justify-between h-full">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-8 h-8 rounded-sm bg-orange-50 text-[#f97316] flex items-center justify-center">
+                  <Icon.Award className="w-4 h-4" />
+                </div>
+                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Loyalty Points</span>
+              </div>
+              <p className="text-3xl font-semibold text-[#1A1C4B] tabular-nums mt-2">
+                {Number(customer?.loyalty_balance || 0).toLocaleString()}
+              </p>
+            </div>
+          </div>
+
+          {/* Referral Card Column */}
+          <div className="lg:col-span-2 bg-[#1A1C4B] rounded-md p-6 sm:p-8 shadow-sm border border-[#1A1C4B] text-white flex flex-col justify-center relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
+            
+            <div className="relative z-10">
+              <div className="flex items-center gap-2 mb-3 text-[#f97316]">
+                <Icon.Share2 className="w-5 h-5" />
+                <h2 className="text-sm font-semibold uppercase tracking-wider">Referral Program</h2>
+              </div>
+              <h3 className="text-xl sm:text-2xl font-semibold mb-2">Share the FreshMark Experience</h3>
+              <p className="text-indigo-200 text-sm mb-6 max-w-md font-medium leading-relaxed">
+                Invite friends to use FreshMark. When they sign up and place their first order using your code, you'll instantly earn bonus loyalty points to use on your next wash.
+              </p>
+              
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                <div className="bg-white/10 border border-white/20 rounded-sm px-4 py-2.5 flex items-center justify-between min-w-[200px]">
+                  <span className="text-lg font-semibold tracking-widest font-mono">{customer?.referral_code || '------'}</span>
+                </div>
+                <button 
+                  onClick={copyReferral} 
+                  className="bg-[#f97316] hover:bg-[#ea580c] text-white font-semibold py-2.5 px-6 rounded-sm text-sm transition-colors shadow-sm"
+                >
+                  {copied ? 'Code Copied!' : 'Copy Code'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* =========================================
+            4. ACTIVE ORDERS LIST
+        ========================================= */}
+        <div className="bg-white rounded-md shadow-sm border border-slate-200 overflow-hidden">
+          <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+            <h2 className="text-base font-semibold text-[#1A1C4B] tracking-tight flex items-center gap-2">
+              <Icon.Clock className="w-5 h-5 text-slate-400" />
+              Active Orders
+            </h2>
+            <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-sm">{activeOrders.length} Active</span>
           </div>
 
           {activeOrders.length === 0 ? (
-            <div className="text-center py-12 text-slate-400 font-medium bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
-              No active orders right now. Schedule a pickup to get started!
+            <div className="text-center py-12 px-4">
+              <div className="w-12 h-12 bg-slate-50 text-slate-300 rounded-full flex items-center justify-center mx-auto mb-3">
+                <Icon.ShoppingBag className="w-6 h-6" />
+              </div>
+              <p className="text-sm font-semibold text-slate-600">No active orders right now.</p>
+              <p className="text-xs text-slate-500 mt-1 font-medium">When you schedule or drop off laundry, progress appears here.</p>
             </div>
           ) : (
-            <div className="space-y-6">
+            <div className="divide-y divide-slate-100">
               {activeOrders.map(order => (
-                <div key={order.id} className="border border-slate-200 rounded-2xl p-6 hover:border-indigo-300 transition-colors bg-white">
-                  <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                <div key={order.id} className="p-6 hover:bg-slate-50/50 transition-colors">
+                  <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5">
                     <div>
-                      <span className="text-xs font-black text-indigo-600 bg-indigo-50 border border-indigo-100 px-3 py-1 rounded-lg uppercase tracking-wider inline-block mb-2">
-                        {order.order_number}
-                      </span>
-                      <p className="text-lg font-black text-[#1a1c4b]">{order.items?.length || 0} Garments/Items</p>
-                      <p className="text-xs text-slate-400">Submitted on {new Date(order.created_at).toLocaleDateString()}</p>
+                      <div className="flex items-center gap-3 mb-1.5">
+                        <span className="text-[10px] font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-sm uppercase tracking-wider">
+                          {order.order_number}
+                        </span>
+                      </div>
+                      <p className="text-sm font-semibold text-[#1A1C4B]">{order.items?.length || 0} Garments / Items</p>
+                      <p className="text-xs text-slate-500 mt-0.5">Submitted on {new Date(order.created_at).toLocaleDateString()}</p>
                     </div>
                     <div className="text-left md:text-right">
-                      <span className="text-xs font-black text-amber-600 uppercase tracking-widest block">{order.status.replace(/_/g, ' ')}</span>
-                      <p className="text-xl font-black text-[#1a1c4b] tabular-nums mt-0.5">KES {Number(order.total_amount).toLocaleString()}</p>
+                      <span className="text-[10px] font-semibold text-[#f97316] uppercase tracking-widest block mb-0.5">{order.status.replace(/_/g, ' ')}</span>
+                      <p className="text-base font-semibold text-[#1A1C4B] tabular-nums">KES {Number(order.total_amount).toLocaleString()}</p>
                     </div>
                   </div>
 
-                  {/* Progress Tracker */}
-                  <div className="bg-slate-50 p-6 rounded-xl border border-slate-100">
-                    <div className="flex justify-between mb-3 relative z-10 px-2">
+                  {/* Minimalist Progress Tracker */}
+                  <div className="bg-white border border-slate-200 p-5 rounded-sm">
+                    <div className="flex justify-between mb-2 relative z-10 px-1">
                       {['Received', 'Washing', 'Drying', 'Ready'].map((step, idx) => {
                         let stepIndex = idx;
                         if (step === 'Ready') stepIndex = 4;
                         const isActive = getProgressStep(order.status) >= stepIndex;
                         return (
                           <div key={step} className="flex flex-col items-center">
-                            <div className={`w-4 h-4 rounded-full mb-1 border-2 transition-all ${isActive ? 'bg-indigo-600 border-indigo-200' : 'bg-slate-200 border-transparent'}`}></div>
-                            <span className={`text-[10px] font-black uppercase tracking-wider ${isActive ? 'text-[#1a1c4b]' : 'text-slate-400'}`}>{step}</span>
+                            <div className={`w-3 h-3 rounded-full mb-1.5 border-2 transition-all bg-white ${isActive ? 'border-[#f97316]' : 'border-slate-300'}`}></div>
+                            <span className={`text-[10px] font-semibold uppercase tracking-wider ${isActive ? 'text-[#1A1C4B]' : 'text-slate-400'}`}>{step}</span>
                           </div>
                         );
                       })}
                     </div>
-                    <div className="relative h-1.5 bg-slate-200 rounded-full mx-4">
+                    <div className="relative h-1 bg-slate-200 rounded-full mx-3 -mt-6 z-0">
                       <div 
-                        className="absolute top-0 left-0 h-full bg-indigo-600 rounded-full transition-all duration-500"
+                        className="absolute top-0 left-0 h-full bg-[#f97316] rounded-full transition-all duration-500"
                         style={{ width: `${Math.min(100, (getProgressStep(order.status) / 4) * 100)}%` }}
                       ></div>
                     </div>
                   </div>
 
                   {order.status.includes('ready') && (
-                    <div className="mt-6 p-6 border border-dashed border-emerald-200 bg-emerald-50/50 rounded-xl flex flex-col items-center justify-center text-center">
-                      <p className="text-xs font-black text-emerald-800 uppercase tracking-widest mb-3">Show Barcode at Counter for Collection</p>
-                      <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-                        <Barcode value={order.tracking_barcode} width={1.5} height={45} fontSize={12} displayValue={true} background="#ffffff" />
+                    <div className="mt-4 p-4 border border-dashed border-emerald-200 bg-emerald-50 rounded-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+                      <div className="flex items-center gap-2 text-emerald-700">
+                        <Icon.Check className="w-5 h-5" />
+                        <p className="text-xs font-semibold uppercase tracking-wider">Show Barcode at Counter to Collect</p>
+                      </div>
+                      <div className="bg-white p-2 rounded-sm border border-emerald-100 shrink-0">
+                        <Barcode value={order.tracking_barcode} width={1.5} height={40} fontSize={10} displayValue={true} background="#ffffff" />
                       </div>
                     </div>
                   )}
@@ -388,22 +524,22 @@ export default function CustomerDashboardPage() {
           )}
         </div>
 
-        {/* PAST ORDERS HISTORY */}
+        {/* =========================================
+            5. PAST ORDERS HISTORY
+        ========================================= */}
         {completedOrders.length > 0 && (
-          <div className="bg-white rounded-[2rem] shadow-[0_10px_40px_rgb(0,0,0,0.06)] border border-slate-100 p-8 md:p-10 space-y-6">
-            <div className="border-b border-slate-100 pb-6">
-              <h2 className="text-2xl font-black text-[#1a1c4b] tracking-tight">Past Orders History</h2>
-            </div>
-            <div className="space-y-3">
+          <div className="bg-white rounded-md shadow-sm border border-slate-200 p-6 space-y-4">
+            <h2 className="text-sm font-semibold text-[#1A1C4B] tracking-tight border-b border-slate-100 pb-4">Past Orders</h2>
+            <div className="space-y-2 max-h-64 overflow-y-auto custom-scrollbar pr-2">
               {completedOrders.map(order => (
-                <div key={order.id} className="flex justify-between items-center p-4 rounded-xl bg-slate-50/60 border border-slate-100">
+                <div key={order.id} className="flex justify-between items-center p-3 rounded-sm bg-slate-50 border border-slate-100 hover:border-slate-200 transition-colors">
                   <div>
-                    <p className="font-black text-sm text-[#1a1c4b]">{order.order_number}</p>
-                    <p className="text-xs text-slate-400">{new Date(order.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                    <p className="font-semibold text-xs text-[#1A1C4B]">{order.order_number}</p>
+                    <p className="text-[11px] text-slate-500 mt-0.5">{new Date(order.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                   </div>
                   <div className="text-right">
-                    <p className="font-black text-sm text-[#1a1c4b] tabular-nums">KES {Number(order.total_amount).toLocaleString()}</p>
-                    <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg uppercase tracking-wider mt-1 inline-block">Delivered</span>
+                    <p className="font-semibold text-xs text-[#1A1C4B] tabular-nums mb-1">KES {Number(order.total_amount).toLocaleString()}</p>
+                    <span className="text-[9px] font-semibold text-emerald-700 bg-emerald-100/50 px-2 py-0.5 rounded-sm uppercase tracking-wider">Delivered</span>
                   </div>
                 </div>
               ))}
@@ -411,23 +547,25 @@ export default function CustomerDashboardPage() {
           </div>
         )}
 
-      </section>
+      </main>
 
       {/* =========================================
-          3. MODALS & PROFESSIONAL TUTORIAL OVERLAYS
+          6. MODALS & PROFESSIONAL TUTORIAL OVERLAYS
       ========================================= */}
       
       {/* Verification Modal */}
       {showVerificationModal && !showWelcomeVerified && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in">
-          <div className="bg-white rounded-[2rem] max-w-md w-full p-8 shadow-2xl border border-slate-100 text-center">
-            <div className="w-14 h-14 bg-amber-50 text-amber-600 border border-amber-200 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl font-black">✉️</div>
-            <h2 className="text-xl font-black text-[#1a1c4b] mb-2">Verify Your Email Address</h2>
-            <p className="text-xs text-slate-500 mb-6 leading-relaxed">
-              Your account is active, but please verify your email (<strong className="text-slate-800">{customer?.email}</strong>) to start scheduling online pickups.
+          <div className="bg-white rounded-md max-w-md w-full p-6 sm:p-8 shadow-lg border border-slate-200 text-center">
+            <div className="w-12 h-12 bg-amber-50 text-amber-600 border border-amber-200 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Icon.Mail className="w-5 h-5" />
+            </div>
+            <h2 className="text-lg font-semibold text-[#1A1C4B] mb-2">Verify Your Email</h2>
+            <p className="text-xs text-slate-500 mb-6 font-medium leading-relaxed">
+              Your account is active, but please verify your email (<strong className="text-slate-800">{customer?.email}</strong>) to schedule pickups online.
             </p>
             {resendMsg && (
-              <div className="mb-4 bg-indigo-50 text-indigo-700 p-3 rounded-xl text-xs font-bold border border-indigo-100">
+              <div className="mb-4 bg-indigo-50 text-indigo-700 p-3 rounded-sm text-xs font-semibold border border-indigo-100">
                 {resendMsg}
               </div>
             )}
@@ -436,7 +574,7 @@ export default function CustomerDashboardPage() {
                 type="button"
                 onClick={handleResendVerification}
                 disabled={resending}
-                className="w-full bg-[#1a1c4b] hover:bg-indigo-900 text-white font-black py-3.5 rounded-xl text-xs uppercase tracking-widest transition-all shadow-lg shadow-[#1a1c4b]/20 flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full bg-[#1A1C4B] hover:bg-[#25286a] text-white font-semibold py-2.5 rounded-sm text-xs uppercase tracking-wider transition-colors shadow-sm flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {resending ? 'Generating Link...' : 'Resend Verification Link'}
               </button>
@@ -446,7 +584,7 @@ export default function CustomerDashboardPage() {
                   setShowVerificationModal(false);
                   if (!localStorage.getItem('freshmark_tutorial_seen')) setShowTutorial(true);
                 }}
-                className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3.5 rounded-xl text-xs uppercase tracking-widest transition-all"
+                className="w-full bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold py-2.5 rounded-sm text-xs uppercase tracking-wider transition-colors"
               >
                 Explore Dashboard First
               </button>
@@ -458,15 +596,17 @@ export default function CustomerDashboardPage() {
       {/* Verified Welcome Modal */}
       {showWelcomeVerified && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in">
-          <div className="bg-white rounded-[2rem] max-w-md w-full p-8 shadow-2xl border border-slate-100 text-center">
-            <div className="w-14 h-14 bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl font-black">✓</div>
-            <h2 className="text-xl font-black text-[#1a1c4b] mb-2">Account Successfully Verified!</h2>
-            <p className="text-xs text-slate-500 mb-6 leading-relaxed">
-              Welcome aboard, {customer?.name}! Your email address is confirmed. You now have full access to schedule pickups and track laundry.
+          <div className="bg-white rounded-md max-w-md w-full p-6 sm:p-8 shadow-lg border border-slate-200 text-center">
+            <div className="w-12 h-12 bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Icon.Check className="w-6 h-6" />
+            </div>
+            <h2 className="text-lg font-semibold text-[#1A1C4B] mb-2">Email Verified</h2>
+            <p className="text-xs text-slate-500 mb-6 font-medium leading-relaxed">
+              Welcome aboard, {customer?.name}! Your email is confirmed. You now have full access to schedule pickups and track laundry.
             </p>
             <button
               onClick={() => setShowWelcomeVerified(false)}
-              className="w-full bg-[#1a1c4b] hover:bg-indigo-900 text-white font-black py-3.5 rounded-xl text-xs uppercase tracking-widest shadow-lg shadow-[#1a1c4b]/20 transition-all"
+              className="w-full bg-[#1A1C4B] hover:bg-[#25286a] text-white font-semibold py-2.5 rounded-sm text-xs uppercase tracking-wider shadow-sm transition-colors"
             >
               Continue to Dashboard
             </button>
@@ -476,37 +616,33 @@ export default function CustomerDashboardPage() {
 
       {/* First-Time User Interactive Tutorial Modal */}
       {showTutorial && !showVerificationModal && !showWelcomeVerified && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/70 backdrop-blur-md p-4 animate-in fade-in">
-          <div className="bg-white rounded-[2.5px] rounded-[2.5rem] max-w-lg w-full p-8 sm:p-10 shadow-2xl border border-slate-100 text-center flex flex-col items-center relative overflow-hidden">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4 animate-in fade-in">
+          <div className="bg-white rounded-md max-w-sm w-full p-6 shadow-lg border border-slate-200 text-center flex flex-col items-center">
             
-            <div className="absolute top-0 left-0 right-0 h-2 bg-slate-100 flex">
-              <div className="bg-[#ffd500] h-full transition-all duration-300" style={{ width: `${((tutorialStep + 1) / tutorialSlides.length) * 100}%` }}></div>
-            </div>
-
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-600 bg-indigo-50 border border-indigo-100 px-3 py-1 rounded-full mb-6">
+            <span className="text-[9px] font-semibold uppercase tracking-widest text-[#f97316] bg-orange-50 border border-orange-100 px-2.5 py-1 rounded-sm mb-5">
               {tutorialSlides[tutorialStep].badge}
             </span>
 
-            <h3 className="text-2xl font-black text-[#1a1c4b] mb-3 tracking-tight">{tutorialSlides[tutorialStep].title}</h3>
-            <p className="text-sm text-slate-500 leading-relaxed mb-8 max-w-md">
+            <h3 className="text-lg font-semibold text-[#1A1C4B] mb-2 tracking-tight">{tutorialSlides[tutorialStep].title}</h3>
+            <p className="text-xs text-slate-500 leading-relaxed mb-6 font-medium">
               {tutorialSlides[tutorialStep].desc}
             </p>
 
-            <div className="flex gap-2 mb-8">
+            <div className="flex gap-2 mb-6">
               {tutorialSlides.map((_, i) => (
-                <div key={i} className={`h-2 rounded-full transition-all ${i === tutorialStep ? 'bg-[#1a1c4b] w-8' : 'bg-slate-200 w-2'}`} />
+                <div key={i} className={`h-1.5 rounded-sm transition-all ${i === tutorialStep ? 'bg-[#1A1C4B] w-6' : 'bg-slate-200 w-2'}`} />
               ))}
             </div>
 
-            <div className="w-full flex gap-4">
-              <button onClick={completeTutorial} className="flex-1 py-4 text-xs font-black uppercase tracking-wider text-slate-400 hover:text-slate-600 transition-colors">
-                Skip Tutorial
+            <div className="w-full flex gap-3">
+              <button onClick={completeTutorial} className="flex-1 py-2.5 text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors">
+                Skip
               </button>
               <button 
                 onClick={() => tutorialStep < tutorialSlides.length - 1 ? setTutorialStep(prev => prev + 1) : completeTutorial()}
-                className="flex-[2] bg-[#ffd500] hover:bg-yellow-400 text-[#1a1c4b] font-black py-4 rounded-xl text-xs uppercase tracking-widest shadow-lg shadow-yellow-400/20 transition-transform hover:-translate-y-0.5"
+                className="flex-[2] bg-[#f97316] hover:bg-[#ea580c] text-white font-semibold py-2.5 rounded-sm text-xs transition-colors shadow-sm"
               >
-                {tutorialStep < tutorialSlides.length - 1 ? 'Next Step →' : 'Get Started Now'}
+                {tutorialStep < tutorialSlides.length - 1 ? 'Next Step' : 'Get Started'}
               </button>
             </div>
           </div>
@@ -516,44 +652,46 @@ export default function CustomerDashboardPage() {
       {/* Settings Slide-over Drawer */}
       {showSettings && (
         <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/60 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white w-full max-w-md h-full shadow-2xl border-l border-slate-100 flex flex-col animate-in slide-in-from-right duration-200">
-            <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-              <h2 className="text-sm font-black text-[#1a1c4b] uppercase tracking-wider">Profile & Security Settings</h2>
-              <button onClick={() => setShowSettings(false)} className="text-slate-400 hover:text-slate-600 font-bold p-1">✕</button>
+          <div className="bg-white w-full max-w-md h-full shadow-lg border-l border-slate-200 flex flex-col animate-in slide-in-from-right duration-200">
+            <div className="p-5 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+              <h2 className="text-sm font-semibold text-[#1A1C4B]">Profile Settings</h2>
+              <button onClick={() => setShowSettings(false)} className="text-slate-400 hover:text-slate-700 p-1 transition-colors">
+                <Icon.X className="w-5 h-5" />
+              </button>
             </div>
             
-            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar">
               {profileMsg.text && (
-                <div className={`p-4 rounded-xl text-xs font-black border text-center ${profileMsg.type === 'success' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-red-50 text-red-700 border-red-200'}`}>
+                <div className={`p-3 rounded-sm text-xs font-semibold border text-center ${profileMsg.type === 'success' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-red-50 text-red-700 border-red-200'}`}>
                   {profileMsg.text}
                 </div>
               )}
               
               <form onSubmit={handleUpdateProfile} className="space-y-4">
                 <div>
-                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Full Name</label>
-                  <input type="text" required value={profileForm.name} onChange={e => setProfileForm({...profileForm, name: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-2 focus:ring-[#1a1c4b]" />
+                  <label className="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Full Name</label>
+                  <input type="text" required value={profileForm.name} onChange={e => setProfileForm({...profileForm, name: e.target.value})} className={inputClass} />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Phone Number</label>
-                  <input type="tel" required value={profileForm.phone} onChange={e => setProfileForm({...profileForm, phone: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-2 focus:ring-[#1a1c4b]" />
+                  <label className="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Phone Number</label>
+                  <input type="tel" required value={profileForm.phone} onChange={e => setProfileForm({...profileForm, phone: e.target.value})} className={inputClass} />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Email Address</label>
-                  <input type="email" value={profileForm.email} onChange={e => setProfileForm({...profileForm, email: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-2 focus:ring-[#1a1c4b]" />
+                  <label className="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Email Address</label>
+                  <input type="email" value={profileForm.email} onChange={e => setProfileForm({...profileForm, email: e.target.value})} className={inputClass} />
                 </div>
 
-                <div className="pt-4 border-t border-slate-100">
-                  <h3 className="text-xs font-black text-[#1a1c4b] uppercase tracking-wider mb-3">Change Password</h3>
+                <div className="pt-4 border-t border-slate-200">
+                  <h3 className="text-xs font-semibold text-[#1A1C4B] mb-3">Change Password</h3>
                   <div className="space-y-3">
-                    <input type="password" placeholder="Current Password" value={profileForm.current_password} onChange={e => setProfileForm({...profileForm, current_password: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-2 focus:ring-[#1a1c4b]" />
-                    <input type="password" placeholder="New Password" value={profileForm.new_password} onChange={e => setProfileForm({...profileForm, new_password: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-2 focus:ring-[#1a1c4b]" />
-                    <input type="password" placeholder="Confirm New Password" value={profileForm.new_password_confirmation} onChange={e => setProfileForm({...profileForm, new_password_confirmation: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-2 focus:ring-[#1a1c4b]" />
+                    <input type="password" placeholder="Current Password" value={profileForm.current_password} onChange={e => setProfileForm({...profileForm, current_password: e.target.value})} className={inputClass} />
+                    <input type="password" placeholder="New Password" value={profileForm.new_password} onChange={e => setProfileForm({...profileForm, new_password: e.target.value})} className={inputClass} />
+                    <input type="password" placeholder="Confirm New Password" value={profileForm.new_password_confirmation} onChange={e => setProfileForm({...profileForm, new_password_confirmation: e.target.value})} className={inputClass} />
                   </div>
                 </div>
 
-                <button type="submit" disabled={updatingProfile} className="w-full mt-4 bg-[#ffd500] hover:bg-yellow-400 text-[#1a1c4b] font-black py-4 rounded-xl text-xs uppercase tracking-widest shadow-lg shadow-yellow-400/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
-                  {updatingProfile ? 'Saving Changes...' : 'Save Profile Settings'}
+                <button type="submit" disabled={updatingProfile} className="w-full mt-4 bg-[#1A1C4B] hover:bg-[#25286a] text-white font-semibold py-2.5 rounded-sm text-xs uppercase tracking-wider shadow-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-50">
+                  {updatingProfile ? 'Saving...' : 'Save Settings'}
                 </button>
               </form>
             </div>

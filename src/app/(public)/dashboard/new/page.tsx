@@ -121,7 +121,7 @@ export default function NewOnlineOrderPage() {
       });
       
       alert('Pickup request submitted successfully!');
-      router.push('/customer/dashboard');
+      router.push('/dashboard'); // Updated to match folder structure
     } catch (err: any) {
       alert(`Error: ${err.response?.data?.message || 'Failed to submit order'}`);
     } finally {
@@ -146,9 +146,6 @@ export default function NewOnlineOrderPage() {
     <div className="w-full font-sans text-slate-800 bg-[#F4F5F7] min-h-screen py-8">
       <main className="max-w-6xl mx-auto px-4 sm:px-6 w-full space-y-6">
         
-        {/* =========================================
-            1. MINIMALIST PAGE HEADER
-        ========================================= */}
         <div className="bg-white border border-slate-200 rounded-md p-6 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <h1 className="text-xl sm:text-2xl font-semibold text-[#1A1C4B] tracking-tight">
@@ -160,7 +157,7 @@ export default function NewOnlineOrderPage() {
           </div>
           <button 
             type="button" 
-            onClick={() => router.push('/customer/dashboard')} 
+            onClick={() => router.push('/dashboard')} 
             className="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 font-semibold px-4 py-2 rounded-sm text-sm transition-colors flex items-center gap-2"
           >
             <Icon.ArrowLeft className="w-4 h-4" />
@@ -168,12 +165,7 @@ export default function NewOnlineOrderPage() {
           </button>
         </div>
 
-        {/* =========================================
-            2. MAIN ORDER INTERFACE (GRID)
-        ========================================= */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          
-          {/* Service Menu (Left 2 Columns) */}
           <div className="lg:col-span-2 space-y-6">
             {services.map(service => (
               <div key={service.id} className="bg-white rounded-md p-6 shadow-sm border border-slate-200">
@@ -204,7 +196,6 @@ export default function NewOnlineOrderPage() {
             ))}
           </div>
 
-          {/* Cart & Checkout Form (Right Sidebar) */}
           <div className="w-full">
             <div className="bg-white rounded-md p-6 shadow-sm border border-slate-200 sticky top-24">
               <h2 className="text-sm font-semibold text-[#1A1C4B] mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">

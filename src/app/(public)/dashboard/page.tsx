@@ -325,7 +325,7 @@ export default function CustomerDashboardPage() {
   const inputClass = "w-full border border-slate-200 bg-white rounded-sm p-2.5 text-sm font-medium outline-none focus:ring-1 focus:ring-[#f97316] focus:border-[#f97316] transition-all text-slate-900";
 
   return (
-    <div className="w-full font-sans text-slate-800 bg-[#F4F5F7] min-h-screen py-8">
+    <div className="w-full font-sans text-slate-800 bg-[#F4F5F7] min-h-screen pt-24 sm:pt-28 pb-16">
       
       <main className="max-w-6xl mx-auto px-4 sm:px-6 w-full space-y-6">
         
@@ -343,7 +343,7 @@ export default function CustomerDashboardPage() {
           </div>
           <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
             {isVerified ? (
-              <button onClick={() => router.push('/new-order')} className="flex-1 md:flex-none bg-[#f97316] hover:bg-[#ea580c] text-white font-semibold py-2.5 px-6 rounded-sm text-sm transition-colors shadow-sm flex items-center justify-center gap-2">
+              <button onClick={() => router.push('/dashboard/new')} className="flex-1 md:flex-none bg-[#f97316] hover:bg-[#ea580c] text-white font-semibold py-2.5 px-6 rounded-sm text-sm transition-colors shadow-sm flex items-center justify-center gap-2">
                 <Icon.Plus className="w-4 h-4" />
                 Request Pickup
               </button>

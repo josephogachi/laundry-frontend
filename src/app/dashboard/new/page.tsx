@@ -1,29 +1,9 @@
 'use client';
 
-import { useEffect, useState, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import api from '@/lib/api';
-
-// --- Kitengela Geofencing Config ---
-const SHOP_LOCATION = {
-  lat: -1.4706, 
-  lng: 36.9660, 
-  maxRadiusKm: 8.0 
-};
-
-function getDistanceFromLatLonInKm(lat1: number, lon1: number, lat2: number, lon2: number) {
-  const R = 6371; 
-  const dLat = deg2rad(lat2 - lat1);
-  const dLon = deg2rad(lon2 - lon1);
-  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c;
-}
-
-function deg2rad(deg: number) {
-  return deg * (Math.PI / 180);
-}
 
 interface PricingRule {
   id: number;
@@ -38,53 +18,67 @@ interface ServiceType {
 }
 
 interface CartItem {
+  unique_id: string;
   rule_id: number;
   item_name: string;
   price: number;
   quantity: number;
 }
 
-function NewOrderContent() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+const Icon = {
+  ArrowLeft: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <line x1="19" y1="12" x2="5" y2="12" strokeLinecap="round" strokeLinejoin="round" />
+      <polyline points="12 19 5 12 12 5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  X: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  ShoppingBag: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  Spinner: (p: { className?: string }) => (
+    <svg className={`animate-spin ${p.className}`} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+    </svg>
+  )
+};
 
+export default function NewOnlineOrderPage() {
+  const router = useRouter();
   const [services, setServices] = useState<ServiceType[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState('');
-
-  // Form & Geofencing fields
-  const [collectionTime, setCollectionTime] = useState(searchParams.get('date') || '');
-  const [deliveryAddress, setDeliveryAddress] = useState(searchParams.get('address') || '');
-  
-  const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(
-    searchParams.get('lat') ? { lat: parseFloat(searchParams.get('lat')!), lng: parseFloat(searchParams.get('lng')!) } : null
-  );
-  const [distanceKm, setDistanceKm] = useState<number | null>(
-    searchParams.get('dist') ? parseFloat(searchParams.get('dist')!) : null
-  );
-  const [locating, setLocating] = useState(false);
-  const [locationError, setLocationError] = useState('');
   const [settings, setSettings] = useState<any>({});
 
+  const [pickupTime, setPickupTime] = useState('');
+  const [address, setAddress] = useState('');
+
   useEffect(() => {
-    if (!localStorage.getItem('auth_token')) {
+    const token = localStorage.getItem('customer_token') || localStorage.getItem('auth_token');
+    if (!token) {
       router.push('/login');
       return;
     }
+    api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
 
     const fetchData = async () => {
       try {
         const [servicesRes, settingsRes] = await Promise.all([
           api.get('/services'),
-          api.get('/settings')
+          api.get('/settings').catch(() => ({ data: {} }))
         ]);
         setServices(servicesRes.data);
         setSettings(settingsRes.data || {});
       } catch (err) {
-        console.error('Failed to fetch data', err);
-        setError('Could not load services. Please try again later.');
+        console.error('Failed to load order data', err);
       } finally {
         setLoading(false);
       }
@@ -93,367 +87,261 @@ function NewOrderContent() {
     fetchData();
   }, [router]);
 
-  const handleDetectLocation = () => {
-    setLocating(true);
-    setLocationError('');
-    if (!navigator.geolocation) {
-      setLocationError('Geolocation is not supported by your browser.');
-      setLocating(false);
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const lat = position.coords.latitude;
-        const lng = position.coords.longitude;
-        setUserCoords({ lat, lng });
-        const dist = getDistanceFromLatLonInKm(SHOP_LOCATION.lat, SHOP_LOCATION.lng, lat, lng);
-        setDistanceKm(Number(dist.toFixed(2)));
-        setLocating(false);
-      },
-      (error) => {
-        setLocationError('Please enable location permissions in your browser to verify delivery range.');
-        setLocating(false);
-      },
-      { enableHighAccuracy: true }
-    );
-  };
-
-  const updateQuantity = (rule: PricingRule, delta: number) => {
-    setCart(prevCart => {
-      const existing = prevCart.find(item => item.rule_id === rule.id);
-      const currentQty = existing ? existing.quantity : 0;
-      const newQty = Math.max(0, currentQty + delta);
-
-      if (newQty === 0) {
-        return prevCart.filter(item => item.rule_id !== rule.id);
-      }
-
-      if (existing) {
-        return prevCart.map(item => 
-          item.rule_id === rule.id ? { ...item, quantity: newQty } : item
-        );
-      }
-
-      return [...prevCart, {
+  const addToCart = (rule: PricingRule) => {
+    const existing = cart.findIndex(item => item.rule_id === rule.id);
+    if (existing >= 0) {
+      const updated = [...cart];
+      updated[existing].quantity += 1;
+      setCart(updated);
+    } else {
+      setCart([...cart, {
+        unique_id: Math.random().toString(36).substring(2, 11),
         rule_id: rule.id,
         item_name: rule.item_name,
         price: parseFloat(rule.price),
-        quantity: newQty
-      }];
-    });
+        quantity: 1
+      }]);
+    }
   };
 
-  const getQuantity = (ruleId: number) => {
-    const item = cart.find(i => i.rule_id === ruleId);
-    return item ? item.quantity : 0;
+  const removeFromCart = (unique_id: string) => {
+    setCart(cart.filter(item => item.unique_id !== unique_id));
   };
 
-  const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-  const isOutOfZone = distanceKm !== null && distanceKm > SHOP_LOCATION.maxRadiusKm;
+  const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (distanceKm === null) {
-      setError('Please verify your location before submitting your order.');
-      return;
-    }
-    if (isOutOfZone) {
-      setError(`Delivery failed: You are ${distanceKm}km away. We only deliver within Kitengela (${SHOP_LOCATION.maxRadiusKm}km radius).`);
-      return;
-    }
-    if (!collectionTime) {
-      setError('Please select a collection time.');
-      return;
-    }
-    if (!deliveryAddress) {
-      setError('Please provide a delivery address.');
-      return;
-    }
-    if (cart.length === 0) {
-      setError('Please add at least one item to your order.');
-      return;
-    }
+    if (cart.length === 0) return alert('Please add at least one item.');
     
     setSubmitting(true);
-    setError('');
-
     try {
       await api.post('/customer/orders', {
+        collection_time: pickupTime,
+        delivery_address: address,
         items: cart.map(item => ({
           pricing_rule_id: item.rule_id,
-          quantity: item.quantity
-        })),
-        total_amount: totalAmount,
-        collection_time: collectionTime,
-        delivery_address: deliveryAddress,
-        latitude: userCoords?.lat || null,
-        longitude: userCoords?.lng || null,
-        distance: distanceKm
+          quantity: item.quantity,
+          price: item.price
+        }))
       });
-
-      router.push('/dashboard');
+      
+      alert('Pickup request submitted successfully!');
+      router.push('/customer/dashboard');
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to place order. Please try again.');
+      alert(`Error: ${err.response?.data?.message || 'Failed to submit order'}`);
+    } finally {
       setSubmitting(false);
     }
   };
 
-  const businessName = settings.business_name || 'Fresh Mark';
-
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
-          <p className="text-slate-500 text-sm font-medium">Loading Order Form...</p>
+          <div className="w-12 h-12 border-4 border-indigo-200 border-t-[#1a1c4b] rounded-full animate-spin"></div>
+          <span className="font-bold text-xs text-slate-500 uppercase tracking-widest">Preparing Order Portal...</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 font-sans text-slate-900 pb-20">
+    <div className="w-full font-sans text-slate-800 bg-slate-50 min-h-screen flex flex-col selection:bg-[#1a1c4b] selection:text-white">
       
-      {/* APP-STYLE HEADER */}
-      <header className="sticky top-0 z-50 w-full bg-white border-b border-slate-200 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      {/* =========================================
+          1. HEADER
+      ========================================= */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2">
+            <span className="text-2xl font-black text-[#1a1c4b] tracking-tight">FreshMark<span className="text-[#ffd500]">.</span></span>
+          </Link>
+          <nav className="hidden md:flex items-center gap-8 text-sm font-bold text-slate-600">
+            <Link href="/" className="hover:text-[#1a1c4b] transition-colors">Home</Link>
+            <Link href="/services" className="hover:text-[#1a1c4b] transition-colors">Services</Link>
+            <Link href="/track" className="hover:text-[#1a1c4b] transition-colors">Track Order</Link>
+            <Link href="/customer/dashboard" className="hover:text-[#1a1c4b] transition-colors">Dashboard</Link>
+          </nav>
           <div className="flex items-center gap-3">
-            <Link 
-              href="/dashboard"
-              className="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 transition-colors"
+            <button 
+              type="button" 
+              onClick={() => router.back()} 
+              className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-full text-xs transition-all flex items-center gap-2"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
-            </Link>
-            <span className="font-semibold text-slate-900">New Order</span>
-          </div>
-          
-          <div className="flex items-center">
-            {settings.logo_url ? (
-              <img src={settings.logo_url} alt="Logo" className="h-8 w-auto object-contain" />
-            ) : (
-              <span className="font-bold text-slate-900">{businessName}</span>
-            )}
+              <Icon.ArrowLeft className="w-4 h-4" />
+              Back
+            </button>
           </div>
         </div>
       </header>
 
-      {/* MAIN CONTENT */}
-      <main className="flex-1 max-w-6xl w-full mx-auto pt-8 px-4 sm:px-6">
-        
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold tracking-tight">Schedule Pickup</h1>
-          <p className="text-slate-500 text-sm mt-1">Provide your location details and select the items you need cleaned.</p>
+      {/* =========================================
+          2. ABSTRACT HERO BANNER
+      ========================================= */}
+      <section className="relative bg-[#1a1c4b] pt-20 pb-36 overflow-hidden">
+        <div className="absolute -top-32 -left-32 w-96 h-96 bg-indigo-600/30 rounded-full blur-[100px]"></div>
+        <div className="absolute top-10 -right-20 w-[500px] h-[500px] bg-[#ffd500]/10 rounded-full blur-[120px]"></div>
+        <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(white 2px, transparent 2px)', backgroundSize: '30px 30px' }}></div>
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 text-center">
+          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#ffd500] bg-white/10 px-3.5 py-1.5 rounded-full mb-4 inline-block">Online Booking</span>
+          <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight mb-4">Schedule Your Laundry Pickup</h1>
+          <p className="text-indigo-100/80 max-w-lg mx-auto text-sm font-medium">Select your desired garments below, add your pickup timing, and our team will handle the rest.</p>
         </div>
+      </section>
 
-        {error && (
-          <div className="bg-red-50 text-red-700 p-4 rounded-xl text-sm border border-red-100 font-medium mb-6 flex items-center gap-3">
-            <svg className="w-5 h-5 shrink-0 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmitOrder} className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+      {/* =========================================
+          3. MAIN ORDER INTERFACE
+      ========================================= */}
+      <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 -mt-20 relative z-20 pb-20 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           
-          {/* LEFT SIDE: DETAILS & ITEMS */}
+          {/* Service Menu (Left 2 Columns) */}
           <div className="lg:col-span-2 space-y-6">
+            <h2 className="text-sm font-black text-[#1a1c4b] uppercase tracking-wider flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#ffd500]"></span>
+              Select Items From Catalog
+            </h2>
             
-            {/* Step 1: Logistics */}
-            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm">1</div>
-                <h2 className="text-lg font-semibold">Pickup Logistics</h2>
-              </div>
-              
-              <div className="space-y-6">
-                {/* Location Verifier */}
-                <div className="bg-slate-50 rounded-xl p-5 border border-slate-100">
-                  <div className="flex items-center justify-between mb-3">
-                    <label className="text-sm font-semibold text-slate-700 block">Delivery Zone Verification</label>
-                    <span className="text-[10px] font-bold uppercase tracking-wider bg-blue-100 text-blue-700 px-2.5 py-0.5 rounded">Kitengela Only</span>
-                  </div>
-                  
-                  <button
-                    type="button"
-                    onClick={handleDetectLocation}
-                    disabled={locating}
-                    className={`w-full rounded-xl py-3 px-4 transition-all font-semibold text-sm flex items-center justify-center gap-2 border ${
-                      distanceKm !== null 
-                        ? isOutOfZone 
-                          ? 'bg-red-50 border-red-200 text-red-700' 
-                          : 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                        : 'bg-slate-900 hover:bg-slate-800 text-white border-transparent shadow-sm'
-                    }`}
-                  >
-                    {locating ? (
-                      <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div> Locating...</>
-                    ) : distanceKm !== null ? (
-                      isOutOfZone ? (
-                        <><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg> Outside Delivery Zone ({distanceKm}km away)</>
-                      ) : (
-                        <><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg> Verified within Zone ({distanceKm}km away)</>
-                      )
-                    ) : (
-                      <><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg> Detect My Location</>
-                    )}
-                  </button>
-                  {locationError && <p className="text-red-500 text-xs mt-2 font-medium">{locationError}</p>}
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1.5">Collection Time</label>
-                    <input 
-                      type="datetime-local" 
-                      required
-                      value={collectionTime}
-                      onChange={(e) => setCollectionTime(e.target.value)}
-                      className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1.5">Address / Landmark</label>
-                    <input 
-                      type="text" 
-                      required
-                      placeholder="e.g. Total Station, Jamii Estate"
-                      value={deliveryAddress}
-                      onChange={(e) => setDeliveryAddress(e.target.value)}
-                      className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Step 2: Services & Items */}
-            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm">2</div>
-                <h2 className="text-lg font-semibold">Select Services</h2>
-              </div>
-
-              <div className="space-y-8">
-                {services.map(service => (
-                  <div key={service.id}>
-                    <h3 className="text-sm font-bold text-slate-900 bg-slate-50 py-2 px-3 rounded-md mb-3 border border-slate-100">
-                      {service.name}
-                    </h3>
-                    <div className="space-y-2">
-                      {service.pricing_rules?.map(rule => (
-                        <div key={rule.id} className="flex justify-between items-center py-2 px-1 border-b border-slate-100 last:border-0">
-                          <div>
-                            <p className="font-medium text-slate-800 text-sm">{rule.item_name}</p>
-                            <p className="text-xs font-semibold text-slate-500 mt-0.5">KES {parseFloat(rule.price).toLocaleString()}</p>
-                          </div>
-                          
-                          <div className="flex items-center gap-3 bg-white border border-slate-200 rounded-lg p-1">
-                            <button 
-                              type="button"
-                              onClick={() => updateQuantity(rule, -1)}
-                              className="w-7 h-7 flex items-center justify-center rounded-md bg-slate-50 text-slate-600 hover:bg-slate-200 transition-colors"
-                            >
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 12H4"></path></svg>
-                            </button>
-                            <span className="w-4 text-center font-semibold text-sm text-slate-900">
-                              {getQuantity(rule.id)}
-                            </span>
-                            <button 
-                              type="button"
-                              onClick={() => updateQuantity(rule, 1)}
-                              className="w-7 h-7 flex items-center justify-center rounded-md bg-slate-50 text-slate-600 hover:bg-slate-200 transition-colors"
-                            >
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"></path></svg>
-                            </button>
-                          </div>
-                        </div>
-                      ))}
-                      {(!service.pricing_rules || service.pricing_rules.length === 0) && (
-                        <p className="text-xs text-slate-400 italic px-2">No items available.</p>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-          </div>
-
-          {/* RIGHT SIDE: CART SUMMARY */}
-          <div className="lg:col-span-1 lg:sticky lg:top-24">
-            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col">
-              <h3 className="text-base font-semibold text-slate-900 mb-4 pb-4 border-b border-slate-100">Order Summary</h3>
-              
-              {cart.length === 0 ? (
-                <div className="text-center py-10">
-                  <div className="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-300">
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                  </div>
-                  <p className="text-slate-500 text-sm">Your cart is empty.</p>
-                </div>
-              ) : (
-                <div className="flex-1 flex flex-col">
-                  <div className="divide-y divide-slate-100 max-h-64 overflow-y-auto pr-2 space-y-3 mb-6">
-                    {cart.map(item => (
-                      <div key={item.rule_id} className="pt-3 flex justify-between items-start first:pt-0">
-                        <div>
-                          <p className="font-semibold text-slate-800 text-sm">{item.item_name}</p>
-                          <p className="text-xs text-slate-500 mt-0.5">{item.quantity}x @ KES {item.price.toLocaleString()}</p>
-                        </div>
-                        <span className="font-semibold text-slate-900 text-sm">KES {(item.price * item.quantity).toLocaleString()}</span>
-                      </div>
-                    ))}
-                  </div>
-                  
-                  <div className="mt-auto">
-                    <div className="border-t border-slate-200 pt-4 pb-6 flex justify-between items-center">
-                      <span className="font-medium text-slate-500 text-sm">Total Estimate</span>
-                      <span className="text-xl font-bold text-slate-900 tabular-nums">KES {totalAmount.toLocaleString()}</span>
-                    </div>
-
+            {services.map(service => (
+              <div key={service.id} className="bg-white rounded-[2rem] p-6 sm:p-8 shadow-[0_10px_30px_rgb(0,0,0,0.04)] border border-slate-100">
+                <h3 className="text-lg font-black text-[#1a1c4b] mb-4">{service.name}</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {service.pricing_rules?.map(rule => (
                     <button 
-                      type="submit"
-                      disabled={submitting || isOutOfZone || distanceKm === null}
-                      className={`w-full font-semibold py-3.5 rounded-xl transition-all text-sm flex items-center justify-center gap-2 ${
-                        isOutOfZone || distanceKm === null 
-                          ? 'bg-slate-100 text-slate-400 cursor-not-allowed' 
-                          : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm'
-                      }`}
+                      type="button"
+                      key={rule.id} 
+                      onClick={() => addToCart(rule)} 
+                      className="p-4 text-left border border-slate-100 hover:border-[#1a1c4b] bg-slate-50/50 hover:bg-white rounded-2xl transition-all group shadow-sm flex justify-between items-center"
                     >
-                      {submitting ? (
-                        <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div> Processing...</>
-                      ) : isOutOfZone ? (
-                        'Outside Delivery Zone'
-                      ) : distanceKm === null ? (
-                        'Verify Location First'
-                      ) : (
-                        'Submit Order Request'
-                      )}
+                      <div>
+                        <p className="text-xs font-bold text-slate-800 group-hover:text-[#1a1c4b]">{rule.item_name}</p>
+                        <p className="text-xs text-indigo-600 font-bold mt-1 tabular-nums">KES {parseFloat(rule.price).toLocaleString()}</p>
+                      </div>
+                      <div className="w-8 h-8 rounded-full bg-indigo-50 group-hover:bg-[#1a1c4b] group-hover:text-white text-indigo-600 flex items-center justify-center font-black transition-colors">
+                        +
+                      </div>
                     </button>
-                  </div>
+                  ))}
                 </div>
-              )}
+              </div>
+            ))}
+          </div>
+
+          {/* Cart & Checkout Form (Right Sidebar) */}
+          <div className="w-full">
+            <div className="bg-white rounded-[2rem] p-6 sm:p-8 shadow-[0_10px_40px_rgb(0,0,0,0.06)] border border-slate-100 sticky top-28">
+              <h2 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4 flex items-center gap-2">
+                <Icon.ShoppingBag className="w-4 h-4 text-[#1a1c4b]" />
+                Your Pickup Bag ({cart.reduce((sum, i) => sum + i.quantity, 0)})
+              </h2>
+              
+              <div className="space-y-2 max-h-56 overflow-y-auto mb-6 pr-1">
+                {cart.length === 0 ? (
+                  <p className="text-xs text-slate-400 text-center py-8 font-medium bg-slate-50 rounded-xl border border-dashed border-slate-200">Your bag is currently empty.</p>
+                ) : (
+                  cart.map(item => (
+                    <div key={item.unique_id} className="flex justify-between items-center bg-slate-50 p-3 rounded-xl border border-slate-100">
+                      <div>
+                        <p className="text-xs font-bold text-slate-800">{item.item_name} <span className="text-indigo-600 font-black tabular-nums">x{item.quantity}</span></p>
+                        <p className="text-[11px] text-slate-400 tabular-nums">KES {(item.price * item.quantity).toLocaleString()}</p>
+                      </div>
+                      <button type="button" onClick={() => removeFromCart(item.unique_id)} className="text-slate-400 hover:text-red-600 p-1">
+                        <Icon.X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <form onSubmit={handleSubmitOrder} className="space-y-4 pt-4 border-t border-slate-100">
+                <div className="flex justify-between items-end mb-2">
+                  <span className="text-xs font-black text-slate-400 uppercase tracking-widest">Est. Total</span>
+                  <span className="text-xl font-black text-[#1a1c4b] tabular-nums">KES {subtotal.toLocaleString()}</span>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Preferred Pickup Time</label>
+                  <input 
+                    type="datetime-local" 
+                    required 
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-2 focus:ring-[#1a1c4b]"
+                    value={pickupTime}
+                    onChange={e => setPickupTime(e.target.value)}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Pickup Address / Room</label>
+                  <input 
+                    type="text" 
+                    required
+                    placeholder="e.g. Room 302 or Home Address"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-2 focus:ring-[#1a1c4b]"
+                    value={address}
+                    onChange={e => setAddress(e.target.value)}
+                  />
+                </div>
+
+                <button 
+                  type="submit" 
+                  disabled={submitting || cart.length === 0} 
+                  className="w-full bg-[#ffd500] hover:bg-yellow-400 text-[#1a1c4b] font-black py-4 rounded-xl text-xs uppercase tracking-widest shadow-lg shadow-yellow-400/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-4"
+                >
+                  {submitting && <Icon.Spinner className="w-4 h-4" />}
+                  {submitting ? 'Submitting Order...' : 'Request Pickup Now'}
+                </button>
+              </form>
             </div>
           </div>
 
-        </form>
+        </div>
       </main>
 
-    </div>
-  );
-}
-
-export default function NewOrderPage() {
-  return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
-          <p className="text-slate-500 text-sm font-medium">Loading Order Form...</p>
+      {/* =========================================
+          4. FOOTER
+      ========================================= */}
+      <footer className="bg-[#1a1c4b] text-white pt-16 pb-12 mt-auto">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-4 gap-12 pb-12 border-b border-white/10">
+          <div>
+            <h3 className="text-xl font-black mb-4">FreshMark<span className="text-[#ffd500]">.</span></h3>
+            <p className="text-slate-400 text-xs leading-relaxed">
+              Professional dry cleaning and laundry services delivered with unmatched convenience across Kitengela and surrounding regions.
+            </p>
+          </div>
+          <div>
+            <h4 className="text-xs font-black uppercase tracking-widest text-[#ffd500] mb-4">Quick Links</h4>
+            <ul className="space-y-2.5 text-xs font-medium text-slate-300">
+              <li><Link href="/" className="hover:text-white transition-colors">Home Page</Link></li>
+              <li><Link href="/services" className="hover:text-white transition-colors">Our Services</Link></li>
+              <li><Link href="/track" className="hover:text-white transition-colors">Track Order</Link></li>
+              <li><Link href="/contact" className="hover:text-white transition-colors">Contact Us</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="text-xs font-black uppercase tracking-widest text-[#ffd500] mb-4">Contact Info</h4>
+            <p className="text-slate-300 text-xs mb-2">Kitengela Town, Kajiado, Kenya</p>
+            <p className="text-slate-300 text-xs mb-2">{settings.contact_phone || '+254 700 000 000'}</p>
+            <p className="text-slate-300 text-xs">{settings.contact_email || 'info@freshmark.co.ke'}</p>
+          </div>
+          <div>
+            <h4 className="text-xs font-black uppercase tracking-widest text-[#ffd500] mb-4">Client Hub</h4>
+            <p className="text-slate-400 text-xs mb-4">Manage your profile, active laundry bags, and loyalty credits securely.</p>
+            <Link href="/customer/dashboard" className="inline-block bg-[#ffd500] hover:bg-[#e6c000] text-[#1a1c4b] font-bold px-5 py-2.5 rounded-full text-xs transition-all shadow-md">
+              Go to Dashboard
+            </Link>
+          </div>
         </div>
-      </div>
-    }>
-      <NewOrderContent />
-    </Suspense>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-400">
+          <p>&copy; {new Date().getFullYear()} FreshMark Dry Cleaners. All rights reserved.</p>
+          <div className="flex gap-6 mt-4 sm:mt-0">
+            <span className="hover:text-white transition-colors cursor-pointer">Privacy Policy</span>
+            <span className="hover:text-white transition-colors cursor-pointer">Terms of Service</span>
+          </div>
+        </div>
+      </footer>
+
+    </div>
   );
 }

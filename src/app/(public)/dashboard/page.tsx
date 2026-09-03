@@ -107,6 +107,15 @@ const Icon = {
       <polyline points="12 6 12 12 16 14" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
+  FileText: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" strokeLinecap="round" strokeLinejoin="round" />
+      <polyline points="14 2 14 8 20 8" strokeLinecap="round" strokeLinejoin="round" />
+      <line x1="16" y1="13" x2="8" y2="13" strokeLinecap="round" strokeLinejoin="round" />
+      <line x1="16" y1="17" x2="8" y2="17" strokeLinecap="round" strokeLinejoin="round" />
+      <polyline points="10 9 9 9 8 9" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
   Spinner: (p: { className?: string }) => (
     <svg className={`animate-spin ${p.className}`} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
@@ -332,33 +341,33 @@ export default function CustomerDashboardPage() {
         {/* =========================================
             1. INTELLIGENT WELCOME HEADER
         ========================================= */}
-        <div className="bg-white border border-slate-200 rounded-md p-6 sm:p-8 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div className="bg-white border border-slate-200 rounded-md p-6 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div>
             <h1 className="text-xl sm:text-2xl font-semibold text-[#1A1C4B] tracking-tight mb-1">
               {greeting}, {customer?.name?.split(' ')[0]}
             </h1>
-            <p className="text-sm text-slate-500 font-medium">
+            <p className="text-sm text-slate-500 font-medium mt-1">
               You currently have <span className="text-[#f97316] font-semibold">{activeOrders.length} active orders</span> in progress and <span className="font-semibold text-[#1A1C4B]">{Number(customer?.loyalty_balance || 0).toLocaleString()} loyalty points</span> available.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
             {isVerified ? (
-              <button onClick={() => router.push('/dashboard/new')} className="flex-1 md:flex-none bg-[#f97316] hover:bg-[#ea580c] text-white font-semibold py-2.5 px-6 rounded-sm text-sm transition-colors shadow-sm flex items-center justify-center gap-2">
+              <button onClick={() => router.push('/dashboard/new')} className="flex-1 md:flex-none bg-[#f97316] hover:bg-[#ea580c] text-white font-semibold py-2 px-5 rounded-sm text-sm transition-colors shadow-sm flex items-center justify-center gap-2">
                 <Icon.Plus className="w-4 h-4" />
                 Request Pickup
               </button>
             ) : (
-              <button onClick={() => setShowVerificationModal(true)} className="flex-1 md:flex-none bg-amber-50 border border-amber-200 text-amber-700 font-semibold py-2.5 px-6 rounded-sm text-sm flex items-center justify-center gap-2">
+              <button onClick={() => setShowVerificationModal(true)} className="flex-1 md:flex-none bg-amber-50 border border-amber-200 text-amber-700 font-semibold py-2 px-5 rounded-sm text-sm flex items-center justify-center gap-2">
                 <Icon.AlertCircle className="w-4 h-4" />
                 Verify Email
               </button>
             )}
             
             <div className="flex items-center gap-2">
-              <button onClick={() => setShowSettings(true)} className="p-2.5 rounded-sm border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors" title="Profile Settings">
+              <button onClick={() => setShowSettings(true)} className="p-2 rounded-sm border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors" title="Profile Settings">
                 <Icon.Settings className="w-4 h-4" />
               </button>
-              <button onClick={handleLogout} className="p-2.5 rounded-sm border border-slate-200 text-slate-600 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors" title="Sign out">
+              <button onClick={handleLogout} className="p-2 rounded-sm border border-slate-200 text-slate-600 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors" title="Sign out">
                 <Icon.LogOut className="w-4 h-4" />
               </button>
             </div>
@@ -366,22 +375,34 @@ export default function CustomerDashboardPage() {
         </div>
 
         {/* =========================================
-            2. DOWNLOADS & QUICK ACTIONS (Admin Uploads)
+            2. DOWNLOADS SECTION (Company Resources)
         ========================================= */}
         {(settings.company_profile_url || settings.rates_document_url) && (
-          <div className="flex flex-wrap items-center gap-3">
-            {settings.company_profile_url && (
-              <a href={settings.company_profile_url} target="_blank" rel="noreferrer" className="bg-white border border-slate-200 hover:border-[#1A1C4B] text-slate-700 hover:text-[#1A1C4B] font-semibold py-2 px-4 rounded-sm text-xs transition-colors flex items-center gap-2 shadow-sm">
-                <Icon.Download className="w-4 h-4" />
-                Company Profile
-              </a>
-            )}
-            {settings.rates_document_url && (
-              <a href={settings.rates_document_url} target="_blank" rel="noreferrer" className="bg-white border border-slate-200 hover:border-[#1A1C4B] text-slate-700 hover:text-[#1A1C4B] font-semibold py-2 px-4 rounded-sm text-xs transition-colors flex items-center gap-2 shadow-sm">
-                <Icon.Download className="w-4 h-4" />
-                Pricing Rates
-              </a>
-            )}
+          <div className="bg-white border border-slate-200 rounded-md p-5 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-sm bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 shrink-0">
+                <Icon.FileText className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-sm font-semibold text-[#1A1C4B]">Company Documents</h2>
+                <p className="text-xs text-slate-500 font-medium">View or download our latest pricing and company profile.</p>
+              </div>
+            </div>
+            
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              {settings.company_profile_url && (
+                <a href={settings.company_profile_url} target="_blank" rel="noreferrer" className="flex-1 sm:flex-none bg-white border border-slate-200 hover:border-[#1A1C4B] hover:bg-slate-50 text-slate-700 font-semibold py-2 px-4 rounded-sm text-xs transition-colors flex items-center justify-center gap-2">
+                  <Icon.Download className="w-3.5 h-3.5" />
+                  Profile
+                </a>
+              )}
+              {settings.rates_document_url && (
+                <a href={settings.rates_document_url} target="_blank" rel="noreferrer" className="flex-1 sm:flex-none bg-white border border-slate-200 hover:border-[#1A1C4B] hover:bg-slate-50 text-slate-700 font-semibold py-2 px-4 rounded-sm text-xs transition-colors flex items-center justify-center gap-2">
+                  <Icon.Download className="w-3.5 h-3.5" />
+                  Rates
+                </a>
+              )}
+            </div>
           </div>
         )}
 
@@ -394,7 +415,7 @@ export default function CustomerDashboardPage() {
           <div className="lg:col-span-1 flex flex-col gap-6">
             <div className="bg-white rounded-md p-6 shadow-sm border border-slate-200 flex flex-col justify-between h-full">
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-8 h-8 rounded-sm bg-indigo-50 text-[#1A1C4B] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-sm bg-slate-50 border border-slate-100 text-[#1A1C4B] flex items-center justify-center">
                   <Icon.ShoppingBag className="w-4 h-4" />
                 </div>
                 <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Orders</span>
@@ -404,7 +425,7 @@ export default function CustomerDashboardPage() {
 
             <div className="bg-white rounded-md p-6 shadow-sm border border-slate-200 flex flex-col justify-between h-full">
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-8 h-8 rounded-sm bg-orange-50 text-[#f97316] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-sm bg-orange-50 border border-orange-100 text-[#f97316] flex items-center justify-center">
                   <Icon.Award className="w-4 h-4" />
                 </div>
                 <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Loyalty Points</span>
@@ -415,31 +436,27 @@ export default function CustomerDashboardPage() {
             </div>
           </div>
 
-          {/* Referral Card Column */}
-          <div className="lg:col-span-2 bg-[#1A1C4B] rounded-md p-6 sm:p-8 shadow-sm border border-[#1A1C4B] text-white flex flex-col justify-center relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
+          {/* Referral Card Column (Minimalist Redesign) */}
+          <div className="lg:col-span-2 bg-white rounded-md p-6 sm:p-8 shadow-sm border border-slate-200 flex flex-col justify-center">
+            <div className="flex items-center gap-2 mb-3 text-[#f97316]">
+              <Icon.Share2 className="w-4 h-4" />
+              <h2 className="text-xs font-semibold uppercase tracking-wider">Referral Program</h2>
+            </div>
+            <h3 className="text-xl sm:text-2xl font-semibold text-[#1A1C4B] mb-2">Share the FreshMark Experience</h3>
+            <p className="text-slate-500 text-sm mb-6 max-w-md font-medium leading-relaxed">
+              Invite friends to use FreshMark. When they sign up and place their first order using your code, you'll instantly earn bonus loyalty points to use on your next wash.
+            </p>
             
-            <div className="relative z-10">
-              <div className="flex items-center gap-2 mb-3 text-[#f97316]">
-                <Icon.Share2 className="w-5 h-5" />
-                <h2 className="text-sm font-semibold uppercase tracking-wider">Referral Program</h2>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+              <div className="bg-slate-50 border border-slate-200 rounded-sm px-4 py-2 flex items-center justify-between min-w-[200px]">
+                <span className="text-lg font-semibold tracking-widest font-mono text-[#1A1C4B]">{customer?.referral_code || '------'}</span>
               </div>
-              <h3 className="text-xl sm:text-2xl font-semibold mb-2">Share the FreshMark Experience</h3>
-              <p className="text-indigo-200 text-sm mb-6 max-w-md font-medium leading-relaxed">
-                Invite friends to use FreshMark. When they sign up and place their first order using your code, you'll instantly earn bonus loyalty points to use on your next wash.
-              </p>
-              
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-                <div className="bg-white/10 border border-white/20 rounded-sm px-4 py-2.5 flex items-center justify-between min-w-[200px]">
-                  <span className="text-lg font-semibold tracking-widest font-mono">{customer?.referral_code || '------'}</span>
-                </div>
-                <button 
-                  onClick={copyReferral} 
-                  className="bg-[#f97316] hover:bg-[#ea580c] text-white font-semibold py-2.5 px-6 rounded-sm text-sm transition-colors shadow-sm"
-                >
-                  {copied ? 'Code Copied!' : 'Copy Code'}
-                </button>
-              </div>
+              <button 
+                onClick={copyReferral} 
+                className="bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold py-2 px-6 rounded-sm text-sm transition-colors shadow-sm"
+              >
+                {copied ? 'Code Copied!' : 'Copy Code'}
+              </button>
             </div>
           </div>
         </div>
@@ -450,18 +467,20 @@ export default function CustomerDashboardPage() {
         <div className="bg-white rounded-md shadow-sm border border-slate-200 overflow-hidden">
           <div className="p-6 border-b border-slate-100 flex items-center justify-between">
             <h2 className="text-base font-semibold text-[#1A1C4B] tracking-tight flex items-center gap-2">
-              <Icon.Clock className="w-5 h-5 text-slate-400" />
+              <Icon.Clock className="w-4 h-4 text-slate-400" />
               Active Orders
             </h2>
-            <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-sm">{activeOrders.length} Active</span>
+            <span className="text-[10px] font-semibold bg-slate-100 border border-slate-200 text-slate-600 px-2.5 py-1 rounded-sm uppercase tracking-wider">
+              {activeOrders.length} Active
+            </span>
           </div>
 
           {activeOrders.length === 0 ? (
             <div className="text-center py-12 px-4">
-              <div className="w-12 h-12 bg-slate-50 text-slate-300 rounded-full flex items-center justify-center mx-auto mb-3">
-                <Icon.ShoppingBag className="w-6 h-6" />
+              <div className="w-12 h-12 bg-slate-50 border border-slate-100 text-slate-400 rounded-sm flex items-center justify-center mx-auto mb-3">
+                <Icon.ShoppingBag className="w-5 h-5" />
               </div>
-              <p className="text-sm font-semibold text-slate-600">No active orders right now.</p>
+              <p className="text-sm font-semibold text-slate-700">No active orders right now.</p>
               <p className="text-xs text-slate-500 mt-1 font-medium">When you schedule or drop off laundry, progress appears here.</p>
             </div>
           ) : (
@@ -485,7 +504,7 @@ export default function CustomerDashboardPage() {
                   </div>
 
                   {/* Minimalist Progress Tracker */}
-                  <div className="bg-white border border-slate-200 p-5 rounded-sm">
+                  <div className="bg-slate-50 border border-slate-200 p-5 rounded-sm">
                     <div className="flex justify-between mb-2 relative z-10 px-1">
                       {['Received', 'Washing', 'Drying', 'Ready'].map((step, idx) => {
                         let stepIndex = idx;
@@ -493,13 +512,13 @@ export default function CustomerDashboardPage() {
                         const isActive = getProgressStep(order.status) >= stepIndex;
                         return (
                           <div key={step} className="flex flex-col items-center">
-                            <div className={`w-3 h-3 rounded-full mb-1.5 border-2 transition-all bg-white ${isActive ? 'border-[#f97316]' : 'border-slate-300'}`}></div>
-                            <span className={`text-[10px] font-semibold uppercase tracking-wider ${isActive ? 'text-[#1A1C4B]' : 'text-slate-400'}`}>{step}</span>
+                            <div className={`w-2.5 h-2.5 rounded-full mb-1.5 border-2 transition-all bg-white ${isActive ? 'border-[#f97316]' : 'border-slate-300'}`}></div>
+                            <span className={`text-[9px] font-semibold uppercase tracking-wider ${isActive ? 'text-[#1A1C4B]' : 'text-slate-400'}`}>{step}</span>
                           </div>
                         );
                       })}
                     </div>
-                    <div className="relative h-1 bg-slate-200 rounded-full mx-3 -mt-6 z-0">
+                    <div className="relative h-1 bg-slate-200 rounded-full mx-3 -mt-[22px] z-0">
                       <div 
                         className="absolute top-0 left-0 h-full bg-[#f97316] rounded-full transition-all duration-500"
                         style={{ width: `${Math.min(100, (getProgressStep(order.status) / 4) * 100)}%` }}
@@ -508,13 +527,13 @@ export default function CustomerDashboardPage() {
                   </div>
 
                   {order.status.includes('ready') && (
-                    <div className="mt-4 p-4 border border-dashed border-emerald-200 bg-emerald-50 rounded-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-                      <div className="flex items-center gap-2 text-emerald-700">
-                        <Icon.Check className="w-5 h-5" />
+                    <div className="mt-4 p-4 border border-emerald-200 bg-emerald-50 rounded-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+                      <div className="flex items-center gap-2 text-emerald-800">
+                        <Icon.Check className="w-4 h-4" />
                         <p className="text-xs font-semibold uppercase tracking-wider">Show Barcode at Counter to Collect</p>
                       </div>
                       <div className="bg-white p-2 rounded-sm border border-emerald-100 shrink-0">
-                        <Barcode value={order.tracking_barcode} width={1.5} height={40} fontSize={10} displayValue={true} background="#ffffff" />
+                        <Barcode value={order.tracking_barcode} width={1.2} height={35} fontSize={10} displayValue={true} background="#ffffff" />
                       </div>
                     </div>
                   )}
@@ -532,14 +551,14 @@ export default function CustomerDashboardPage() {
             <h2 className="text-sm font-semibold text-[#1A1C4B] tracking-tight border-b border-slate-100 pb-4">Past Orders</h2>
             <div className="space-y-2 max-h-64 overflow-y-auto custom-scrollbar pr-2">
               {completedOrders.map(order => (
-                <div key={order.id} className="flex justify-between items-center p-3 rounded-sm bg-slate-50 border border-slate-100 hover:border-slate-200 transition-colors">
+                <div key={order.id} className="flex justify-between items-center p-3 rounded-sm bg-slate-50 border border-slate-200 hover:border-slate-300 transition-colors">
                   <div>
                     <p className="font-semibold text-xs text-[#1A1C4B]">{order.order_number}</p>
                     <p className="text-[11px] text-slate-500 mt-0.5">{new Date(order.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                   </div>
-                  <div className="text-right">
+                  <div className="text-right flex flex-col items-end">
                     <p className="font-semibold text-xs text-[#1A1C4B] tabular-nums mb-1">KES {Number(order.total_amount).toLocaleString()}</p>
-                    <span className="text-[9px] font-semibold text-emerald-700 bg-emerald-100/50 px-2 py-0.5 rounded-sm uppercase tracking-wider">Delivered</span>
+                    <span className="text-[9px] font-semibold text-emerald-700 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-sm uppercase tracking-wider">Delivered</span>
                   </div>
                 </div>
               ))}
@@ -556,20 +575,20 @@ export default function CustomerDashboardPage() {
       {/* Verification Modal */}
       {showVerificationModal && !showWelcomeVerified && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in">
-          <div className="bg-white rounded-md max-w-md w-full p-6 sm:p-8 shadow-lg border border-slate-200 text-center">
-            <div className="w-12 h-12 bg-amber-50 text-amber-600 border border-amber-200 rounded-full flex items-center justify-center mx-auto mb-4">
+          <div className="bg-white rounded-md max-w-sm w-full p-6 sm:p-8 shadow-sm border border-slate-200 text-center">
+            <div className="w-10 h-10 bg-slate-50 text-slate-600 border border-slate-200 rounded-sm flex items-center justify-center mx-auto mb-4">
               <Icon.Mail className="w-5 h-5" />
             </div>
-            <h2 className="text-lg font-semibold text-[#1A1C4B] mb-2">Verify Your Email</h2>
+            <h2 className="text-base font-semibold text-[#1A1C4B] mb-2">Verify Your Email</h2>
             <p className="text-xs text-slate-500 mb-6 font-medium leading-relaxed">
               Your account is active, but please verify your email (<strong className="text-slate-800">{customer?.email}</strong>) to schedule pickups online.
             </p>
             {resendMsg && (
-              <div className="mb-4 bg-indigo-50 text-indigo-700 p-3 rounded-sm text-xs font-semibold border border-indigo-100">
+              <div className="mb-4 bg-slate-50 text-slate-700 p-3 rounded-sm text-xs font-semibold border border-slate-200">
                 {resendMsg}
               </div>
             )}
-            <div className="space-y-3">
+            <div className="space-y-2">
               <button
                 type="button"
                 onClick={handleResendVerification}
@@ -596,11 +615,11 @@ export default function CustomerDashboardPage() {
       {/* Verified Welcome Modal */}
       {showWelcomeVerified && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in">
-          <div className="bg-white rounded-md max-w-md w-full p-6 sm:p-8 shadow-lg border border-slate-200 text-center">
-            <div className="w-12 h-12 bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Icon.Check className="w-6 h-6" />
+          <div className="bg-white rounded-md max-w-sm w-full p-6 sm:p-8 shadow-sm border border-slate-200 text-center">
+            <div className="w-10 h-10 bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-sm flex items-center justify-center mx-auto mb-4">
+              <Icon.Check className="w-5 h-5" />
             </div>
-            <h2 className="text-lg font-semibold text-[#1A1C4B] mb-2">Email Verified</h2>
+            <h2 className="text-base font-semibold text-[#1A1C4B] mb-2">Email Verified</h2>
             <p className="text-xs text-slate-500 mb-6 font-medium leading-relaxed">
               Welcome aboard, {customer?.name}! Your email is confirmed. You now have full access to schedule pickups and track laundry.
             </p>
@@ -614,33 +633,37 @@ export default function CustomerDashboardPage() {
         </div>
       )}
 
-      {/* First-Time User Interactive Tutorial Modal */}
+      {/* Professional Minimal Interactive Tutorial Modal */}
       {showTutorial && !showVerificationModal && !showWelcomeVerified && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4 animate-in fade-in">
-          <div className="bg-white rounded-md max-w-sm w-full p-6 shadow-lg border border-slate-200 text-center flex flex-col items-center">
+          <div className="bg-white rounded-md max-w-sm w-full p-8 shadow-lg border border-slate-200 text-center flex flex-col items-center">
             
-            <span className="text-[9px] font-semibold uppercase tracking-widest text-[#f97316] bg-orange-50 border border-orange-100 px-2.5 py-1 rounded-sm mb-5">
+            <div className="w-10 h-10 bg-slate-50 border border-slate-200 rounded-sm flex items-center justify-center mb-5 text-[#1A1C4B]">
+              <Icon.Award className="w-5 h-5" />
+            </div>
+
+            <span className="text-[9px] font-semibold uppercase tracking-widest text-slate-500 bg-slate-100 px-2 py-0.5 rounded-sm mb-3">
               {tutorialSlides[tutorialStep].badge}
             </span>
 
-            <h3 className="text-lg font-semibold text-[#1A1C4B] mb-2 tracking-tight">{tutorialSlides[tutorialStep].title}</h3>
-            <p className="text-xs text-slate-500 leading-relaxed mb-6 font-medium">
+            <h3 className="text-base font-semibold text-[#1A1C4B] mb-2 tracking-tight">{tutorialSlides[tutorialStep].title}</h3>
+            <p className="text-xs text-slate-500 leading-relaxed mb-8 font-medium">
               {tutorialSlides[tutorialStep].desc}
             </p>
 
-            <div className="flex gap-2 mb-6">
+            <div className="flex gap-1.5 mb-8">
               {tutorialSlides.map((_, i) => (
-                <div key={i} className={`h-1.5 rounded-sm transition-all ${i === tutorialStep ? 'bg-[#1A1C4B] w-6' : 'bg-slate-200 w-2'}`} />
+                <div key={i} className={`h-1 rounded-sm transition-all ${i === tutorialStep ? 'bg-[#1A1C4B] w-5' : 'bg-slate-200 w-2'}`} />
               ))}
             </div>
 
             <div className="w-full flex gap-3">
-              <button onClick={completeTutorial} className="flex-1 py-2.5 text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors">
+              <button onClick={completeTutorial} className="flex-1 py-2 text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors border border-transparent">
                 Skip
               </button>
               <button 
                 onClick={() => tutorialStep < tutorialSlides.length - 1 ? setTutorialStep(prev => prev + 1) : completeTutorial()}
-                className="flex-[2] bg-[#f97316] hover:bg-[#ea580c] text-white font-semibold py-2.5 rounded-sm text-xs transition-colors shadow-sm"
+                className="flex-[2] bg-[#1A1C4B] hover:bg-[#25286a] text-white font-semibold py-2 rounded-sm text-xs transition-colors shadow-sm"
               >
                 {tutorialStep < tutorialSlides.length - 1 ? 'Next Step' : 'Get Started'}
               </button>

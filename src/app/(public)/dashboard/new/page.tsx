@@ -24,6 +24,25 @@ interface CartItem {
   quantity: number;
 }
 
+// --- Store Configuration for Geofencing ---
+const STORE_LAT = -1.5818; // Default Kitengela Latitude
+const STORE_LNG = 36.9614; // Default Kitengela Longitude
+const MAX_RADIUS_KM = 15;  // Maximum pickup radius in kilometers
+
+// --- Distance Calculation (Haversine Formula) ---
+const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+  const R = 6371; // Earth's radius in kilometers
+  const dLat = (lat2 - lat1) * (Math.PI / 180);
+  const dLon = (lon2 - lon1) * (Math.PI / 180);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+};
+
+// --- Uniform Line-Icon Set ---
 const Icon = {
   ArrowLeft: (p: { className?: string }) => (
     <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -47,6 +66,19 @@ const Icon = {
       <circle cx="12" cy="10" r="3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
+  CheckCircle: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M22 11.08V12a10 10 0 11-5.93-9.14" strokeLinecap="round" strokeLinejoin="round" />
+      <polyline points="22 4 12 14.01 9 11.01" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  AlertTriangle: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" strokeLinecap="round" strokeLinejoin="round" />
+      <line x1="12" y1="9" x2="12" y2="13" strokeLinecap="round" strokeLinejoin="round" />
+      <line x1="12" y1="17" x2="12.01" y2="17" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
   Spinner: (p: { className?: string }) => (
     <svg className={`animate-spin ${p.className}`} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
@@ -67,7 +99,13 @@ export default function NewOnlineOrderPage() {
   const [address, setAddress] = useState('');
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
+  
+  // Geofencing & UI States
+  const [isWithinZone, setIsWithinZone] = useState<boolean | null>(null);
   const [locationStatus, setLocationStatus] = useState('Detecting location...');
+  const [showOutOfZoneModal, setShowOutOfZoneModal] = useState(false);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [orderError, setOrderError] = useState('');
 
   useEffect(() => {
     const token = localStorage.getItem('customer_token') || localStorage.getItem('auth_token');
@@ -77,21 +115,36 @@ export default function NewOnlineOrderPage() {
     }
     api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
 
-    // Grab user coordinates for backend geofencing validation
+    // Verify user coordinates and geofence radius
     if ('geolocation' in navigator) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
-          setLatitude(position.coords.latitude);
-          setLongitude(position.coords.longitude);
-          setLocationStatus('Location verified within service zone.');
+          const userLat = position.coords.latitude;
+          const userLng = position.coords.longitude;
+          
+          setLatitude(userLat);
+          setLongitude(userLng);
+          
+          const distance = calculateDistance(STORE_LAT, STORE_LNG, userLat, userLng);
+          
+          if (distance <= MAX_RADIUS_KM) {
+            setIsWithinZone(true);
+            setLocationStatus('Location verified within service zone.');
+          } else {
+            setIsWithinZone(false);
+            setLocationStatus(`You are outside our ${MAX_RADIUS_KM}km pickup radius.`);
+            setShowOutOfZoneModal(true);
+          }
         },
         (error) => {
           console.warn('Geolocation error:', error.message);
+          setIsWithinZone(false);
           setLocationStatus('Please enable location access to verify service radius.');
         },
         { enableHighAccuracy: true, timeout: 10000 }
       );
     } else {
+      setIsWithinZone(false);
       setLocationStatus('Geolocation is not supported by your browser.');
     }
 
@@ -134,9 +187,12 @@ export default function NewOnlineOrderPage() {
 
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (cart.length === 0) return alert('Please add at least one item.');
-    if (latitude === null || longitude === null) {
-      return alert('Location coordinates are required to verify that you are within our pickup radius. Please allow location access.');
+    setOrderError('');
+    
+    if (cart.length === 0) return setOrderError('Please add at least one item to your bag.');
+    if (latitude === null || longitude === null || !isWithinZone) {
+      setShowOutOfZoneModal(true);
+      return;
     }
     
     setSubmitting(true);
@@ -153,11 +209,10 @@ export default function NewOnlineOrderPage() {
         }))
       });
       
-      alert('Pickup request submitted successfully!');
-      router.push('/dashboard');
+      setShowSuccessModal(true);
     } catch (err: any) {
-      const errorMsg = err.response?.data?.message || JSON.stringify(err.response?.data?.errors) || 'Failed to submit order';
-      alert(`Error: ${errorMsg}`);
+      const errorMsg = err.response?.data?.message || 'Failed to submit order. Please try again.';
+      setOrderError(errorMsg);
     } finally {
       setSubmitting(false);
     }
@@ -203,7 +258,11 @@ export default function NewOnlineOrderPage() {
         </div>
 
         {/* Location Status Pill */}
-        <div className={`p-3 rounded-sm border text-xs font-semibold flex items-center gap-2 ${latitude !== null ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>
+        <div className={`p-3 rounded-sm border text-xs font-semibold flex items-center gap-2 transition-colors ${
+          isWithinZone === true ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 
+          isWithinZone === false ? 'bg-rose-50 text-rose-800 border-rose-200' : 
+          'bg-amber-50 text-amber-800 border-amber-200'
+        }`}>
           <Icon.MapPin className="w-4 h-4 shrink-0" />
           <span>{locationStatus}</span>
         </div>
@@ -281,6 +340,12 @@ export default function NewOnlineOrderPage() {
                   <span className="text-lg font-semibold text-[#1A1C4B] tabular-nums">KES {subtotal.toLocaleString()}</span>
                 </div>
 
+                {orderError && (
+                  <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold p-3 rounded-sm">
+                    {orderError}
+                  </div>
+                )}
+
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Pickup Time</label>
                   <input 
@@ -306,18 +371,73 @@ export default function NewOnlineOrderPage() {
 
                 <button 
                   type="submit" 
-                  disabled={submitting || cart.length === 0 || latitude === null} 
+                  disabled={submitting || cart.length === 0 || isWithinZone === false} 
                   className="w-full bg-[#f97316] hover:bg-[#ea580c] text-white font-semibold py-3 rounded-sm text-sm transition-colors shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
                 >
                   {submitting && <Icon.Spinner className="w-4 h-4" />}
                   {submitting ? 'Submitting...' : 'Request Pickup'}
                 </button>
+                
+                {isWithinZone === false && (
+                  <p className="text-[10px] text-center text-rose-600 font-semibold mt-2">
+                    Orders disabled: Outside delivery radius.
+                  </p>
+                )}
               </form>
             </div>
           </div>
 
         </div>
       </main>
+
+      {/* =========================================
+          3. PROFESSIONAL MODALS
+      ========================================= */}
+
+      {/* Out of Zone Modal */}
+      {showOutOfZoneModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in">
+          <div className="bg-white rounded-md max-w-sm w-full p-6 sm:p-8 shadow-lg border border-slate-200 text-center">
+            <div className="w-12 h-12 bg-rose-50 text-rose-600 border border-rose-200 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Icon.AlertTriangle className="w-6 h-6" />
+            </div>
+            <h2 className="text-lg font-semibold text-[#1A1C4B] mb-2">Outside Service Area</h2>
+            <p className="text-xs text-slate-500 mb-6 font-medium leading-relaxed">
+              We currently only offer pickup and delivery services within a <strong>{MAX_RADIUS_KM}km radius</strong> of Kitengela Town. Your current location is outside this zone. You are still welcome to drop off your garments at our store!
+            </p>
+            <div className="space-y-2">
+              <button
+                onClick={() => setShowOutOfZoneModal(false)}
+                className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 rounded-sm text-xs uppercase tracking-wider transition-colors"
+              >
+                Okay, Understood
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Success Modal */}
+      {showSuccessModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in">
+          <div className="bg-white rounded-md max-w-sm w-full p-6 sm:p-8 shadow-lg border border-slate-200 text-center">
+            <div className="w-12 h-12 bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Icon.CheckCircle className="w-6 h-6" />
+            </div>
+            <h2 className="text-lg font-semibold text-[#1A1C4B] mb-2">Pickup Requested!</h2>
+            <p className="text-xs text-slate-500 mb-6 font-medium leading-relaxed">
+              Your order has been placed successfully. Our dispatch team will collect your items from your specified location shortly.
+            </p>
+            <button
+              onClick={() => router.push('/dashboard')}
+              className="w-full bg-[#1A1C4B] hover:bg-[#25286a] text-white font-semibold py-2.5 rounded-sm text-xs uppercase tracking-wider shadow-sm transition-colors"
+            >
+              Track My Order
+            </button>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }

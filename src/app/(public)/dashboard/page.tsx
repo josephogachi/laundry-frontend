@@ -375,36 +375,40 @@ export default function CustomerDashboardPage() {
         </div>
 
         {/* =========================================
+           {/* =========================================
             2. DOWNLOADS SECTION (Company Resources)
         ========================================= */}
-        {(settings.company_profile_url || settings.rates_document_url) && (
-          <div className="bg-white border border-slate-200 rounded-md p-5 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-sm bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 shrink-0">
-                <Icon.FileText className="w-5 h-5" />
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold text-[#1A1C4B]">Company Documents</h2>
-                <p className="text-xs text-slate-500 font-medium">View or download our latest pricing and company profile.</p>
-              </div>
+        <div className="bg-white border border-slate-200 rounded-md p-5 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-sm bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 shrink-0">
+              <Icon.FileText className="w-5 h-5" />
             </div>
-            
-            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-              {settings.company_profile_url && (
-                <a href={settings.company_profile_url} target="_blank" rel="noreferrer" className="flex-1 sm:flex-none bg-white border border-slate-200 hover:border-[#1A1C4B] hover:bg-slate-50 text-slate-700 font-semibold py-2 px-4 rounded-sm text-xs transition-colors flex items-center justify-center gap-2">
-                  <Icon.Download className="w-3.5 h-3.5" />
-                  Profile
-                </a>
-              )}
-              {settings.rates_document_url && (
-                <a href={settings.rates_document_url} target="_blank" rel="noreferrer" className="flex-1 sm:flex-none bg-white border border-slate-200 hover:border-[#1A1C4B] hover:bg-slate-50 text-slate-700 font-semibold py-2 px-4 rounded-sm text-xs transition-colors flex items-center justify-center gap-2">
-                  <Icon.Download className="w-3.5 h-3.5" />
-                  Rates
-                </a>
-              )}
+            <div>
+              <h2 className="text-sm font-semibold text-[#1A1C4B]">Company Documents</h2>
+              <p className="text-xs text-slate-500 font-medium">View or download our latest pricing and company profile.</p>
             </div>
           </div>
-        )}
+          
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            {settings.company_profile_url ? (
+              <a href={settings.company_profile_url} target="_blank" rel="noreferrer" className="flex-1 sm:flex-none bg-white border border-slate-200 hover:border-[#1A1C4B] hover:bg-slate-50 text-slate-700 font-semibold py-2 px-4 rounded-sm text-xs transition-colors flex items-center justify-center gap-2">
+                <Icon.Download className="w-3.5 h-3.5" />
+                Profile
+              </a>
+            ) : (
+              <span className="text-[10px] text-slate-400 italic px-2">Profile pending</span>
+            )}
+
+            {settings.rates_document_url ? (
+              <a href={settings.rates_document_url} target="_blank" rel="noreferrer" className="flex-1 sm:flex-none bg-white border border-slate-200 hover:border-[#1A1C4B] hover:bg-slate-50 text-slate-700 font-semibold py-2 px-4 rounded-sm text-xs transition-colors flex items-center justify-center gap-2">
+                <Icon.Download className="w-3.5 h-3.5" />
+                Rates
+              </a>
+            ) : (
+              <span className="text-[10px] text-slate-400 italic px-2">Rates pending</span>
+            )}
+          </div>
+        </div>
 
         {/* =========================================
             3. METRICS & REFERRAL PROGRAM

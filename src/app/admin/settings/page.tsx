@@ -478,24 +478,48 @@ export default function AdminSettingsPage() {
               </div>
             )}
 
-            {/* 6. DOCUMENTS */}
+            {/* 6. DOCUMENTS - FIXED TO MATCH CUSTOMER PORTAL KEYS */}
             {activeTab === 'documents' && (
               <div className="space-y-6 animate-in fade-in duration-200">
                 <div className="mb-5 pb-4 border-b border-slate-100 dark:border-slate-700/60">
                   <h2 className="text-base font-semibold text-slate-900 dark:text-white">Downloadable Documents</h2>
-                  <p className="text-sm text-slate-500 mt-1">Upload PDFs for pricing, company profiles, and policies.</p>
+                  <p className="text-sm text-slate-500 mt-1">Upload PDFs/Documents for pricing and company profiles.</p>
                 </div>
 
                 <div className="space-y-4">
+                  
+                  {/* Company Profile (Matches company_profile_url) */}
                   <div className="bg-slate-50/50 dark:bg-slate-900/20 p-5 rounded-sm border border-slate-200 dark:border-slate-700">
                     <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3">Company Profile (PDF)</label>
-                    <input type="file" name="company_profile_pdf" onChange={handleFileChange} accept=".pdf" className={`block w-full ${fileInputClass}`} />
+                    <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
+                      <input type="file" name="company_profile_file" onChange={handleFileChange} accept=".pdf,.doc,.docx" className={fileInputClass} />
+                      <span className="text-slate-400 text-xs font-semibold uppercase tracking-wider">OR</span>
+                      <input name="company_profile_url" value={settings.company_profile_url || ''} onChange={handleChange} placeholder="Paste Document URL" className={`flex-1 ${inputClass}`} />
+                    </div>
+                    {settings.company_profile_url && typeof settings.company_profile_url === 'string' && (
+                      <div className="mt-4 flex items-center gap-2 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                        <Icon.CheckCircle className="w-4 h-4" />
+                        <span>Currently active: <a href={settings.company_profile_url} target="_blank" rel="noreferrer" className="underline hover:text-emerald-700">View Document</a></span>
+                      </div>
+                    )}
                   </div>
 
+                  {/* Pricing Rates (Matches rates_document_url) */}
                   <div className="bg-slate-50/50 dark:bg-slate-900/20 p-5 rounded-sm border border-slate-200 dark:border-slate-700">
-                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3">Terms & Conditions (PDF)</label>
-                    <input type="file" name="terms_conditions_pdf" onChange={handleFileChange} accept=".pdf" className={`block w-full ${fileInputClass}`} />
+                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3">Pricing Rates (PDF)</label>
+                    <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
+                      <input type="file" name="rates_document_file" onChange={handleFileChange} accept=".pdf,.doc,.docx" className={fileInputClass} />
+                      <span className="text-slate-400 text-xs font-semibold uppercase tracking-wider">OR</span>
+                      <input name="rates_document_url" value={settings.rates_document_url || ''} onChange={handleChange} placeholder="Paste Document URL" className={`flex-1 ${inputClass}`} />
+                    </div>
+                    {settings.rates_document_url && typeof settings.rates_document_url === 'string' && (
+                      <div className="mt-4 flex items-center gap-2 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                        <Icon.CheckCircle className="w-4 h-4" />
+                        <span>Currently active: <a href={settings.rates_document_url} target="_blank" rel="noreferrer" className="underline hover:text-emerald-700">View Document</a></span>
+                      </div>
+                    )}
                   </div>
+
                 </div>
               </div>
             )}

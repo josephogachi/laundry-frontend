@@ -42,7 +42,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
   const [newsletterMsg, setNewsletterMsg] = useState({ type: '', text: '' });
 
   useEffect(() => {
-    // Fetch global settings (for contact info, social links, WhatsApp number)
+    // Fetch global settings (for contact info, social links, WhatsApp number, and Logo)
     const fetchSettings = async () => {
       try {
         const response = await api.get('/settings');
@@ -54,7 +54,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
     fetchSettings();
   }, []);
 
-  // Format phone number for WhatsApp link (Assumes Kenyan prefix if starting with 0)
+  // Format phone number for WhatsApp link
   const getWhatsAppLink = (phone: string) => {
     if (!phone) return '#';
     let cleaned = phone.replace(/\D/g, '');
@@ -83,6 +83,30 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
     }
   };
 
+  // Helper to render the dynamic logo or the fallback text logo
+  const renderLogo = (isDarkTheme = false) => {
+    if (settings.logo_url) {
+      return (
+        <img 
+          src={settings.logo_url} 
+          alt={settings.company_name || 'Company Logo'} 
+          className="h-8 w-auto object-contain"
+        />
+      );
+    }
+    // Fallback if no logo is uploaded
+    return (
+      <div className="flex items-center gap-2">
+        <span className={`w-8 h-8 rounded-sm flex items-center justify-center font-medium text-lg ${isDarkTheme ? 'bg-white text-[#0a0f24]' : 'bg-[#1A1C4B] text-white'}`}>
+          {settings.company_name ? settings.company_name.charAt(0).toUpperCase() : 'F'}
+        </span>
+        <span className={`font-semibold text-xl tracking-tight ${isDarkTheme ? 'text-white' : 'text-[#1A1C4B]'}`}>
+          {settings.company_name || 'FreshMark'}
+        </span>
+      </div>
+    );
+  };
+
   const navLinks = [
     { name: 'Home', path: '/' },
     { name: 'Services', path: '/services' },
@@ -91,7 +115,6 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
   ];
 
   return (
-    // Added 'antialiased' and used a lighter slate-800 text for a cleaner look
     <div className="min-h-screen flex flex-col font-sans antialiased text-slate-800 bg-[#F4F5F7]">
       
       {/* =========================================
@@ -101,11 +124,10 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-20">
             
-            {/* Logo */}
+            {/* Logo Area */}
             <div className="flex-shrink-0 flex items-center">
-              <Link href="/" className="flex items-center gap-2">
-                <span className="w-8 h-8 rounded-sm bg-[#1A1C4B] flex items-center justify-center text-white font-medium text-lg">F</span>
-                <span className="font-semibold text-xl tracking-tight text-[#1A1C4B]">FreshMark</span>
+              <Link href="/">
+                {renderLogo(false)}
               </Link>
             </div>
 
@@ -126,7 +148,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
               ))}
             </nav>
 
-            {/* Desktop Actions (Login Only) */}
+            {/* Desktop Actions */}
             <div className="hidden md:flex items-center space-x-4">
               <Link 
                 href="/login" 
@@ -186,33 +208,32 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       </main>
 
       {/* =========================================
-          3. MINIMALIST FOOTER & NEWSLETTER
+          3. MINIMALIST DARK FOOTER & NEWSLETTER
       ========================================= */}
-      <footer className="bg-white border-t border-slate-200 pt-16 pb-8">
+      <footer className="bg-[#0a0f24] text-slate-300 pt-16 pb-8 border-t border-[#0a0f24]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-8 mb-12">
             
             {/* Brand & Intro */}
             <div className="md:col-span-4">
-              <div className="flex items-center gap-2 mb-4">
-                <span className="w-6 h-6 rounded-sm bg-[#1A1C4B] flex items-center justify-center text-white font-medium text-xs">F</span>
-                <span className="font-semibold text-lg tracking-tight text-[#1A1C4B]">FreshMark</span>
+              <div className="mb-5 inline-block">
+                {renderLogo(true)}
               </div>
-              <p className="text-sm text-slate-500 font-normal leading-relaxed mb-6">
+              <p className="text-sm text-slate-400 font-normal leading-relaxed mb-6 pr-4">
                 Premium dry cleaning and laundry services in Kenya. Redefining garment care with convenience, precision, and state-of-the-art tracking.
               </p>
               {settings.support_email && (
-                <p className="text-sm text-slate-600 font-medium">{settings.support_email}</p>
+                <p className="text-sm text-slate-300 font-medium">{settings.support_email}</p>
               )}
             </div>
 
             {/* Quick Links */}
             <div className="md:col-span-3 md:col-start-6">
-              <h4 className="text-xs font-semibold text-[#1A1C4B] uppercase tracking-wider mb-4">Quick Links</h4>
+              <h4 className="text-xs font-semibold text-white uppercase tracking-wider mb-5">Quick Links</h4>
               <ul className="space-y-3">
                 {navLinks.map(link => (
                   <li key={link.path}>
-                    <Link href={link.path} className="text-sm text-slate-500 hover:text-[#f97316] transition-colors font-normal">
+                    <Link href={link.path} className="text-sm text-slate-400 hover:text-[#f97316] transition-colors font-normal">
                       {link.name}
                     </Link>
                   </li>
@@ -222,8 +243,8 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
 
             {/* Newsletter Subscription */}
             <div className="md:col-span-4">
-              <h4 className="text-xs font-semibold text-[#1A1C4B] uppercase tracking-wider mb-4">Subscribe to Offers</h4>
-              <p className="text-sm text-slate-500 font-normal mb-4">
+              <h4 className="text-xs font-semibold text-white uppercase tracking-wider mb-5">Subscribe to Offers</h4>
+              <p className="text-sm text-slate-400 font-normal mb-4">
                 Join our newsletter for exclusive laundry discounts and updates.
               </p>
               
@@ -234,32 +255,32 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
                   placeholder="Your email address"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-sm pl-4 pr-12 py-3 outline-none focus:ring-1 focus:ring-[#f97316] focus:border-[#f97316] transition-all font-normal"
+                  className="w-full bg-white/5 border border-white/10 text-white placeholder-slate-500 text-sm rounded-sm pl-4 pr-12 py-3 outline-none focus:bg-white/10 focus:border-[#f97316] focus:ring-1 focus:ring-[#f97316] transition-all font-normal"
                 />
                 <button
                   type="submit"
                   disabled={isSubscribing}
-                  className="absolute right-1.5 top-1.5 bottom-1.5 w-10 bg-[#1A1C4B] hover:bg-[#25286a] text-white rounded-sm flex items-center justify-center transition-colors disabled:opacity-50"
+                  className="absolute right-1.5 top-1.5 bottom-1.5 w-10 bg-[#f97316] hover:bg-[#ea580c] text-white rounded-sm flex items-center justify-center transition-colors disabled:opacity-50"
                 >
                   <Icon.Send className="w-4 h-4" />
                 </button>
               </form>
               
               {newsletterMsg.text && (
-                <p className={`mt-2 text-xs font-medium ${newsletterMsg.type === 'success' ? 'text-emerald-600' : 'text-rose-600'}`}>
+                <p className={`mt-2 text-xs font-medium ${newsletterMsg.type === 'success' ? 'text-emerald-400' : 'text-rose-400'}`}>
                   {newsletterMsg.text}
                 </p>
               )}
             </div>
           </div>
 
-          <div className="border-t border-slate-100 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-xs text-slate-400 font-normal">
-              &copy; {new Date().getFullYear()} FreshMark Dry Cleaners. All rights reserved.
+          <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p className="text-xs text-slate-500 font-normal">
+              &copy; {new Date().getFullYear()} {settings.company_name || 'FreshMark Dry Cleaners'}. All rights reserved.
             </p>
             <div className="flex gap-4">
-              <Link href="/privacy" className="text-xs text-slate-400 hover:text-slate-600 font-normal transition-colors">Privacy Policy</Link>
-              <Link href="/terms" className="text-xs text-slate-400 hover:text-slate-600 font-normal transition-colors">Terms of Service</Link>
+              <Link href="/privacy" className="text-xs text-slate-500 hover:text-slate-300 font-normal transition-colors">Privacy Policy</Link>
+              <Link href="/terms" className="text-xs text-slate-500 hover:text-slate-300 font-normal transition-colors">Terms of Service</Link>
             </div>
           </div>
         </div>

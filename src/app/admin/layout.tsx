@@ -305,34 +305,34 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </div>
         
         {/* Navigation Links */}
-        <nav className="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto custom-scrollbar">
-          <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 px-4">Daily Operations</div>
-          
-          <NavItem href="/admin" icon={Icon.Home} label="Overview" exact />
-          <NavItem href="/admin/orders" icon={Icon.ShoppingCart} label="POS Checkout" exact />
-          <NavItem href="/admin/orders/tracking" icon={Icon.FileText} label="Order Tracking" />
-          <NavItem href="/admin/messages" icon={Icon.Mail} label="Contact Messages" />
+<nav className="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto custom-scrollbar">
+  <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 px-4">Daily Operations</div>
+  
+  <NavItem href="/admin" icon={Icon.Home} label="Overview" exact />
+  <NavItem href="/admin/orders" icon={Icon.ShoppingCart} label="POS Checkout" exact />
+  <NavItem href="/admin/orders/tracking" icon={Icon.FileText} label="Order Tracking" />
+  <NavItem href="/admin/messages" icon={Icon.Mail} label="Contact Messages" />
 
-          {(user?.role === 'admin' || user?.role === 'super_admin') && (
-            <>
-              <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 mt-6 px-4 pt-4 border-t border-slate-100 dark:border-slate-700/60">Management</div>
-              
-              <NavItem href="/admin/customers" icon={Icon.Users} label="Customers (CRM)" />
-              <NavItem href="/admin/operations" icon={Icon.Activity} label="Finance & Operations" />
-              <NavItem href="/admin/services" icon={Icon.Layers} label="Services & Pricing" />
-              <NavItem href="/admin/staff" icon={Icon.Users} label="Team & Staff" />
-              <NavItem href="/admin/settings" icon={Icon.Settings} label="Website CMS" />
-            </>
-          )}
+  {(user?.role === 'admin' || user?.role === 'super_admin') && (
+    <>
+      <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 mt-6 px-4 pt-4 border-t border-slate-100 dark:border-slate-700/60">Management</div>
+      
+      <NavItem href="/admin/customers" icon={Icon.Users} label="Customers (CRM)" />
+      <NavItem href="/admin/operations" icon={Icon.Activity} label="Finance & Operations" />
+      <NavItem href="/admin/services" icon={Icon.Layers} label="Services & Pricing" />
+      <NavItem href="/admin/staff" icon={Icon.Users} label="Team & Staff" />
+      <NavItem href="/admin/settings" icon={Icon.Settings} label="Website CMS" />
+      <NavItem href="/admin/newsletter" icon={Icon.Mail} label="Newsletter Subscribers" />
+    </>
+  )}
 
-          {user?.role === 'super_admin' && (
-            <>
-              <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 mt-6 px-4 pt-4 border-t border-slate-100 dark:border-slate-700/60">System Access</div>
-              <NavItem href="/admin/branches" icon={Icon.Building} label="Manage Branches" />
-            </>
-          )}
-        </nav>
-
+  {user?.role === 'super_admin' && (
+    <>
+      <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 mt-6 px-4 pt-4 border-t border-slate-100 dark:border-slate-700/60">System Access</div>
+      <NavItem href="/admin/branches" icon={Icon.Building} label="Manage Branches" />
+    </>
+  )}
+</nav>
         {/* Lower Sidebar (Profile & Logout) */}
         <div className="shrink-0 p-4 border-t border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/80">
           <div className="flex items-center justify-between">

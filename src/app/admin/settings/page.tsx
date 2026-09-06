@@ -24,6 +24,12 @@ const Icon = {
       <path d="M21 15l-5-5L5 21" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
+  Camera: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="12" cy="13" r="4" />
+    </svg>
+  ),
   Message: (p: { className?: string }) => (
     <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
       <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2v10z" strokeLinecap="round" strokeLinejoin="round" />
@@ -157,6 +163,7 @@ export default function AdminSettingsPage() {
   const tabs = [
     { id: 'general', label: 'General & Branding', icon: <Icon.Settings className="w-4 h-4" /> },
     { id: 'landing', label: 'Landing Page Content', icon: <Icon.Layout className="w-4 h-4" /> },
+    { id: 'about', label: 'About & Gallery', icon: <Icon.Camera className="w-4 h-4" /> },
     { id: 'promotions', label: 'Banners & Popups', icon: <Icon.Image className="w-4 h-4" /> },
     { id: 'whatsapp', label: 'WhatsApp Templates', icon: <Icon.Message className="w-4 h-4" /> },
     { id: 'navigation', label: 'Navigation & Links', icon: <Icon.Link className="w-4 h-4" /> },
@@ -364,6 +371,44 @@ export default function AdminSettingsPage() {
                   )}
                 </div>
 
+              </div>
+            )}
+
+            {/* 2.5 ABOUT PAGE & GALLERY */}
+            {activeTab === 'about' && (
+              <div className="space-y-6 animate-in fade-in duration-200">
+                <div className="mb-5 pb-4 border-b border-slate-100 dark:border-slate-700/60">
+                  <h2 className="text-base font-semibold text-slate-900 dark:text-white">About Us & Image Gallery</h2>
+                  <p className="text-sm text-slate-500 mt-1">Upload up to 4 images to showcase your facility, team, or high-end equipment.</p>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {[1, 2, 3, 4].map(num => (
+                    <div key={num} className="bg-slate-50/50 dark:bg-slate-900/20 p-5 rounded-sm border border-slate-200 dark:border-slate-700">
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-3 uppercase tracking-wider">
+                        Gallery Image {num}
+                      </label>
+                      
+                      <div className="flex flex-col gap-3">
+                        <input type="file" name={`about_gallery_file_${num}`} onChange={handleFileChange} accept="image/*" className={fileInputClass} />
+                        <div className="relative flex py-2 items-center">
+                          <div className="flex-grow border-t border-slate-200 dark:border-slate-700"></div>
+                          <span className="flex-shrink-0 mx-4 text-slate-400 text-[10px] font-semibold uppercase tracking-wider">OR PASTE URL</span>
+                          <div className="flex-grow border-t border-slate-200 dark:border-slate-700"></div>
+                        </div>
+                        <input name={`about_gallery_url_${num}`} value={settings[`about_gallery_url_${num}`] || ''} onChange={handleChange} placeholder="https://..." className={inputClass} />
+                      </div>
+
+                      {/* Active Indicator */}
+                      {(settings[`about_gallery_url_${num}`] || settings[`about_gallery_file_${num}`]) && (
+                        <div className="mt-4 flex items-center gap-2 text-xs font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 p-2 rounded-sm border border-emerald-100 dark:border-emerald-800">
+                          <Icon.CheckCircle className="w-4 h-4" /> 
+                          <span>Image registered in database.</span>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 

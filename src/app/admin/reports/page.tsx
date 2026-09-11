@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import api from '@/lib/api';
 
 // --- Uniform Line-Icon Set ---
 const Icon = {
@@ -40,6 +41,14 @@ const Icon = {
       <path d="M16 3.13a4 4 0 010 7.75" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
+  Table: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <rect x="3" y="3" width="18" height="18" rx="2" ry="2" strokeLinecap="round" strokeLinejoin="round" />
+      <line x1="3" y1="9" x2="21" y2="9" strokeLinecap="round" strokeLinejoin="round" />
+      <line x1="3" y1="15" x2="21" y2="15" strokeLinecap="round" strokeLinejoin="round" />
+      <line x1="9" y1="3" x2="9" y2="21" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
   PDF: (p: { className?: string }) => (
     <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
       <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z" strokeLinecap="round" strokeLinejoin="round" />
@@ -51,6 +60,11 @@ const Icon = {
     <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
       <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M14 2v6h6M8 13v4M12 13v4M16 13v4M8 15h8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  X: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
   Spinner: (p: { className?: string }) => (
@@ -67,35 +81,71 @@ export default function AdminReportsPage() {
   const [customEnd, setCustomEnd] = useState('');
   const [isExporting, setIsExporting] = useState<string | null>(null);
 
-  // Simulated export function (Will be replaced with actual API call)
-  const handleExport = (reportId: string, format: 'pdf' | 'csv') => {
-    setIsExporting(`${reportId}-${format}`);
-    
-    // Build the query string
-    const baseUrl = 'https://api.freshmarkdrycleaners.co.ke/api/admin/reports/export';
-    let query = `?type=${reportId}&format=${format}&filter=${dateFilter}`;
-    
+  // Table Preview States
+  const [activePreviewReport, setActivePreviewReport] = useState<{ id: string; title: string } | null>(null);
+  const [previewData, setPreviewData] = useState<{ headers: string[]; rows: any[]; summary: any } | null>(null);
+  const [isLoadingTable, setIsLoadingTable] = useState(false);
+
+  // Fetch Table Preview Data
+  const handleViewTable = async (reportId: string, reportTitle: string) => {
+    setActivePreviewReport({ id: reportId, title: reportTitle });
+    setIsLoadingTable(true);
+    setPreviewData(null);
+
+    let query = `/admin/reports/export?type=${reportId}&format=json&filter=${dateFilter}`;
     if (dateFilter === 'custom') {
       if (!customStart || !customEnd) {
         alert("Please select both start and end dates for custom ranges.");
-        setIsExporting(null);
+        setIsLoadingTable(false);
+        setActivePreviewReport(null);
         return;
       }
       query += `&start_date=${customStart}&end_date=${customEnd}`;
     }
 
-    // Trigger the download by opening the URL
-    // (Assuming your API validates the session via cookies. If using Bearer tokens, 
-    // you'll need to pass the token as a query parameter or use a Blob fetch approach).
-    window.location.href = baseUrl + query;
+    try {
+      const response = await api.get(query);
+      setPreviewData(response.data);
+    } catch (error) {
+      console.error('Failed to load table preview', error);
+      alert('Failed to load table preview.');
+    } finally {
+      setIsLoadingTable(false);
+    }
+  };
+
+  // Export File (PDF or CSV)
+  const handleExport = async (reportId: string, format: 'pdf' | 'csv') => {
+    setIsExporting(`${reportId}-${format}`);
     
-    // Remove spinner after a brief delay
-    setTimeout(() => setIsExporting(null), 1500);
+    let query = `/admin/reports/export?type=${reportId}&format=${format}&filter=${dateFilter}`;
+    if (dateFilter === 'custom') {
+      query += `&start_date=${customStart}&end_date=${customEnd}`;
+    }
+
+    try {
+      const response = await api.get(query, { responseType: 'blob' });
+      const blob = new Blob([response.data], { 
+        type: format === 'pdf' ? 'application/pdf' : 'text/csv' 
+      });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `${reportId}_${new Date().toISOString().slice(0, 10)}.${format}`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Export failed', error);
+      alert('Failed to generate report export.');
+    } finally {
+      setIsExporting(null);
+    }
   };
 
   const inputClass = "border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-sm p-2.5 text-sm font-medium outline-none focus:ring-1 focus:ring-slate-400 focus:border-slate-400 transition-all";
 
-  // Data structure for the report cards
   const reportCategories = [
     {
       title: "Financial & Revenue",
@@ -137,7 +187,7 @@ export default function AdminReportsPage() {
             Reports & Analytics
           </h1>
           <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">
-            Generate financial, operational, and customer insights in PDF or CSV formats.
+            View live data tables, then export as branded PDFs or CSV spreadsheets.
           </p>
         </div>
       </div>
@@ -191,6 +241,93 @@ export default function AdminReportsPage() {
         </div>
       </div>
 
+      {/* LIVE TABLE PREVIEW SECTION (Appears when a report is selected) */}
+      {activePreviewReport && (
+        <div className="mb-8 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md shadow-sm overflow-hidden animate-in fade-in slide-in-from-top-4 duration-300">
+          <div className="bg-slate-900 text-white p-4 sm:p-5 flex justify-between items-center">
+            <div className="flex items-center gap-2.5">
+              <Icon.Table className="w-5 h-5 text-indigo-400" />
+              <h3 className="text-base font-semibold">{activePreviewReport.title} — Preview Table</h3>
+            </div>
+            <div className="flex items-center gap-3">
+              <button 
+                onClick={() => handleExport(activePreviewReport.id, 'pdf')}
+                disabled={isExporting !== null}
+                className="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold py-1.5 px-3 rounded-sm flex items-center gap-1.5 transition-colors"
+              >
+                <Icon.PDF className="w-3.5 h-3.5" /> PDF
+              </button>
+              <button 
+                onClick={() => handleExport(activePreviewReport.id, 'csv')}
+                disabled={isExporting !== null}
+                className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-1.5 px-3 rounded-sm flex items-center gap-1.5 transition-colors"
+              >
+                <Icon.CSV className="w-3.5 h-3.5" /> CSV
+              </button>
+              <button 
+                onClick={() => { setActivePreviewReport(null); setPreviewData(null); }}
+                className="text-slate-400 hover:text-white p-1 transition-colors ml-2"
+                aria-label="Close Preview"
+              >
+                <Icon.X className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+
+          <div className="p-5">
+            {isLoadingTable ? (
+              <div className="flex flex-col items-center justify-center py-12 text-slate-500 gap-3">
+                <Icon.Spinner className="w-6 h-6 text-indigo-600" />
+                <span className="text-sm font-medium">Loading report records...</span>
+              </div>
+            ) : previewData && previewData.rows && previewData.rows.length > 0 ? (
+              <div>
+                <div className="overflow-x-auto max-h-[450px] custom-scrollbar">
+                  <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                      <tr className="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 sticky top-0">
+                        {previewData.headers.map((header: string, idx: number) => (
+                          <th key={idx} className="p-3 font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                            {header}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-700/60">
+                      {previewData.rows.map((row: any[], rowIdx: number) => (
+                        <tr key={rowIdx} className="hover:bg-slate-50/80 dark:hover:bg-slate-900/40 transition-colors">
+                          {row.map((cell: any, cellIdx: number) => (
+                            <td key={cellIdx} className="p-3 text-slate-600 dark:text-slate-300 font-normal whitespace-nowrap">
+                              {cell}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Summary Section inside Preview */}
+                {previewData.summary && Object.keys(previewData.summary).length > 0 && (
+                  <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700 flex flex-wrap gap-6 justify-end bg-slate-50 dark:bg-slate-900/40 p-4 rounded-sm">
+                    {Object.entries(previewData.summary).map(([label, val]: [string, any], sIdx: number) => (
+                      <div key={sIdx} className="text-right">
+                        <span className="block text-xs text-slate-400 uppercase tracking-wider">{label}</span>
+                        <span className="text-sm font-semibold text-slate-900 dark:text-white">{val}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="text-center py-12 text-slate-500">
+                <p className="text-sm font-medium">No records found for the selected date range.</p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Report Categories Grid */}
       <div className="space-y-8">
         {reportCategories.map((category, catIdx) => (
@@ -215,30 +352,39 @@ export default function AdminReportsPage() {
                   </div>
 
                   {/* Action Buttons */}
-                  <div className="flex items-center gap-3 pt-4 border-t border-slate-100 dark:border-slate-700/60 mt-auto">
+                  <div className="space-y-2 pt-4 border-t border-slate-100 dark:border-slate-700/60 mt-auto">
                     <button 
-                      onClick={() => handleExport(report.id, 'pdf')}
-                      disabled={isExporting !== null}
-                      className="flex-1 flex items-center justify-center gap-2 py-2 px-3 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/40 text-red-700 dark:text-red-400 text-xs font-semibold rounded-sm transition-colors border border-red-100 dark:border-red-900/30 disabled:opacity-50"
+                      onClick={() => handleViewTable(report.id, report.title)}
+                      className="w-full flex items-center justify-center gap-2 py-2 px-3 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/20 dark:hover:bg-indigo-900/40 text-indigo-700 dark:text-indigo-400 text-xs font-semibold rounded-sm transition-colors border border-indigo-100 dark:border-indigo-900/30"
                     >
-                      {isExporting === `${report.id}-pdf` ? (
-                        <><Icon.Spinner className="w-3.5 h-3.5" /> Generating...</>
-                      ) : (
-                        <><Icon.PDF className="w-3.5 h-3.5" /> Export PDF</>
-                      )}
+                      <Icon.Table className="w-3.5 h-3.5" /> View Table Preview
                     </button>
 
-                    <button 
-                      onClick={() => handleExport(report.id, 'csv')}
-                      disabled={isExporting !== null}
-                      className="flex-1 flex items-center justify-center gap-2 py-2 px-3 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/20 dark:hover:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 text-xs font-semibold rounded-sm transition-colors border border-emerald-100 dark:border-emerald-900/30 disabled:opacity-50"
-                    >
-                      {isExporting === `${report.id}-csv` ? (
-                        <><Icon.Spinner className="w-3.5 h-3.5" /> Generating...</>
-                      ) : (
-                        <><Icon.CSV className="w-3.5 h-3.5" /> Export CSV</>
-                      )}
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button 
+                        onClick={() => handleExport(report.id, 'pdf')}
+                        disabled={isExporting !== null}
+                        className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/40 text-red-700 dark:text-red-400 text-xs font-semibold rounded-sm transition-colors border border-red-100 dark:border-red-900/30 disabled:opacity-50"
+                      >
+                        {isExporting === `${report.id}-pdf` ? (
+                          <><Icon.Spinner className="w-3.5 h-3.5" />...</>
+                        ) : (
+                          <><Icon.PDF className="w-3.5 h-3.5" /> PDF</>
+                        )}
+                      </button>
+
+                      <button 
+                        onClick={() => handleExport(report.id, 'csv')}
+                        disabled={isExporting !== null}
+                        className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/20 dark:hover:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 text-xs font-semibold rounded-sm transition-colors border border-emerald-100 dark:border-emerald-900/30 disabled:opacity-50"
+                      >
+                        {isExporting === `${report.id}-csv` ? (
+                          <><Icon.Spinner className="w-3.5 h-3.5" />...</>
+                        ) : (
+                          <><Icon.CSV className="w-3.5 h-3.5" /> CSV</>
+                        )}
+                      </button>
+                    </div>
                   </div>
 
                 </div>

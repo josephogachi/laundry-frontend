@@ -84,6 +84,13 @@ const Icon = {
       <path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M8 10h.01M16 10h.01M12 10h.01M8 14h.01M16 14h.01M12 14h.01" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
+  BarChart: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <line x1="18" y1="20" x2="18" y2="10" strokeLinecap="round" strokeLinejoin="round" />
+      <line x1="12" y1="20" x2="12" y2="4" strokeLinecap="round" strokeLinejoin="round" />
+      <line x1="6" y1="20" x2="6" y2="14" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
   Sun: (p: { className?: string }) => (
     <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
       <circle cx="12" cy="12" r="5" />
@@ -305,34 +312,36 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </div>
         
         {/* Navigation Links */}
-<nav className="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto custom-scrollbar">
-  <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 px-4">Daily Operations</div>
-  
-  <NavItem href="/admin" icon={Icon.Home} label="Overview" exact />
-  <NavItem href="/admin/orders" icon={Icon.ShoppingCart} label="POS Checkout" exact />
-  <NavItem href="/admin/orders/tracking" icon={Icon.FileText} label="Order Tracking" />
-  <NavItem href="/admin/messages" icon={Icon.Mail} label="Contact Messages" />
+        <nav className="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto custom-scrollbar">
+          <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 px-4">Daily Operations</div>
+          
+          <NavItem href="/admin" icon={Icon.Home} label="Overview" exact />
+          <NavItem href="/admin/orders" icon={Icon.ShoppingCart} label="POS Checkout" exact />
+          <NavItem href="/admin/orders/tracking" icon={Icon.FileText} label="Order Tracking" />
+          <NavItem href="/admin/messages" icon={Icon.Mail} label="Contact Messages" />
 
-  {(user?.role === 'admin' || user?.role === 'super_admin') && (
-    <>
-      <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 mt-6 px-4 pt-4 border-t border-slate-100 dark:border-slate-700/60">Management</div>
-      
-      <NavItem href="/admin/customers" icon={Icon.Users} label="Customers (CRM)" />
-      <NavItem href="/admin/operations" icon={Icon.Activity} label="Finance & Operations" />
-      <NavItem href="/admin/services" icon={Icon.Layers} label="Services & Pricing" />
-      <NavItem href="/admin/staff" icon={Icon.Users} label="Team & Staff" />
-      <NavItem href="/admin/settings" icon={Icon.Settings} label="Website CMS" />
-      <NavItem href="/admin/newsletter" icon={Icon.Mail} label="Newsletter Subscribers" />
-    </>
-  )}
+          {(user?.role === 'admin' || user?.role === 'super_admin') && (
+            <>
+              <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 mt-6 px-4 pt-4 border-t border-slate-100 dark:border-slate-700/60">Management</div>
+              
+              <NavItem href="/admin/reports" icon={Icon.BarChart} label="Reports & Analytics" />
+              <NavItem href="/admin/customers" icon={Icon.Users} label="Customers (CRM)" />
+              <NavItem href="/admin/operations" icon={Icon.Activity} label="Finance & Operations" />
+              <NavItem href="/admin/services" icon={Icon.Layers} label="Services & Pricing" />
+              <NavItem href="/admin/staff" icon={Icon.Users} label="Team & Staff" />
+              <NavItem href="/admin/settings" icon={Icon.Settings} label="Website CMS" />
+              <NavItem href="/admin/newsletter" icon={Icon.Mail} label="Newsletter Subscribers" />
+            </>
+          )}
 
-  {user?.role === 'super_admin' && (
-    <>
-      <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 mt-6 px-4 pt-4 border-t border-slate-100 dark:border-slate-700/60">System Access</div>
-      <NavItem href="/admin/branches" icon={Icon.Building} label="Manage Branches" />
-    </>
-  )}
-</nav>
+          {user?.role === 'super_admin' && (
+            <>
+              <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 mt-6 px-4 pt-4 border-t border-slate-100 dark:border-slate-700/60">System Access</div>
+              <NavItem href="/admin/branches" icon={Icon.Building} label="Manage Branches" />
+            </>
+          )}
+        </nav>
+
         {/* Lower Sidebar (Profile & Logout) */}
         <div className="shrink-0 p-4 border-t border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/80">
           <div className="flex items-center justify-between">

@@ -61,6 +61,12 @@ export default function NewOnlineOrderPage() {
   const [pickupTime, setPickupTime] = useState('');
   const [address, setAddress] = useState('');
 
+  // Review Modal States
+  const [completedOrder, setCompletedOrder] = useState<any | null>(null);
+  const [rating, setRating] = useState<number>(5);
+  const [comment, setComment] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
+
   useEffect(() => {
     const token = localStorage.getItem('customer_token') || localStorage.getItem('auth_token');
     if (!token) {
@@ -112,7 +118,7 @@ export default function NewOnlineOrderPage() {
     
     setSubmitting(true);
     try {
-      await api.post('/customer/orders', {
+      const response = await api.post('/customer/orders', {
         collection_time: pickupTime,
         delivery_address: address,
         items: cart.map(item => ({
@@ -122,12 +128,30 @@ export default function NewOnlineOrderPage() {
         }))
       });
       
-      alert('Pickup request submitted successfully!');
-      router.push('/customer/dashboard');
+      // Open review modal with the newly created order
+      setCompletedOrder(response.data.order);
+      setCart([]);
     } catch (err: any) {
       alert(`Error: ${err.response?.data?.message || 'Failed to submit order'}`);
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleReviewSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmittingReview(true);
+    try {
+      await api.post('/customer/reviews', {
+        order_id: completedOrder?.id,
+        rating,
+        comment,
+      });
+      router.push('/customer/dashboard');
+    } catch (err) {
+      alert('Failed to submit review.');
+    } finally {
+      setSubmittingReview(false);
     }
   };
 
@@ -145,7 +169,7 @@ export default function NewOnlineOrderPage() {
   const inputClass = "w-full border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-sm p-2.5 text-sm font-medium outline-none focus:ring-1 focus:ring-slate-400 focus:border-slate-400 transition-all";
 
   return (
-    <div className="min-h-screen bg-[#F4F5F7] dark:bg-slate-900 pb-16 font-sans text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen bg-[#F4F5F7] dark:bg-slate-900 pb-16 font-sans text-slate-900 dark:text-slate-100 relative">
       
       {/* Header */}
       <header className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-10 px-4 sm:px-6 py-4 flex items-center gap-3 shadow-sm">
@@ -247,6 +271,65 @@ export default function NewOnlineOrderPage() {
           </div>
         </div>
       </div>
+
+      {/* ================= REVIEW POPUP MODAL ================= */}
+      {completedOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in">
+          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-6 rounded-md shadow-xl w-full max-w-md space-y-4">
+            <div className="text-center">
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Order Placed Successfully!</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Order #{completedOrder.order_number} has been registered. How was your experience setting this up?</p>
+            </div>
+
+            <form onSubmit={handleReviewSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Star Rating</label>
+                <select 
+                  value={rating} 
+                  onChange={e => setRating(Number(e.target.value))} 
+                  className={inputClass}
+                >
+                  <option value={5}>★★★★★ (5 Stars - Excellent)</option>
+                  <option value={4}>★★★★☆ (4 Stars - Good)</option>
+                  <option value={3}>★★★☆☆ (3 Stars - Average)</option>
+                  <option value={2}>★★☆☆☆ (2 Stars - Poor)</option>
+                  <option value={1}>★☆☆☆☆ (1 Star - Terrible)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Review Comment (Optional)</label>
+                <textarea 
+                  value={comment} 
+                  onChange={e => setComment(e.target.value)} 
+                  rows={3} 
+                  className={inputClass} 
+                  placeholder="Share details about your experience..."
+                ></textarea>
+              </div>
+
+              <div className="flex gap-3 pt-2">
+                <button 
+                  type="button" 
+                  onClick={() => router.push('/customer/dashboard')} 
+                  className="flex-1 py-2.5 border border-slate-300 dark:border-slate-600 rounded-sm text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+                >
+                  Skip
+                </button>
+                <button 
+                  type="submit" 
+                  disabled={submittingReview} 
+                  className="flex-1 py-2.5 bg-slate-900 dark:bg-indigo-600 text-white rounded-sm text-sm font-semibold hover:bg-slate-800 dark:hover:bg-indigo-500 transition-colors flex items-center justify-center gap-2"
+                >
+                  {submittingReview && <Icon.Spinner className="w-4 h-4" />}
+                  Submit Review
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }

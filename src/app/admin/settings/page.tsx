@@ -304,23 +304,18 @@ export default function AdminSettingsPage() {
                 <div>
                   <div className="mb-5 pb-4 border-b border-slate-100 dark:border-slate-700/60">
                     <h2 className="text-base font-semibold text-slate-900 dark:text-white">Hero Typography</h2>
-                    <p className="text-sm text-slate-500 mt-1">Manage the main headings and description on the landing page.</p>
+                    <p className="text-sm text-slate-500 mt-1">Manage the main headings and description on the landing page. Both headings are optional (use either or both).</p>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Pre-heading (Small pill text)</label>
-                      <input name="hero_preheading" value={settings.hero_preheading || ''} onChange={handleChange} placeholder="e.g. Boost Your Routine" className={inputClass} />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Main Heading Line 1 (Dark Text)</label>
+                      <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Main Heading Line 1 (Dark Text - Optional)</label>
                       <input name="hero_heading_1" value={settings.hero_heading_1 || ''} onChange={handleChange} placeholder="e.g. Versatile App For" className={inputClass} />
                     </div>
-                  </div>
-
-                  <div className="mb-5">
-                    <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Main Heading Line 2 (Highlighted/Underlined Text)</label>
-                    <input name="hero_heading_2" value={settings.hero_heading_2 || ''} onChange={handleChange} placeholder="e.g. Smart Laundry" className={inputClass} />
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Main Heading Line 2 (Highlighted/Underlined Text - Optional)</label>
+                      <input name="hero_heading_2" value={settings.hero_heading_2 || ''} onChange={handleChange} placeholder="e.g. Smart Laundry" className={inputClass} />
+                    </div>
                   </div>
 
                   <div>
@@ -523,7 +518,7 @@ export default function AdminSettingsPage() {
               </div>
             )}
 
-            {/* 6. DOCUMENTS - FIXED TO MATCH CUSTOMER PORTAL KEYS */}
+            {/* 6. DOCUMENTS */}
             {activeTab === 'documents' && (
               <div className="space-y-6 animate-in fade-in duration-200">
                 <div className="mb-5 pb-4 border-b border-slate-100 dark:border-slate-700/60">
@@ -533,7 +528,7 @@ export default function AdminSettingsPage() {
 
                 <div className="space-y-4">
                   
-                  {/* Company Profile (Matches company_profile_url) */}
+                  {/* Company Profile */}
                   <div className="bg-slate-50/50 dark:bg-slate-900/20 p-5 rounded-sm border border-slate-200 dark:border-slate-700">
                     <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3">Company Profile (PDF)</label>
                     <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
@@ -549,7 +544,7 @@ export default function AdminSettingsPage() {
                     )}
                   </div>
 
-                  {/* Pricing Rates (Matches rates_document_url) */}
+                  {/* Pricing Rates */}
                   <div className="bg-slate-50/50 dark:bg-slate-900/20 p-5 rounded-sm border border-slate-200 dark:border-slate-700">
                     <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3">Pricing Rates (PDF)</label>
                     <div className="flex flex-col sm:flex-row gap-4 sm:items-center">

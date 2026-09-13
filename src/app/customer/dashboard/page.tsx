@@ -37,6 +37,17 @@ interface CustomerProfile {
   email_verified_at: string | null;
 }
 
+interface Review {
+  id: number;
+  order_id: number | null;
+  rating: number;
+  comment: string | null;
+  created_at: string;
+  order?: {
+    order_number: string;
+  };
+}
+
 // --- Uniform Line-Icon Set ---
 const Icon = {
   Check: (p: { className?: string }) => (
@@ -102,6 +113,11 @@ const Icon = {
       <polyline points="12 6 12 12 16 14" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
+  Star: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.6">
+      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
   Spinner: (p: { className?: string }) => (
     <svg className={`animate-spin ${p.className}`} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
@@ -116,6 +132,7 @@ export default function CustomerDashboardPage() {
   // Data States
   const [customer, setCustomer] = useState<CustomerProfile | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   
@@ -125,6 +142,12 @@ export default function CustomerDashboardPage() {
   const [showTutorial, setShowTutorial] = useState(false);
   const [tutorialStep, setTutorialStep] = useState(0);
   const [showSettings, setShowSettings] = useState(false);
+
+  // Review Modal State
+  const [activeOrderForReview, setActiveOrderForReview] = useState<Order | null>(null);
+  const [reviewRating, setReviewRating] = useState<number>(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
   
   // Verification Resend
   const [resending, setResending] = useState(false);
@@ -159,14 +182,16 @@ export default function CustomerDashboardPage() {
 
     const fetchDashboardData = async () => {
       try {
-        const [profileRes, ordersRes] = await Promise.all([
+        const [profileRes, ordersRes, reviewsRes] = await Promise.all([
           api.get('/customer/me'),
-          api.get('/customer/orders')
+          api.get('/customer/orders'),
+          api.get('/customer/reviews')
         ]);
         
         const profileData = profileRes.data;
         setCustomer(profileData);
         setOrders(ordersRes.data);
+        setReviews(reviewsRes.data);
         
         setProfileForm(prev => ({
           ...prev,
@@ -249,6 +274,30 @@ export default function CustomerDashboardPage() {
       setProfileMsg({ type: 'error', text: err.response?.data?.message || 'Failed to update profile.' });
     } finally {
       setUpdatingProfile(false);
+    }
+  };
+
+  const handleReviewSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmittingReview(true);
+    try {
+      await api.post('/customer/reviews', {
+        order_id: activeOrderForReview?.id || null,
+        rating: reviewRating,
+        comment: reviewComment,
+      });
+      
+      // Refresh reviews list
+      const revRes = await api.get('/customer/reviews');
+      setReviews(revRes.data);
+
+      setActiveOrderForReview(null);
+      setReviewComment('');
+      setReviewRating(5);
+    } catch (err) {
+      alert('Failed to submit review.');
+    } finally {
+      setSubmittingReview(false);
     }
   };
 
@@ -469,7 +518,69 @@ export default function CustomerDashboardPage() {
         </div>
       )}
 
-      {/* 5. MAIN DASHBOARD HEADER */}
+      {/* 5. LEAVE REVIEW MODAL (Triggered from past orders or button) */}
+      {activeOrderForReview && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in">
+          <div className="bg-white dark:bg-slate-800 rounded-md max-w-md w-full p-6 shadow-xl border border-slate-200 dark:border-slate-700 space-y-4">
+            <div className="flex justify-between items-center">
+              <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                Review Order #{activeOrderForReview.order_number}
+              </h3>
+              <button onClick={() => setActiveOrderForReview(null)} className="text-slate-400 hover:text-slate-600">
+                <Icon.X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleReviewSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Star Rating (1 - 5)</label>
+                <select 
+                  value={reviewRating} 
+                  onChange={e => setReviewRating(Number(e.target.value))} 
+                  className={inputClass}
+                >
+                  <option value={5}>★★★★★ (5 Stars - Excellent)</option>
+                  <option value={4}>★★★★☆ (4 Stars - Good)</option>
+                  <option value={3}>★★★☆☆ (3 Stars - Average)</option>
+                  <option value={2}>★★☆☆☆ (2 Stars - Poor)</option>
+                  <option value={1}>★☆☆☆☆ (1 Star - Terrible)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Comment (Optional)</label>
+                <textarea 
+                  value={reviewComment} 
+                  onChange={e => setReviewComment(e.target.value)} 
+                  rows={3} 
+                  className={inputClass} 
+                  placeholder="How was our service?"
+                ></textarea>
+              </div>
+
+              <div className="flex gap-3 pt-2">
+                <button 
+                  type="button" 
+                  onClick={() => setActiveOrderForReview(null)} 
+                  className="flex-1 py-2.5 border border-slate-300 dark:border-slate-600 rounded-sm text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
+                >
+                  Cancel
+                </button>
+                <button 
+                  type="submit" 
+                  disabled={submittingReview} 
+                  className="flex-1 py-2.5 bg-slate-900 dark:bg-indigo-600 text-white rounded-sm text-sm font-semibold hover:bg-slate-800 dark:hover:bg-indigo-500 flex items-center justify-center gap-2"
+                >
+                  {submittingReview && <Icon.Spinner className="w-4 h-4" />}
+                  Submit Review
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* 6. MAIN DASHBOARD HEADER */}
       <header className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 py-6 px-4 sm:px-6 shadow-sm">
         <div className="max-w-4xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
@@ -628,15 +739,56 @@ export default function CustomerDashboardPage() {
                     <p className="font-semibold text-xs text-slate-900 dark:text-white">{order.order_number}</p>
                     <p className="text-[11px] text-slate-500 mt-0.5">{new Date(order.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                   </div>
-                  <div className="text-right">
-                    <p className="font-semibold text-xs text-slate-900 dark:text-white tabular-nums">KES {Number(order.total_amount).toLocaleString()}</p>
-                    <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-400 px-2 py-0.5 rounded-sm uppercase tracking-wider mt-1 inline-block">Delivered</span>
+                  <div className="flex items-center gap-3">
+                    <div className="text-right">
+                      <p className="font-semibold text-xs text-slate-900 dark:text-white tabular-nums">KES {Number(order.total_amount).toLocaleString()}</p>
+                      <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-400 px-2 py-0.5 rounded-sm uppercase tracking-wider mt-1 inline-block">Delivered</span>
+                    </div>
+                    <button 
+                      onClick={() => setActiveOrderForReview(order)}
+                      className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-sm transition-colors"
+                    >
+                      Rate
+                    </button>
                   </div>
                 </div>
               ))}
             </div>
           </div>
         )}
+
+        {/* CUSTOMER REVIEWS SUBMITTED HISTORY SECTION */}
+        <div className="pt-4">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+            <Icon.Star className="w-4 h-4 text-amber-500" />
+            Your Submitted Reviews
+          </h2>
+          {reviews.length === 0 ? (
+            <div className="bg-white dark:bg-slate-800 rounded-md p-6 text-center shadow-sm border border-slate-200 dark:border-slate-700 text-xs text-slate-400">
+              You haven't submitted any reviews yet.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {reviews.map(rev => (
+                <div key={rev.id} className="bg-white dark:bg-slate-800 p-4 rounded-md shadow-sm border border-slate-200 dark:border-slate-700 space-y-1.5">
+                  <div className="flex justify-between items-center">
+                    <div className="flex items-center gap-1 text-amber-500">
+                      {Array.from({ length: rev.rating }).map((_, i) => (
+                        <Icon.Star key={i} className="w-3.5 h-3.5 fill-amber-500" />
+                      ))}
+                      <span className="text-xs font-bold text-slate-700 dark:text-slate-300 ml-1.5">{rev.rating}.0</span>
+                    </div>
+                    <span className="text-[11px] text-slate-400">{new Date(rev.created_at).toLocaleDateString()}</span>
+                  </div>
+                  {rev.order && (
+                    <p className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">Order #{rev.order.order_number}</p>
+                  )}
+                  <p className="text-xs text-slate-600 dark:text-slate-300">{rev.comment || 'No comment provided.'}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
 
       </main>
     </div>

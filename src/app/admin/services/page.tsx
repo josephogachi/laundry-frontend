@@ -199,7 +199,10 @@ export default function AdminServicesPage() {
 
     try {
       const formData = new FormData();
-      // REMOVED formData.append('_method', 'PUT') to strictly adhere to the POST route definition
+      
+      // 🚨 1. Make sure THIS line is completely DELETED. Do NOT include it.
+      // formData.append('_method', 'PUT'); 
+
       formData.append('name', editingService.name);
       formData.append('description', editingService.description || '');
       formData.append('long_description', editingService.long_description || '');
@@ -215,6 +218,7 @@ export default function AdminServicesPage() {
         }
       }
 
+      // 🚨 2. Make sure this explicitly says api.POST, not api.put!
       await api.post(`/admin/services/${editingService.id}`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
@@ -228,7 +232,6 @@ export default function AdminServicesPage() {
       setIsProcessing(false);
     }
   };
-
   const handleDeleteService = async (id: number) => {
     if (!confirm('Are you sure you want to delete this service and all its pricing rules?')) return;
     try {

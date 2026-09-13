@@ -24,6 +24,16 @@ interface CartItem {
   quantity: number;
 }
 
+interface CustomerProfile {
+  id: number;
+  name: string;
+  email: string | null;
+  phone: string;
+  loyalty_balance: number;
+  referral_code: string;
+  email_verified_at: string | null;
+}
+
 // --- Store Configuration for Geofencing ---
 const STORE_LAT = -1.5818; // Default Kitengela Latitude
 const STORE_LNG = 36.9614; // Default Kitengela Longitude
@@ -79,6 +89,12 @@ const Icon = {
       <line x1="12" y1="17" x2="12.01" y2="17" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
+  Award: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <circle cx="12" cy="8" r="7" />
+      <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
   Spinner: (p: { className?: string }) => (
     <svg className={`animate-spin ${p.className}`} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
@@ -91,6 +107,7 @@ export default function NewOnlineOrderPage() {
   const router = useRouter();
   const [services, setServices] = useState<ServiceType[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [customer, setCustomer] = useState<CustomerProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
@@ -99,6 +116,9 @@ export default function NewOnlineOrderPage() {
   const [address, setAddress] = useState('');
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
+  
+  // Loyalty redemption state
+  const [useLoyalty, setUseLoyalty] = useState(false);
   
   // Geofencing & UI States
   const [isWithinZone, setIsWithinZone] = useState<boolean | null>(null);
@@ -114,6 +134,12 @@ export default function NewOnlineOrderPage() {
       return;
     }
     api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+
+    // Check URL parameters for redeem flag
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('redeem') === 'true') {
+      setUseLoyalty(true);
+    }
 
     // Verify user coordinates and geofence radius
     if ('geolocation' in navigator) {
@@ -148,18 +174,22 @@ export default function NewOnlineOrderPage() {
       setLocationStatus('Geolocation is not supported by your browser.');
     }
 
-    const fetchServices = async () => {
+    const fetchData = async () => {
       try {
-        const response = await api.get('/services');
-        setServices(response.data);
+        const [servicesRes, profileRes] = await Promise.all([
+          api.get('/services'),
+          api.get('/customer/me')
+        ]);
+        setServices(servicesRes.data);
+        setCustomer(profileRes.data);
       } catch (err) {
-        console.error('Failed to load services', err);
+        console.error('Failed to load catalog or customer profile', err);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchServices();
+    fetchData();
   }, [router]);
 
   const addToCart = (rule: PricingRule) => {
@@ -184,6 +214,11 @@ export default function NewOnlineOrderPage() {
   };
 
   const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  
+  // Loyalty calculations (1 pt = 0.40 KES)
+  const loyaltyPoints = Number(customer?.loyalty_balance || 0);
+  const loyaltyDiscountKsh = useLoyalty ? Math.min(subtotal, loyaltyPoints * 0.40) : 0;
+  const finalTotal = Math.max(0, subtotal - loyaltyDiscountKsh);
 
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -202,6 +237,7 @@ export default function NewOnlineOrderPage() {
         delivery_address: address,
         latitude: latitude,
         longitude: longitude,
+        use_loyalty_points: useLoyalty,
         items: cart.map(item => ({
           pricing_rule_id: item.rule_id,
           quantity: item.quantity,
@@ -311,7 +347,7 @@ export default function NewOnlineOrderPage() {
                 Your Bag ({cart.reduce((sum, i) => sum + i.quantity, 0)})
               </h2>
               
-              <div className="space-y-2 max-h-64 overflow-y-auto mb-6 pr-2 custom-scrollbar">
+              <div className="space-y-2 max-h-48 overflow-y-auto mb-4 pr-2 custom-scrollbar">
                 {cart.length === 0 ? (
                   <div className="text-center py-8 bg-slate-50 rounded-sm border border-dashed border-slate-200">
                     <p className="text-xs text-slate-500 font-medium">Your bag is empty.</p>
@@ -334,10 +370,45 @@ export default function NewOnlineOrderPage() {
                 )}
               </div>
 
+              {/* Loyalty Redemption Section */}
+              {loyaltyPoints > 0 && (
+                <div className="mb-4 p-3 bg-orange-50/50 border border-orange-200 rounded-sm space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5 text-orange-800">
+                      <Icon.Award className="w-4 h-4" />
+                      <span className="text-xs font-semibold">Loyalty Points ({loyaltyPoints.toLocaleString()} available)</span>
+                    </div>
+                  </div>
+                  <label className="flex items-center gap-2 cursor-pointer pt-1">
+                    <input 
+                      type="checkbox" 
+                      checked={useLoyalty} 
+                      onChange={e => setUseLoyalty(e.target.checked)}
+                      className="rounded border-slate-300 text-[#f97316] focus:ring-[#f97316]" 
+                    />
+                    <span className="text-xs text-slate-700 font-medium">
+                      Redeem points (Save KES {(loyaltyPoints * 0.40).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
+                    </span>
+                  </label>
+                </div>
+              )}
+
               <form onSubmit={handleSubmitOrder} className="space-y-4 pt-4 border-t border-slate-200">
-                <div className="flex justify-between items-end mb-4 bg-slate-50 p-3 rounded-sm border border-slate-100">
-                  <span className="text-xs font-semibold text-slate-600 uppercase tracking-wider">Est. Total</span>
-                  <span className="text-lg font-semibold text-[#1A1C4B] tabular-nums">KES {subtotal.toLocaleString()}</span>
+                <div className="space-y-1 bg-slate-50 p-3 rounded-sm border border-slate-100">
+                  <div className="flex justify-between items-center text-xs text-slate-500">
+                    <span>Subtotal</span>
+                    <span className="tabular-nums">KES {subtotal.toLocaleString()}</span>
+                  </div>
+                  {useLoyalty && loyaltyDiscountKsh > 0 && (
+                    <div className="flex justify-between items-center text-xs text-emerald-600 font-medium">
+                      <span>Loyalty Discount</span>
+                      <span className="tabular-nums">- KES {loyaltyDiscountKsh.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between items-center pt-2 border-t border-slate-200/60 font-semibold text-[#1A1C4B]">
+                    <span className="text-xs uppercase tracking-wider">Total Due</span>
+                    <span className="text-base tabular-nums">KES {finalTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                  </div>
                 </div>
 
                 {orderError && (

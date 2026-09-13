@@ -17,14 +17,14 @@ interface OrderItem {
 }
 
 interface Order {
-  id: number;
+  id: number | null;
   order_number: string;
-  tracking_barcode: string;
-  status: string;
-  payment_status: string;
-  total_amount: string;
-  created_at: string;
-  items: OrderItem[];
+  tracking_barcode?: string;
+  status?: string;
+  payment_status?: string;
+  total_amount?: string;
+  created_at?: string;
+  items?: OrderItem[];
 }
 
 interface CustomerProfile {
@@ -35,6 +35,17 @@ interface CustomerProfile {
   loyalty_balance: number;
   referral_code: string;
   email_verified_at: string | null;
+}
+
+interface Review {
+  id: number;
+  order_id: number | null;
+  rating: number;
+  comment: string | null;
+  created_at: string;
+  order?: {
+    order_number: string;
+  };
 }
 
 // --- Uniform Line-Icon Set ---
@@ -116,6 +127,11 @@ const Icon = {
       <polyline points="10 9 9 9 8 9" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
+  Star: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.6">
+      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
   Spinner: (p: { className?: string }) => (
     <svg className={`animate-spin ${p.className}`} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
@@ -130,6 +146,7 @@ export default function CustomerDashboardPage() {
   // Data States
   const [customer, setCustomer] = useState<CustomerProfile | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [reviews, setReviews] = useState<Review[]>([]);
   const [settings, setSettings] = useState<any>({});
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -141,6 +158,12 @@ export default function CustomerDashboardPage() {
   const [showTutorial, setShowTutorial] = useState(false);
   const [tutorialStep, setTutorialStep] = useState(0);
   const [showSettings, setShowSettings] = useState(false);
+
+  // Review Modal State
+  const [activeOrderForReview, setActiveOrderForReview] = useState<Order | null>(null);
+  const [reviewRating, setReviewRating] = useState<number>(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
   
   // Verification Resend
   const [resending, setResending] = useState(false);
@@ -181,15 +204,17 @@ export default function CustomerDashboardPage() {
 
     const fetchData = async () => {
       try {
-        const [profileRes, ordersRes, settingsRes] = await Promise.all([
+        const [profileRes, ordersRes, reviewsRes, settingsRes] = await Promise.all([
           api.get('/customer/me'),
           api.get('/customer/orders'),
+          api.get('/customer/reviews').catch(() => ({ data: [] })),
           api.get('/settings').catch(() => ({ data: {} }))
         ]);
         
         const profileData = profileRes.data;
         setCustomer(profileData);
         setOrders(ordersRes.data);
+        setReviews(reviewsRes.data || []);
         setSettings(settingsRes.data || {});
         
         setProfileForm(prev => ({
@@ -276,6 +301,30 @@ export default function CustomerDashboardPage() {
     }
   };
 
+  const handleReviewSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmittingReview(true);
+    try {
+      await api.post('/customer/reviews', {
+        order_id: activeOrderForReview?.id || null,
+        rating: reviewRating,
+        comment: reviewComment,
+      });
+      
+      // Refresh reviews list
+      const revRes = await api.get('/customer/reviews');
+      setReviews(revRes.data);
+
+      setActiveOrderForReview(null);
+      setReviewComment('');
+      setReviewRating(5);
+    } catch (err) {
+      alert('Failed to submit review.');
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
+
   const completeTutorial = () => {
     localStorage.setItem('freshmark_tutorial_seen', 'true');
     setShowTutorial(false);
@@ -296,6 +345,12 @@ export default function CustomerDashboardPage() {
 
   const activeOrders = orders.filter(o => o.status !== 'delivered' && o.status !== 'cancelled');
   const completedOrders = orders.filter(o => o.status === 'delivered');
+
+  // Loyalty calculations (25 pts = 10 KES => 1 pt = 0.40 KES)
+  const loyaltyPoints = Number(customer?.loyalty_balance || 0);
+  const pointsWorthKsh = loyaltyPoints * 0.40;
+  const canRedeemPoints = pointsWorthKsh >= 200;
+  const remainingPointsForReward = Math.ceil((200 - pointsWorthKsh) / 0.40);
 
   const tutorialSlides = [
     {
@@ -347,7 +402,7 @@ export default function CustomerDashboardPage() {
               {greeting}, {customer?.name?.split(' ')[0]}
             </h1>
             <p className="text-sm text-slate-500 font-medium mt-1">
-              You currently have <span className="text-[#f97316] font-semibold">{activeOrders.length} active orders</span> in progress and <span className="font-semibold text-[#1A1C4B]">{Number(customer?.loyalty_balance || 0).toLocaleString()} loyalty points</span> available.
+              You currently have <span className="text-[#f97316] font-semibold">{activeOrders.length} active orders</span> in progress and <span className="font-semibold text-[#1A1C4B]">{loyaltyPoints.toLocaleString()} loyalty points</span> available.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
@@ -375,7 +430,6 @@ export default function CustomerDashboardPage() {
         </div>
 
         {/* =========================================
-           {/* =========================================
             2. DOWNLOADS SECTION (Company Resources)
         ========================================= */}
         <div className="bg-white border border-slate-200 rounded-md p-5 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -411,13 +465,13 @@ export default function CustomerDashboardPage() {
         </div>
 
         {/* =========================================
-            3. METRICS & REFERRAL PROGRAM
+            3. METRICS, LOYALTY REDEMPTION & REFERRAL
         ========================================= */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           
           {/* Stats Column */}
           <div className="lg:col-span-1 flex flex-col gap-6">
-            <div className="bg-white rounded-md p-6 shadow-sm border border-slate-200 flex flex-col justify-between h-full">
+            <div className="bg-white rounded-md p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-8 h-8 rounded-sm bg-slate-50 border border-slate-100 text-[#1A1C4B] flex items-center justify-center">
                   <Icon.ShoppingBag className="w-4 h-4" />
@@ -427,39 +481,85 @@ export default function CustomerDashboardPage() {
               <p className="text-3xl font-semibold text-[#1A1C4B] tabular-nums mt-2">{orders.length}</p>
             </div>
 
-            <div className="bg-white rounded-md p-6 shadow-sm border border-slate-200 flex flex-col justify-between h-full">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-8 h-8 rounded-sm bg-orange-50 border border-orange-100 text-[#f97316] flex items-center justify-center">
-                  <Icon.Award className="w-4 h-4" />
+            <div className="bg-white rounded-md p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-sm bg-orange-50 border border-orange-100 text-[#f97316] flex items-center justify-center">
+                      <Icon.Award className="w-4 h-4" />
+                    </div>
+                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Loyalty Balance</span>
+                  </div>
+                  {canRedeemPoints && (
+                    <span className="text-[9px] bg-emerald-500 text-white px-1.5 py-0.5 rounded-sm font-bold uppercase tracking-wider">Redeemable</span>
+                  )}
                 </div>
-                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Loyalty Points</span>
+                <p className="text-3xl font-semibold text-[#1A1C4B] tabular-nums mt-2">
+                  {loyaltyPoints.toLocaleString()} <span className="text-xs font-medium text-slate-400">pts</span>
+                </p>
+                <p className="text-sm font-medium text-emerald-600 mt-1 tabular-nums">
+                  = KES {pointsWorthKsh.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </p>
               </div>
-              <p className="text-3xl font-semibold text-[#1A1C4B] tabular-nums mt-2">
-                {Number(customer?.loyalty_balance || 0).toLocaleString()}
-              </p>
+
+              <div className="mt-4 pt-4 border-t border-slate-100">
+                {canRedeemPoints ? (
+                  <button 
+                    onClick={() => router.push('/dashboard/new?redeem=true')}
+                    className="w-full text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 py-2 rounded-sm transition-colors"
+                  >
+                    Order & Redeem Points
+                  </button>
+                ) : (
+                  <p className="text-[11px] text-slate-500 bg-slate-50 p-2 rounded-sm border border-slate-200 leading-tight">
+                    Reach <span className="font-semibold text-slate-700">KES 200</span> ({remainingPointsForReward.toLocaleString()} more pts) to redeem on your next order.
+                  </p>
+                )}
+              </div>
             </div>
           </div>
 
-          {/* Referral Card Column (Minimalist Redesign) */}
-          <div className="lg:col-span-2 bg-white rounded-md p-6 sm:p-8 shadow-sm border border-slate-200 flex flex-col justify-center">
-            <div className="flex items-center gap-2 mb-3 text-[#f97316]">
-              <Icon.Share2 className="w-4 h-4" />
-              <h2 className="text-xs font-semibold uppercase tracking-wider">Referral Program</h2>
+          {/* Referral & Review Quick Action Column */}
+          <div className="lg:col-span-2 grid grid-cols-1 gap-6">
+            <div className="bg-white rounded-md p-6 sm:p-8 shadow-sm border border-slate-200 flex flex-col justify-center">
+              <div className="flex items-center gap-2 mb-3 text-[#f97316]">
+                <Icon.Share2 className="w-4 h-4" />
+                <h2 className="text-xs font-semibold uppercase tracking-wider">Referral Program</h2>
+              </div>
+              <h3 className="text-xl sm:text-2xl font-semibold text-[#1A1C4B] mb-2">Share the FreshMark Experience</h3>
+              <p className="text-slate-500 text-sm mb-6 max-w-md font-medium leading-relaxed">
+                Invite friends to use FreshMark. When they sign up and place their first order using your code, you'll instantly earn bonus loyalty points to use on your next wash.
+              </p>
+              
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                <div className="bg-slate-50 border border-slate-200 rounded-sm px-4 py-2 flex items-center justify-between min-w-[200px]">
+                  <span className="text-lg font-semibold tracking-widest font-mono text-[#1A1C4B]">{customer?.referral_code || '------'}</span>
+                </div>
+                <button 
+                  onClick={copyReferral} 
+                  className="bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold py-2 px-6 rounded-sm text-sm transition-colors shadow-sm"
+                >
+                  {copied ? 'Code Copied!' : 'Copy Code'}
+                </button>
+              </div>
             </div>
-            <h3 className="text-xl sm:text-2xl font-semibold text-[#1A1C4B] mb-2">Share the FreshMark Experience</h3>
-            <p className="text-slate-500 text-sm mb-6 max-w-md font-medium leading-relaxed">
-              Invite friends to use FreshMark. When they sign up and place their first order using your code, you'll instantly earn bonus loyalty points to use on your next wash.
-            </p>
-            
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-              <div className="bg-slate-50 border border-slate-200 rounded-sm px-4 py-2 flex items-center justify-between min-w-[200px]">
-                <span className="text-lg font-semibold tracking-widest font-mono text-[#1A1C4B]">{customer?.referral_code || '------'}</span>
+
+            {/* Quick Review Card */}
+            <div className="bg-white rounded-md p-6 shadow-sm border border-slate-200 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-sm bg-amber-50 border border-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                  <Icon.Star className="w-5 h-5 fill-amber-500" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold text-[#1A1C4B]">Rate Your Experience</h3>
+                  <p className="text-xs text-slate-500">Share your feedback or rate our services.</p>
+                </div>
               </div>
               <button 
-                onClick={copyReferral} 
-                className="bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold py-2 px-6 rounded-sm text-sm transition-colors shadow-sm"
+                onClick={() => setActiveOrderForReview({ id: null, order_number: 'General Service' })}
+                className="bg-[#1A1C4B] hover:bg-[#25286a] text-white font-semibold py-2 px-4 rounded-sm text-xs transition-colors shrink-0"
               >
-                {copied ? 'Code Copied!' : 'Copy Code'}
+                Leave Review
               </button>
             </div>
           </div>
@@ -499,11 +599,11 @@ export default function CustomerDashboardPage() {
                         </span>
                       </div>
                       <p className="text-sm font-semibold text-[#1A1C4B]">{order.items?.length || 0} Garments / Items</p>
-                      <p className="text-xs text-slate-500 mt-0.5">Submitted on {new Date(order.created_at).toLocaleDateString()}</p>
+                      <p className="text-xs text-slate-500 mt-0.5">Submitted on {order.created_at ? new Date(order.created_at).toLocaleDateString() : ''}</p>
                     </div>
                     <div className="text-left md:text-right">
-                      <span className="text-[10px] font-semibold text-[#f97316] uppercase tracking-widest block mb-0.5">{order.status.replace(/_/g, ' ')}</span>
-                      <p className="text-base font-semibold text-[#1A1C4B] tabular-nums">KES {Number(order.total_amount).toLocaleString()}</p>
+                      <span className="text-[10px] font-semibold text-[#f97316] uppercase tracking-widest block mb-0.5">{order.status ? order.status.replace(/_/g, ' ') : ''}</span>
+                      <p className="text-base font-semibold text-[#1A1C4B] tabular-nums">KES {Number(order.total_amount || 0).toLocaleString()}</p>
                     </div>
                   </div>
 
@@ -513,7 +613,7 @@ export default function CustomerDashboardPage() {
                       {['Received', 'Washing', 'Drying', 'Ready'].map((step, idx) => {
                         let stepIndex = idx;
                         if (step === 'Ready') stepIndex = 4;
-                        const isActive = getProgressStep(order.status) >= stepIndex;
+                        const isActive = getProgressStep(order.status || '') >= stepIndex;
                         return (
                           <div key={step} className="flex flex-col items-center">
                             <div className={`w-2.5 h-2.5 rounded-full mb-1.5 border-2 transition-all bg-white ${isActive ? 'border-[#f97316]' : 'border-slate-300'}`}></div>
@@ -525,12 +625,12 @@ export default function CustomerDashboardPage() {
                     <div className="relative h-1 bg-slate-200 rounded-full mx-3 -mt-[22px] z-0">
                       <div 
                         className="absolute top-0 left-0 h-full bg-[#f97316] rounded-full transition-all duration-500"
-                        style={{ width: `${Math.min(100, (getProgressStep(order.status) / 4) * 100)}%` }}
+                        style={{ width: `${Math.min(100, (getProgressStep(order.status || '') / 4) * 100)}%` }}
                       ></div>
                     </div>
                   </div>
 
-                  {order.status.includes('ready') && (
+                  {order.status && order.status.includes('ready') && order.tracking_barcode && (
                     <div className="mt-4 p-4 border border-emerald-200 bg-emerald-50 rounded-sm flex flex-col sm:flex-row items-center justify-between gap-4">
                       <div className="flex items-center gap-2 text-emerald-800">
                         <Icon.Check className="w-4 h-4" />
@@ -548,27 +648,71 @@ export default function CustomerDashboardPage() {
         </div>
 
         {/* =========================================
-            5. PAST ORDERS HISTORY
+            5. PAST ORDERS HISTORY & REVIEWS
         ========================================= */}
-        {completedOrders.length > 0 && (
-          <div className="bg-white rounded-md shadow-sm border border-slate-200 p-6 space-y-4">
-            <h2 className="text-sm font-semibold text-[#1A1C4B] tracking-tight border-b border-slate-100 pb-4">Past Orders</h2>
-            <div className="space-y-2 max-h-64 overflow-y-auto custom-scrollbar pr-2">
-              {completedOrders.map(order => (
-                <div key={order.id} className="flex justify-between items-center p-3 rounded-sm bg-slate-50 border border-slate-200 hover:border-slate-300 transition-colors">
-                  <div>
-                    <p className="font-semibold text-xs text-[#1A1C4B]">{order.order_number}</p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">{new Date(order.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Past Orders */}
+          {completedOrders.length > 0 && (
+            <div className="bg-white rounded-md shadow-sm border border-slate-200 p-6 space-y-4">
+              <h2 className="text-sm font-semibold text-[#1A1C4B] tracking-tight border-b border-slate-100 pb-4">Past Orders</h2>
+              <div className="space-y-2.5 max-h-64 overflow-y-auto custom-scrollbar pr-2">
+                {completedOrders.map(order => (
+                  <div key={order.id} className="flex justify-between items-center p-3 rounded-sm bg-slate-50 border border-slate-200 hover:border-slate-300 transition-colors">
+                    <div>
+                      <p className="font-semibold text-xs text-[#1A1C4B]">{order.order_number}</p>
+                      <p className="text-[11px] text-slate-500 mt-0.5">{order.created_at ? new Date(order.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}</p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className="text-right">
+                        <p className="font-semibold text-xs text-[#1A1C4B] tabular-nums mb-1">KES {Number(order.total_amount || 0).toLocaleString()}</p>
+                        <span className="text-[9px] font-semibold text-emerald-700 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-sm uppercase tracking-wider">Delivered</span>
+                      </div>
+                      <button 
+                        onClick={() => setActiveOrderForReview(order)}
+                        className="px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-100 text-[#1A1C4B] text-xs font-semibold rounded-sm transition-colors"
+                      >
+                        Rate
+                      </button>
+                    </div>
                   </div>
-                  <div className="text-right flex flex-col items-end">
-                    <p className="font-semibold text-xs text-[#1A1C4B] tabular-nums mb-1">KES {Number(order.total_amount).toLocaleString()}</p>
-                    <span className="text-[9px] font-semibold text-emerald-700 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-sm uppercase tracking-wider">Delivered</span>
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
+          )}
+
+          {/* Submitted Reviews History */}
+          <div className="bg-white rounded-md shadow-sm border border-slate-200 p-6 space-y-4">
+            <h2 className="text-sm font-semibold text-[#1A1C4B] tracking-tight border-b border-slate-100 pb-4 flex items-center gap-2">
+              <Icon.Star className="w-4 h-4 text-amber-500 fill-amber-500" />
+              Your Submitted Reviews
+            </h2>
+            {reviews.length === 0 ? (
+              <div className="text-center py-8 text-xs text-slate-400">
+                You haven't submitted any reviews yet.
+              </div>
+            ) : (
+              <div className="space-y-3 max-h-64 overflow-y-auto custom-scrollbar pr-2">
+                {reviews.map(rev => (
+                  <div key={rev.id} className="p-3 bg-slate-50 border border-slate-200 rounded-sm space-y-1">
+                    <div className="flex justify-between items-center">
+                      <div className="flex items-center gap-1 text-amber-500">
+                        {Array.from({ length: rev.rating }).map((_, i) => (
+                          <Icon.Star key={i} className="w-3.5 h-3.5 fill-amber-500" />
+                        ))}
+                        <span className="text-xs font-bold text-slate-700 ml-1">{rev.rating}.0</span>
+                      </div>
+                      <span className="text-[10px] text-slate-400">{new Date(rev.created_at).toLocaleDateString()}</span>
+                    </div>
+                    {rev.order && (
+                      <p className="text-[10px] font-semibold text-[#f97316]">Order #{rev.order.order_number}</p>
+                    )}
+                    <p className="text-xs text-slate-600">{rev.comment || 'No comment provided.'}</p>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
-        )}
+        </div>
 
       </main>
 
@@ -633,6 +777,68 @@ export default function CustomerDashboardPage() {
             >
               Continue to Dashboard
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Review Modal */}
+      {activeOrderForReview !== null && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in">
+          <div className="bg-white rounded-md max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+            <div className="flex justify-between items-center">
+              <h3 className="text-base font-semibold text-[#1A1C4B]">
+                {activeOrderForReview.id ? `Review Order #${activeOrderForReview.order_number}` : 'Rate Our Service'}
+              </h3>
+              <button onClick={() => setActiveOrderForReview(null)} className="text-slate-400 hover:text-slate-600">
+                <Icon.X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleReviewSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Star Rating (1 - 5)</label>
+                <select 
+                  value={reviewRating} 
+                  onChange={e => setReviewRating(Number(e.target.value))} 
+                  className={inputClass}
+                >
+                  <option value={5}>★★★★★ (5 Stars - Excellent)</option>
+                  <option value={4}>★★★★☆ (4 Stars - Good)</option>
+                  <option value={3}>★★★☆☆ (3 Stars - Average)</option>
+                  <option value={2}>★★☆☆☆ (2 Stars - Poor)</option>
+                  <option value={1}>★☆☆☆☆ (1 Star - Terrible)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Comment (Optional)</label>
+                <textarea 
+                  value={reviewComment} 
+                  onChange={e => setReviewComment(e.target.value)} 
+                  rows={3} 
+                  className={inputClass} 
+                  placeholder="How was our service?"
+                ></textarea>
+              </div>
+
+              <div className="flex gap-3 pt-2">
+                <button 
+                  type="button" 
+                  onClick={() => setActiveOrderForReview(null)} 
+                  className="flex-1 py-2.5 border border-slate-300 rounded-sm text-sm font-medium text-slate-600 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+                <button 
+                  type="submit" 
+                  disabled={submittingReview} 
+                  className="flex-1 py-2.5 bg-[#1A1C4B] text-white rounded-sm text-sm font-semibold hover:bg-[#25286a] flex items-center justify-center gap-2"
+                >
+                  {submittingReview && <Icon.Spinner className="w-4 h-4" />}
+                  Submit Review
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

@@ -122,8 +122,14 @@ export default function AdminSettingsPage() {
     try {
       const formData = new FormData();
       Object.keys(settings).forEach(key => {
-        if (settings[key] !== null && settings[key] !== undefined) {
-          formData.append(key, settings[key]);
+        const val = settings[key];
+        if (val instanceof File) {
+          formData.append(key, val);
+        } else if (val !== null && val !== undefined) {
+          // Explicitly append empty strings so the backend knows the field was cleared
+          formData.append(key, String(val)); 
+        } else {
+          formData.append(key, '');
         }
       });
 
@@ -140,10 +146,12 @@ export default function AdminSettingsPage() {
       
     } catch (err: any) {
       console.error('Failed to save settings:', err.response?.data || err);
-      setNotification({ 
-        type: 'error', 
-        message: err.response?.data?.message || 'A network or server error occurred while saving.' 
-      });
+      // More descriptive error handling for permission issues
+      const errorMessage = err.response?.status === 403 
+        ? 'Access Denied: Your account role lacks permissions to save settings.' 
+        : err.response?.data?.message || 'A network or server error occurred while saving.';
+        
+      setNotification({ type: 'error', message: errorMessage });
     } finally {
       setSaving(false);
     }
@@ -269,19 +277,19 @@ export default function AdminSettingsPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Business Name</label>
-                    <input name="business_name" value={settings.business_name || ''} onChange={handleChange} className={inputClass} />
+                    <input name="business_name" value={settings.business_name ?? ''} onChange={handleChange} className={inputClass} />
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Business Reg / KRA PIN</label>
-                    <input name="business_reg_no" value={settings.business_reg_no || ''} onChange={handleChange} className={inputClass} />
+                    <input name="business_reg_no" value={settings.business_reg_no ?? ''} onChange={handleChange} className={inputClass} />
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Public Contact Phone</label>
-                    <input name="contact_phone" value={settings.contact_phone || ''} onChange={handleChange} className={inputClass} />
+                    <input name="contact_phone" value={settings.contact_phone ?? ''} onChange={handleChange} className={inputClass} />
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Public Contact Email</label>
-                    <input name="contact_email" value={settings.contact_email || ''} onChange={handleChange} className={inputClass} />
+                    <input name="contact_email" value={settings.contact_email ?? ''} onChange={handleChange} className={inputClass} />
                   </div>
                 </div>
 
@@ -290,7 +298,7 @@ export default function AdminSettingsPage() {
                   <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
                     <input type="file" name="logo_file" onChange={handleFileChange} accept="image/*" className={fileInputClass} />
                     <span className="text-slate-400 text-xs font-semibold uppercase tracking-wider">OR</span>
-                    <input name="logo_url" value={settings.logo_url || ''} onChange={handleChange} placeholder="Paste Image URL" className={`flex-1 ${inputClass}`} />
+                    <input name="logo_url" value={settings.logo_url ?? ''} onChange={handleChange} placeholder="Paste Image URL" className={`flex-1 ${inputClass}`} />
                   </div>
                 </div>
               </div>
@@ -304,23 +312,23 @@ export default function AdminSettingsPage() {
                 <div>
                   <div className="mb-5 pb-4 border-b border-slate-100 dark:border-slate-700/60">
                     <h2 className="text-base font-semibold text-slate-900 dark:text-white">Hero Typography</h2>
-                    <p className="text-sm text-slate-500 mt-1">Manage the main headings and description on the landing page. Both headings are optional (use either or both).</p>
+                    <p className="text-sm text-slate-500 mt-1">Manage the main headings and description on the landing page. Both headings are optional (use either or both). Delete text to leave blank.</p>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
                     <div>
                       <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Main Heading Line 1 (Dark Text - Optional)</label>
-                      <input name="hero_heading_1" value={settings.hero_heading_1 || ''} onChange={handleChange} placeholder="e.g. Versatile App For" className={inputClass} />
+                      <input name="hero_heading_1" value={settings.hero_heading_1 ?? ''} onChange={handleChange} placeholder="e.g. Versatile App For" className={inputClass} />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Main Heading Line 2 (Highlighted/Underlined Text - Optional)</label>
-                      <input name="hero_heading_2" value={settings.hero_heading_2 || ''} onChange={handleChange} placeholder="e.g. Smart Laundry" className={inputClass} />
+                      <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Main Heading Line 2 (Highlighted Text - Optional)</label>
+                      <input name="hero_heading_2" value={settings.hero_heading_2 ?? ''} onChange={handleChange} placeholder="e.g. Smart Laundry" className={inputClass} />
                     </div>
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Hero Description Paragraph</label>
-                    <textarea name="hero_description" value={settings.hero_description || ''} onChange={handleChange} rows={3} placeholder="A short description under the headline..." className={inputClass} />
+                    <textarea name="hero_description" value={settings.hero_description ?? ''} onChange={handleChange} rows={3} placeholder="A short description under the headline..." className={inputClass} />
                   </div>
                 </div>
 
@@ -343,7 +351,7 @@ export default function AdminSettingsPage() {
                       <span className="text-slate-400 text-xs font-semibold uppercase tracking-wider">OR</span>
                       <input 
                         name="delivery_gif" 
-                        value={settings.delivery_gif || ''} 
+                        value={settings.delivery_gif ?? ''} 
                         onChange={handleChange} 
                         placeholder="Paste Image/GIF URL" 
                         className={`flex-1 ${inputClass}`}
@@ -391,7 +399,7 @@ export default function AdminSettingsPage() {
                           <span className="flex-shrink-0 mx-4 text-slate-400 text-[10px] font-semibold uppercase tracking-wider">OR PASTE URL</span>
                           <div className="flex-grow border-t border-slate-200 dark:border-slate-700"></div>
                         </div>
-                        <input name={`about_gallery_url_${num}`} value={settings[`about_gallery_url_${num}`] || ''} onChange={handleChange} placeholder="https://..." className={inputClass} />
+                        <input name={`about_gallery_url_${num}`} value={settings[`about_gallery_url_${num}`] ?? ''} onChange={handleChange} placeholder="https://..." className={inputClass} />
                       </div>
 
                       {/* Active Indicator */}
@@ -420,7 +428,7 @@ export default function AdminSettingsPage() {
                   {/* Toggle Banner On/Off */}
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Popup Status</label>
-                    <select name="promo_banner_type" value={settings.promo_banner_type || 'none'} onChange={handleChange} className={inputClass}>
+                    <select name="promo_banner_type" value={settings.promo_banner_type ?? 'none'} onChange={handleChange} className={inputClass}>
                       <option value="none">Disabled (Hidden)</option>
                       <option value="active">Active (Display 1-Minute Popup)</option>
                     </select>
@@ -432,14 +440,14 @@ export default function AdminSettingsPage() {
                     <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
                       <input type="file" name="promo_banner_file" onChange={handleFileChange} accept="image/svg+xml,image/gif,image/png,image/jpeg" className={fileInputClass} />
                       <span className="text-slate-400 text-xs font-semibold uppercase tracking-wider">OR</span>
-                      <input name="promo_banner_image" value={settings.promo_banner_image || ''} onChange={handleChange} placeholder="Paste Image URL" className={`flex-1 ${inputClass}`} />
+                      <input name="promo_banner_image" value={settings.promo_banner_image ?? ''} onChange={handleChange} placeholder="Paste Image URL" className={`flex-1 ${inputClass}`} />
                     </div>
                   </div>
 
                   {/* Click-Through Link */}
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Popup Click-Through Link (Where clicking the ad directs users)</label>
-                    <input name="promo_banner_link" value={settings.promo_banner_link || '/dashboard'} onChange={handleChange} placeholder="e.g. /dashboard or /services" className={inputClass} />
+                    <input name="promo_banner_link" value={settings.promo_banner_link ?? '/dashboard'} onChange={handleChange} placeholder="e.g. /dashboard or /services" className={inputClass} />
                   </div>
 
                   {/* Live Preview Box */}
@@ -473,21 +481,21 @@ export default function AdminSettingsPage() {
                     <div className="bg-slate-50 dark:bg-slate-900/50 px-4 py-2 border-b border-slate-200 dark:border-slate-700">
                       <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Order Received</label>
                     </div>
-                    <textarea name="wa_template_received" value={settings.wa_template_received || 'Hello {name}, we have received your order {order_number}.'} onChange={handleChange} rows={2} className="w-full p-4 text-sm font-medium outline-none resize-none bg-white dark:bg-slate-900" />
+                    <textarea name="wa_template_received" value={settings.wa_template_received ?? 'Hello {name}, we have received your order {order_number}.'} onChange={handleChange} rows={2} className="w-full p-4 text-sm font-medium outline-none resize-none bg-white dark:bg-slate-900" />
                   </div>
 
                   <div className="border border-slate-200 dark:border-slate-700 rounded-sm overflow-hidden focus-within:border-slate-400 focus-within:ring-1 focus-within:ring-slate-400 transition-all">
                     <div className="bg-slate-50 dark:bg-slate-900/50 px-4 py-2 border-b border-slate-200 dark:border-slate-700">
                       <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Ready for Collection</label>
                     </div>
-                    <textarea name="wa_template_ready" value={settings.wa_template_ready || 'Hello {name}, your laundry {order_number} is ready! Amount due: KES {amount}.'} onChange={handleChange} rows={2} className="w-full p-4 text-sm font-medium outline-none resize-none bg-white dark:bg-slate-900" />
+                    <textarea name="wa_template_ready" value={settings.wa_template_ready ?? 'Hello {name}, your laundry {order_number} is ready! Amount due: KES {amount}.'} onChange={handleChange} rows={2} className="w-full p-4 text-sm font-medium outline-none resize-none bg-white dark:bg-slate-900" />
                   </div>
 
                   <div className="border border-slate-200 dark:border-slate-700 rounded-sm overflow-hidden focus-within:border-slate-400 focus-within:ring-1 focus-within:ring-slate-400 transition-all">
                     <div className="bg-slate-50 dark:bg-slate-900/50 px-4 py-2 border-b border-slate-200 dark:border-slate-700">
                       <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Payment Received</label>
                     </div>
-                    <textarea name="wa_template_paid" value={settings.wa_template_paid || 'Thank you {name}, we have received your payment of KES {amount} for order {order_number}.'} onChange={handleChange} rows={2} className="w-full p-4 text-sm font-medium outline-none resize-none bg-white dark:bg-slate-900" />
+                    <textarea name="wa_template_paid" value={settings.wa_template_paid ?? 'Thank you {name}, we have received your payment of KES {amount} for order {order_number}.'} onChange={handleChange} rows={2} className="w-full p-4 text-sm font-medium outline-none resize-none bg-white dark:bg-slate-900" />
                   </div>
                 </div>
               </div>
@@ -504,15 +512,15 @@ export default function AdminSettingsPage() {
                 <div className="space-y-5">
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Header Call-to-Action Link</label>
-                    <input name="nav_cta_link" value={settings.nav_cta_link || '/dashboard'} onChange={handleChange} className={inputClass} />
+                    <input name="nav_cta_link" value={settings.nav_cta_link ?? '/dashboard'} onChange={handleChange} className={inputClass} />
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Footer Facebook Link</label>
-                    <input name="social_facebook" value={settings.social_facebook || ''} onChange={handleChange} placeholder="https://facebook.com/..." className={inputClass} />
+                    <input name="social_facebook" value={settings.social_facebook ?? ''} onChange={handleChange} placeholder="https://facebook.com/..." className={inputClass} />
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Footer Instagram Link</label>
-                    <input name="social_instagram" value={settings.social_instagram || ''} onChange={handleChange} placeholder="https://instagram.com/..." className={inputClass} />
+                    <input name="social_instagram" value={settings.social_instagram ?? ''} onChange={handleChange} placeholder="https://instagram.com/..." className={inputClass} />
                   </div>
                 </div>
               </div>
@@ -534,7 +542,7 @@ export default function AdminSettingsPage() {
                     <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
                       <input type="file" name="company_profile_file" onChange={handleFileChange} accept=".pdf,.doc,.docx" className={fileInputClass} />
                       <span className="text-slate-400 text-xs font-semibold uppercase tracking-wider">OR</span>
-                      <input name="company_profile_url" value={settings.company_profile_url || ''} onChange={handleChange} placeholder="Paste Document URL" className={`flex-1 ${inputClass}`} />
+                      <input name="company_profile_url" value={settings.company_profile_url ?? ''} onChange={handleChange} placeholder="Paste Document URL" className={`flex-1 ${inputClass}`} />
                     </div>
                     {settings.company_profile_url && typeof settings.company_profile_url === 'string' && (
                       <div className="mt-4 flex items-center gap-2 text-xs font-medium text-emerald-600 dark:text-emerald-400">
@@ -550,7 +558,7 @@ export default function AdminSettingsPage() {
                     <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
                       <input type="file" name="rates_document_file" onChange={handleFileChange} accept=".pdf,.doc,.docx" className={fileInputClass} />
                       <span className="text-slate-400 text-xs font-semibold uppercase tracking-wider">OR</span>
-                      <input name="rates_document_url" value={settings.rates_document_url || ''} onChange={handleChange} placeholder="Paste Document URL" className={`flex-1 ${inputClass}`} />
+                      <input name="rates_document_url" value={settings.rates_document_url ?? ''} onChange={handleChange} placeholder="Paste Document URL" className={`flex-1 ${inputClass}`} />
                     </div>
                     {settings.rates_document_url && typeof settings.rates_document_url === 'string' && (
                       <div className="mt-4 flex items-center gap-2 text-xs font-medium text-emerald-600 dark:text-emerald-400">
@@ -566,6 +574,7 @@ export default function AdminSettingsPage() {
 
           </form>
         </div>
+        
       </div>
     </div>
   );

@@ -48,6 +48,13 @@ const Icon = {
       <polyline points="10 9 9 9 8 9" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
+  
+  Star: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+
   Mail: (p: { className?: string }) => (
     <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
       <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" strokeLinecap="round" strokeLinejoin="round" />
@@ -299,8 +306,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}
-
-      {/* Sidebar */}
+{/* Sidebar */}
       <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-slate-800 flex flex-col border-r border-slate-200 dark:border-slate-700 transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static shadow-xl lg:shadow-none ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         
         {/* Sidebar Header (Logo) */}
@@ -326,6 +332,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               
               <NavItem href="/admin/reports" icon={Icon.BarChart} label="Reports & Analytics" />
               <NavItem href="/admin/customers" icon={Icon.Users} label="Customers (CRM)" />
+              <NavItem href="/admin/reviews" icon={Icon.Star} label="Customer Reviews" />
               <NavItem href="/admin/operations" icon={Icon.Activity} label="Finance & Operations" />
               <NavItem href="/admin/services" icon={Icon.Layers} label="Services & Pricing" />
               <NavItem href="/admin/staff" icon={Icon.Users} label="Team & Staff" />
@@ -341,6 +348,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </>
           )}
         </nav>
+      
 
         {/* Lower Sidebar (Profile & Logout) */}
         <div className="shrink-0 p-4 border-t border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/80">

@@ -17,14 +17,14 @@ interface OrderItem {
 }
 
 interface Order {
-  id: number;
+  id: number | null;
   order_number: string;
-  tracking_barcode: string;
-  status: string;
-  payment_status: string;
-  total_amount: string;
-  created_at: string;
-  items: OrderItem[];
+  tracking_barcode?: string;
+  status?: string;
+  payment_status?: string;
+  total_amount?: string;
+  created_at?: string;
+  items?: OrderItem[];
 }
 
 interface CustomerProfile {
@@ -525,12 +525,12 @@ export default function CustomerDashboardPage() {
       )}
 
       {/* 5. LEAVE REVIEW MODAL */}
-      {activeOrderForReview && (
+      {activeOrderForReview !== null && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in">
           <div className="bg-white dark:bg-slate-800 rounded-md max-w-md w-full p-6 shadow-xl border border-slate-200 dark:border-slate-700 space-y-4">
             <div className="flex justify-between items-center">
               <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-                Review Order #{activeOrderForReview.order_number}
+                {activeOrderForReview.id ? `Review Order #${activeOrderForReview.order_number}` : 'Rate Our Service'}
               </h3>
               <button onClick={() => setActiveOrderForReview(null)} className="text-slate-400 hover:text-slate-600">
                 <Icon.X className="w-5 h-5" />
@@ -621,8 +621,8 @@ export default function CustomerDashboardPage() {
 
       <main className="max-w-4xl mx-auto px-4 sm:px-6 mt-6 space-y-6">
         
-        {/* STATS & LOYALTY CARDS */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {/* STATS & REVIEW CARDS */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           
           <div className="bg-white dark:bg-slate-800 p-5 rounded-md shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
             <div>
@@ -682,6 +682,25 @@ export default function CustomerDashboardPage() {
             </div>
           </div>
 
+          <div className="bg-white dark:bg-slate-800 p-5 rounded-md shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <Icon.Star className="w-4 h-4 text-amber-500 fill-amber-500" />
+                <p className="text-xs font-semibold text-amber-700 dark:text-amber-400 uppercase tracking-wider">Leave a Review</p>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
+                Rate your experience and share feedback with our team.
+              </p>
+            </div>
+            <button 
+              onClick={() => setActiveOrderForReview({ id: null, order_number: 'General Service' })}
+              className="w-full bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white font-medium py-2 rounded-sm text-xs transition-colors shadow-sm flex items-center justify-center gap-1.5"
+            >
+              <Icon.Star className="w-3.5 h-3.5 fill-white" />
+              Rate Our Service
+            </button>
+          </div>
+
         </div>
 
         {/* ACTIVE ORDERS SECTION */}
@@ -709,13 +728,13 @@ export default function CustomerDashboardPage() {
                     <p className="font-semibold text-sm text-slate-900 dark:text-white">
                       {order.items?.length || 0} Items
                     </p>
-                    <p className="text-xs text-slate-500 mt-0.5">Dropped off {new Date(order.created_at).toLocaleDateString()}</p>
+                    <p className="text-xs text-slate-500 mt-0.5">Dropped off {order.created_at ? new Date(order.created_at).toLocaleDateString() : ''}</p>
                   </div>
                   <div className="text-right">
                     <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-                      {order.status.replace(/_/g, ' ')}
+                      {order.status ? order.status.replace(/_/g, ' ') : ''}
                     </span>
-                    <p className="text-base font-semibold text-slate-900 dark:text-white mt-0.5 tabular-nums">KES {Number(order.total_amount).toLocaleString()}</p>
+                    <p className="text-base font-semibold text-slate-900 dark:text-white mt-0.5 tabular-nums">KES {Number(order.total_amount || 0).toLocaleString()}</p>
                   </div>
                 </div>
 
@@ -725,7 +744,7 @@ export default function CustomerDashboardPage() {
                     {['Received', 'Washing', 'Drying', 'Ready'].map((step, idx) => {
                       let stepIndex = idx;
                       if (step === 'Ready') stepIndex = 4;
-                      const isActive = getProgressStep(order.status) >= stepIndex;
+                      const isActive = getProgressStep(order.status || '') >= stepIndex;
                       return (
                         <div key={step} className="flex flex-col items-center">
                           <div className={`w-3.5 h-3.5 rounded-full mb-1 border-2 transition-colors ${isActive ? 'bg-indigo-600 border-indigo-200 dark:border-indigo-900/50' : 'bg-slate-200 dark:bg-slate-700 border-transparent'}`}></div>
@@ -738,13 +757,13 @@ export default function CustomerDashboardPage() {
                   <div className="relative h-1 bg-slate-200 dark:bg-slate-700 rounded-full mt-[-28px] mb-6 mx-4 z-0">
                     <div 
                       className="absolute top-0 left-0 h-full bg-indigo-600 rounded-full transition-all duration-500 ease-out"
-                      style={{ width: `${Math.min(100, (getProgressStep(order.status) / 4) * 100)}%` }}
+                      style={{ width: `${Math.min(100, (getProgressStep(order.status || '') / 4) * 100)}%` }}
                     ></div>
                   </div>
                 </div>
 
                 {/* Barcode if Ready */}
-                {order.status.includes('ready') && (
+                {order.status && order.status.includes('ready') && order.tracking_barcode && (
                   <div className="p-5 border-t border-dashed border-slate-200 dark:border-slate-700 bg-emerald-50/50 dark:bg-emerald-900/10 flex flex-col items-center justify-center text-center">
                     <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 mb-2.5">
                       <Icon.Check className="w-4 h-4" />
@@ -772,11 +791,11 @@ export default function CustomerDashboardPage() {
                 <div key={order.id} className="bg-white dark:bg-slate-800 p-4 rounded-md shadow-sm border border-slate-200 dark:border-slate-700 flex justify-between items-center">
                   <div>
                     <p className="font-semibold text-xs text-slate-900 dark:text-white">{order.order_number}</p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">{new Date(order.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                    <p className="text-[11px] text-slate-500 mt-0.5">{order.created_at ? new Date(order.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}</p>
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="text-right">
-                      <p className="font-semibold text-xs text-slate-900 dark:text-white tabular-nums">KES {Number(order.total_amount).toLocaleString()}</p>
+                      <p className="font-semibold text-xs text-slate-900 dark:text-white tabular-nums">KES {Number(order.total_amount || 0).toLocaleString()}</p>
                       <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-400 px-2 py-0.5 rounded-sm uppercase tracking-wider mt-1 inline-block">Delivered</span>
                     </div>
                     <button 

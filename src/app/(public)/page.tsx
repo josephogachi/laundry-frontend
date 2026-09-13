@@ -206,22 +206,19 @@ export default function HomePage() {
 )}
 
         {/* 1. HERO SECTION */}
-        <section className="relative min-h-[85vh] lg:min-h-[90vh] pt-24 pb-32 flex items-center overflow-hidden bg-[#FAFBFF]">
+        <section className="relative min-h-[85vh] lg:min-h-[90vh] pt-20 pb-28 flex items-center overflow-hidden bg-[#FAFBFF]">
           
           <div className="absolute top-0 right-0 w-[50vw] h-[50vw] max-w-[600px] bg-amber-100/50 rounded-full blur-[100px] -translate-y-1/4 translate-x-1/4 pointer-events-none"></div>
           <div className="absolute bottom-0 left-0 w-[40vw] h-[40vw] max-w-[500px] bg-indigo-100/50 rounded-full blur-[100px] translate-y-1/4 -translate-x-1/4 pointer-events-none"></div>
           
-          <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 w-full flex flex-col lg:flex-row items-center gap-12 lg:gap-8 z-10">
+          <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 w-full flex flex-col lg:flex-row items-center gap-14 lg:gap-8 z-10">
             
-            <div className="w-full lg:w-1/2 text-center lg:text-left pt-10 lg:pt-0">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white shadow-sm border border-slate-100 mb-6">
-                <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                <span className="text-xs font-bold text-slate-500 tracking-wide">{siteContent.hero_preheading || 'Boost Your Routine'}</span>
-              </div>
+            {/* Left Content Area */}
+            <div className="w-full lg:w-1/2 text-center lg:text-left pt-8 lg:pt-0">
               
-              <h1 className="text-5xl sm:text-6xl lg:text-[4.5rem] font-black text-[#1a1c4b] leading-[1.1] tracking-tight mb-6">
+              <h1 className="text-5xl sm:text-6xl lg:text-[4.5rem] font-black text-[#1a1c4b] leading-[1.1] tracking-tight mb-8">
                 {siteContent.hero_heading_1 || 'Versatile App For'} <br className="hidden sm:block" />
-                <span className="relative">
+                <span className="relative inline-block mt-2">
                   {siteContent.hero_heading_2 || 'Smart Laundry'}
                   <svg className="absolute -bottom-2 left-0 w-full h-3 text-amber-400" viewBox="0 0 100 10" preserveAspectRatio="none">
                     <path d="M0 5 Q 50 10 100 5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/>
@@ -229,11 +226,11 @@ export default function HomePage() {
                 </span>
               </h1>
               
-              <p className="text-lg text-slate-500 font-medium mb-10 max-w-lg mx-auto lg:mx-0 leading-relaxed">
+              <p className="text-lg text-slate-500 font-medium mb-12 max-w-lg mx-auto lg:mx-0 leading-relaxed">
                 {siteContent.hero_description || 'We handle the dirty work. Schedule a pickup, track your delivery, and enjoy fresh, folded laundry delivered straight to your door in Kitengela.'}
               </p>
               
-              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-5">
                 <button 
                   onClick={() => document.getElementById('booking-form')?.scrollIntoView({ behavior: 'smooth' })}
                   className="w-full sm:w-auto bg-[#1a1c4b] hover:bg-indigo-900 text-white font-black py-4 px-8 rounded-2xl shadow-[0_10px_30px_rgba(26,28,75,0.2)] transition-all hover:-translate-y-1"
@@ -241,14 +238,17 @@ export default function HomePage() {
                   Schedule Pickup
                 </button>
                 <div className="flex items-center gap-3 px-4 py-2">
-                  <div className="w-10 h-10 rounded-full bg-amber-100 text-amber-500 flex items-center justify-center shrink-0">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                  <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-500 flex items-center justify-center shrink-0">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                    </svg>
                   </div>
-                  <span className="font-bold text-[#1a1c4b]">0729 998 509</span>
+                  <span className="font-bold text-[#1a1c4b] text-lg">0729 998 509</span>
                 </div>
               </div>
             </div>
 
+            {/* Right Image & Floating Metrics Area */}
             <div className="w-full lg:w-1/2 relative h-[450px] lg:h-[600px] flex items-center justify-center">
               <img 
                 src="/lady-transparent.png" 
@@ -260,7 +260,7 @@ export default function HomePage() {
                 }}
               />
 
-              {/* Floating Metric 1 - Express Turnaround (Now scaled dynamically so it's always visible!) */}
+              {/* Floating Metric 1 - Express Turnaround */}
               <div className="absolute top-[10%] left-[-2%] sm:left-[10%] z-30 animate-float-1 flex items-center gap-2 sm:gap-3 bg-white/90 backdrop-blur-md px-3 sm:px-5 py-2 sm:py-3 rounded-xl sm:rounded-2xl shadow-xl border border-white scale-75 sm:scale-100 origin-left">
                 <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
                   <svg className="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
@@ -268,7 +268,7 @@ export default function HomePage() {
                 <span className="font-bold text-[#1a1c4b] text-xs sm:text-sm whitespace-nowrap">Express Turnaround</span>
               </div>
 
-              {/* Floating Metric 2 - Rating (Now perfectly positioned for mobile & desktop) */}
+              {/* Floating Metric 2 - Rating */}
               <div className="absolute bottom-[10%] left-[-5%] sm:-left-[5%] z-30 animate-float-2 bg-white/90 backdrop-blur-md p-3 sm:p-4 rounded-[1rem] sm:rounded-3xl shadow-xl border border-white text-center flex flex-col items-center scale-90 sm:scale-100">
                 <div className="relative w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mb-1 sm:mb-2">
                   <svg className="w-full h-full transform -rotate-90 absolute" viewBox="0 0 36 36">
@@ -280,7 +280,7 @@ export default function HomePage() {
                 <span className="text-[9px] sm:text-[10px] font-black text-slate-500 uppercase tracking-widest">User Rating</span>
               </div>
 
-              {/* Floating Metric 3 - Rider Tracking (Now visible on small screens!) */}
+              {/* Floating Metric 3 - Rider Tracking */}
               <div className="absolute top-[35%] sm:top-[25%] right-[-5%] sm:-right-[10%] z-30 animate-float-3 bg-white/90 backdrop-blur-md p-3 sm:p-4 rounded-xl sm:rounded-[24px] shadow-xl border border-white w-32 sm:w-40 scale-75 sm:scale-100 origin-right">
                 <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 bg-amber-200 rounded-full overflow-hidden shrink-0">

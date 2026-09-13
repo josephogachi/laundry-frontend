@@ -100,6 +100,7 @@ export default function POSPage() {
   
   // Order Settings
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'mpesa' | 'card'>('mpesa');
+  const [paymentStatus, setPaymentStatus] = useState<'paid' | 'unpaid'>('paid');
   const [deliveryMethod, setDeliveryMethod] = useState<'pickup' | 'delivery'>('pickup');
   const [useLoyaltyBalance, setUseLoyaltyBalance] = useState(false);
   const [friendReferralCode, setFriendReferralCode] = useState('');
@@ -202,6 +203,7 @@ export default function POSPage() {
         customer_name: customerName,
         customer_phone: customerPhone,
         payment_method: paymentMethod,
+        payment_status: paymentStatus,
         delivery_method: deliveryMethod,
         use_loyalty_balance: useLoyaltyBalance,
         friend_referral_code: friendReferralCode,
@@ -221,6 +223,7 @@ export default function POSPage() {
       setUseLoyaltyBalance(false);
       setFriendReferralCode('');
       setDeliveryMethod('pickup');
+      setPaymentStatus('paid');
       setCollectionTime(getDefaultCollectionTime());
     } catch (err: any) {
       alert(`Error: ${err.response?.data?.message || 'Failed to place order'}`);
@@ -353,7 +356,7 @@ export default function POSPage() {
           {/* Checkout Form Area */}
           <div className="border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 z-10 flex-shrink-0 relative">
             <form onSubmit={handleSubmitOrder}>
-              <div className="p-4 space-y-4 max-h-[35vh] lg:max-h-[40vh] overflow-y-auto custom-scrollbar">
+              <div className="p-4 space-y-4 max-h-[35vh] lg:max-h-[45vh] overflow-y-auto custom-scrollbar">
                 
                 {/* Customer Input */}
                 <div className="space-y-3">
@@ -402,8 +405,8 @@ export default function POSPage() {
                   )}
                 </div>
 
-                {/* Segmented Toggles (Delivery & Payment) */}
-                <div className="grid grid-cols-2 gap-4 border-t border-slate-100 dark:border-slate-700 pt-4">
+                {/* Segmented Toggles (Method & Status) */}
+                <div className="grid grid-cols-2 gap-3 border-t border-slate-100 dark:border-slate-700 pt-4">
                   <div>
                     <label className="block text-xs font-medium text-slate-500 mb-1.5">Order Method</label>
                     <div className="flex bg-slate-100 dark:bg-slate-900 p-0.5 rounded-sm border border-slate-200 dark:border-slate-700">
@@ -421,7 +424,26 @@ export default function POSPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Payment</label>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Payment Status</label>
+                    <div className="flex bg-slate-100 dark:bg-slate-900 p-0.5 rounded-sm border border-slate-200 dark:border-slate-700">
+                      {['paid', 'unpaid'].map(status => (
+                        <button 
+                          key={status} 
+                          type="button"
+                          onClick={() => setPaymentStatus(status as any)}
+                          className={`flex-1 py-1.5 text-xs font-medium rounded-sm transition-colors uppercase ${paymentStatus === status ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm border border-slate-200 dark:border-slate-600' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 border border-transparent'}`}
+                        >
+                          {status}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Payment Method & Collection Time */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">Payment Method</label>
                     <div className="flex bg-slate-100 dark:bg-slate-900 p-0.5 rounded-sm border border-slate-200 dark:border-slate-700">
                       {['mpesa', 'cash', 'card'].map(method => (
                         <button 
@@ -435,19 +457,19 @@ export default function POSPage() {
                       ))}
                     </div>
                   </div>
-                </div>
 
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1.5">
-                    {deliveryMethod === 'pickup' ? 'Expected Collection' : 'Expected Delivery'}
-                  </label>
-                  <input 
-                    type="datetime-local" 
-                    required 
-                    className="w-full border border-slate-200 dark:border-slate-600 dark:bg-slate-900 dark:text-white rounded-sm p-2 text-sm focus:ring-1 focus:ring-slate-900 outline-none" 
-                    value={collectionTime} 
-                    onChange={e => setCollectionTime(e.target.value)} 
-                  />
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1.5">
+                      {deliveryMethod === 'pickup' ? 'Expected Collection' : 'Expected Delivery'}
+                    </label>
+                    <input 
+                      type="datetime-local" 
+                      required 
+                      className="w-full border border-slate-200 dark:border-slate-600 dark:bg-slate-900 dark:text-white rounded-sm p-1.5 text-sm focus:ring-1 focus:ring-slate-900 outline-none" 
+                      value={collectionTime} 
+                      onChange={e => setCollectionTime(e.target.value)} 
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -461,7 +483,6 @@ export default function POSPage() {
                   >
                     <div className="flex items-center gap-3">
                       <div className={`w-4 h-4 rounded-sm flex items-center justify-center border ${useLoyaltyBalance ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-300 dark:bg-slate-700 dark:border-slate-600'}`}>
-                        {useLoyaltyBalance && <Icon.X className="w-3 h-3 scale-75" />} {/* Using simple X or standard check shape */}
                         {useLoyaltyBalance && <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="3"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"></path></svg>}
                       </div>
                       <div>
@@ -566,10 +587,21 @@ export default function POSPage() {
                     <span className="font-bold uppercase tracking-widest text-sm">Total:</span>
                     <span className="text-xl print:text-base font-bold tabular-nums">KES {Number(receiptOrder.total_amount).toLocaleString()}</span>
                   </div>
-                  <div className="flex justify-between items-end mt-2 px-1">
-                    <span className="font-semibold text-slate-500 uppercase text-[10px]">Paid via:</span>
-                    <span className="font-semibold uppercase text-[10px] border border-slate-800 px-1.5 py-0.5 rounded-sm print:border-none print:p-0">{receiptOrder.payment_method}</span>
+                  
+                  {/* Updated Payment Status Indicator */}
+                  <div className="flex justify-between items-end mt-3 px-1">
+                    <span className="font-semibold text-slate-500 uppercase text-[10px]">Status:</span>
+                    <span className={`font-semibold uppercase text-[10px] border px-2 py-0.5 rounded-sm print:border-none print:p-0 ${receiptOrder.payment_status === 'paid' ? 'border-slate-800' : 'border-slate-400'}`}>
+                      {receiptOrder.payment_status} {receiptOrder.payment_status === 'paid' ? `(${receiptOrder.payment_method})` : ''}
+                    </span>
                   </div>
+
+                  {receiptOrder.payment_status === 'unpaid' && (
+                    <div className="flex justify-between items-end mt-2 px-1 bg-slate-100 print:bg-transparent p-1">
+                      <span className="font-bold text-slate-700 print:text-black uppercase text-[10px]">Balance Due:</span>
+                      <span className="font-bold uppercase text-[11px]">KES {Number(receiptOrder.total_amount).toLocaleString()}</span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="text-center bg-slate-50 print:bg-transparent border border-slate-200 print:border-slate-800 p-3 mb-5 rounded-sm print:rounded-none">

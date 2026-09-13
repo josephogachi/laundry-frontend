@@ -58,12 +58,13 @@ export default function OperationsDashboard() {
 
   // Form States
   const [expenseForm, setExpenseForm] = useState({ category: 'water bill', amount: '', expense_date: new Date().toISOString().split('T')[0], description: '' });
+  const [customCategory, setCustomCategory] = useState(''); // New state for custom "Other" category
   const [stockForm, setStockForm] = useState({ name: '', category: 'Detergent', current_quantity: '', unit: 'Ltrs' });
   const [purchaseForm, setPurchaseForm] = useState({ stock_item_id: '', item_name: '', quantity: '', total_cost: '', purchase_date: new Date().toISOString().split('T')[0], supplier: '' });
   const [usageForm, setUsageForm] = useState({ stock_item_id: '', quantity_used: '', usage_date: new Date().toISOString().split('T')[0], notes: '' });
 
   // Categories
-  const expenseCategories = ['water bill', 'electricity bill', 'rent', 'repairs & equipment maintenance', 'expertise consultation', 'meals', 'transport', 'airtime', 'stationery', 'marketing', 'equipment replacement', 'internet', 'licences and permits', 'premises maintenance and service', 'packaging', 'accounting', 'labour'];
+  const expenseCategories = ['water bill', 'electricity bill', 'rent', 'repairs & equipment maintenance', 'expertise consultation', 'meals', 'transport', 'airtime', 'stationery', 'marketing', 'equipment replacement', 'internet', 'licences and permits', 'premises maintenance and service', 'packaging', 'accounting', 'labour', 'Other'];
   const stockCategories = ['Detergent', 'Softener', 'Rust remover', 'Stain remover', 'Hydrogen peroxide', 'Packaging', 'Other'];
 
   // Auto-dismiss notifications
@@ -120,8 +121,21 @@ export default function OperationsDashboard() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      await api.post('/admin/expenses', expenseForm);
-      setExpenseForm({ ...expenseForm, amount: '', description: '' });
+      const payload = { ...expenseForm };
+      
+      // Override the category if "Other" is selected
+      if (payload.category === 'Other') {
+        if (!customCategory.trim()) {
+          setNotification({ type: 'error', message: 'Please specify the custom category name.' });
+          setSubmitting(false);
+          return;
+        }
+        payload.category = customCategory.trim();
+      }
+
+      await api.post('/admin/expenses', payload);
+      setExpenseForm({ category: 'water bill', amount: '', expense_date: new Date().toISOString().split('T')[0], description: '' });
+      setCustomCategory(''); // Reset custom category input
       setNotification({ type: 'success', message: 'Expense recorded successfully.' });
       fetchData('expenses');
     } catch (err) {
@@ -278,6 +292,15 @@ export default function OperationsDashboard() {
                   {expenseCategories.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
               </div>
+
+              {/* Dynamic Input for "Other" Category */}
+              {expenseForm.category === 'Other' && (
+                <div className="animate-in fade-in zoom-in duration-200">
+                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Specify Category Name</label>
+                  <input type="text" required value={customCategory} onChange={e => setCustomCategory(e.target.value)} className={inputClass} placeholder="e.g. Software Subscription" />
+                </div>
+              )}
+
               <div>
                 <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Amount (KES)</label>
                 <input type="number" required value={expenseForm.amount} onChange={e => setExpenseForm({...expenseForm, amount: e.target.value})} className={inputClass} placeholder="0.00" />

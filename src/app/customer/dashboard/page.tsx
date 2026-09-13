@@ -322,6 +322,12 @@ export default function CustomerDashboardPage() {
   const activeOrders = orders.filter(o => o.status !== 'delivered' && o.status !== 'cancelled');
   const completedOrders = orders.filter(o => o.status === 'delivered');
 
+  // Loyalty calculations (25 pts = 10 KES => 1 pt = 0.40 KES)
+  const loyaltyPoints = Number(customer?.loyalty_balance || 0);
+  const pointsWorthKsh = loyaltyPoints * 0.40;
+  const canRedeemPoints = pointsWorthKsh >= 200;
+  const remainingPointsForReward = Math.ceil((200 - pointsWorthKsh) / 0.40);
+
   const tutorialSlides = [
     {
       title: "Welcome to your Portal",
@@ -518,7 +524,7 @@ export default function CustomerDashboardPage() {
         </div>
       )}
 
-      {/* 5. LEAVE REVIEW MODAL (Triggered from past orders or button) */}
+      {/* 5. LEAVE REVIEW MODAL */}
       {activeOrderForReview && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in">
           <div className="bg-white dark:bg-slate-800 rounded-md max-w-md w-full p-6 shadow-xl border border-slate-200 dark:border-slate-700 space-y-4">
@@ -619,31 +625,60 @@ export default function CustomerDashboardPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           
           <div className="bg-white dark:bg-slate-800 p-5 rounded-md shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
-            <div className="flex items-center gap-2 mb-2">
-              <Icon.ShoppingBag className="w-4 h-4 text-slate-400" />
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Orders</p>
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <Icon.ShoppingBag className="w-4 h-4 text-slate-400" />
+                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Orders</p>
+              </div>
+              <p className="text-2xl font-semibold text-slate-900 dark:text-white tabular-nums">{orders.length}</p>
             </div>
-            <p className="text-2xl font-semibold text-slate-900 dark:text-white tabular-nums">{orders.length}</p>
           </div>
 
           <div className="bg-white dark:bg-slate-800 p-5 rounded-md shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
-            <div className="flex items-center gap-2 mb-2">
-              <Icon.Award className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">Loyalty Balance</p>
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <Icon.Award className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">Loyalty Balance</p>
+                </div>
+                {canRedeemPoints && <span className="text-[9px] bg-emerald-500 text-white px-1.5 py-0.5 rounded-sm font-bold uppercase tracking-wider">Redeemable</span>}
+              </div>
+              <p className="text-2xl font-semibold text-slate-900 dark:text-white tabular-nums">
+                {loyaltyPoints.toLocaleString()} <span className="text-xs font-medium text-slate-400">pts</span>
+              </p>
+              <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums">
+                = KES {pointsWorthKsh.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </p>
             </div>
-            <p className="text-2xl font-semibold text-slate-900 dark:text-white tabular-nums">{Number(customer?.loyalty_balance || 0).toLocaleString()} <span className="text-xs font-medium text-slate-400">pts</span></p>
+
+            <div className="mt-4">
+              {canRedeemPoints ? (
+                <button 
+                  onClick={() => router.push('/new-order?redeem=true')}
+                  className="w-full text-[11px] font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 dark:border-emerald-500/20 dark:text-emerald-400 py-1.5 rounded-sm transition-colors"
+                >
+                  Order & Redeem Points
+                </button>
+              ) : (
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/40 p-1.5 rounded-sm border border-slate-100 dark:border-slate-700 leading-tight">
+                  Reach <span className="font-semibold text-slate-700 dark:text-slate-300">KES 200</span> ({remainingPointsForReward.toLocaleString()} more pts) to redeem on your next order.
+                </p>
+              )}
+            </div>
           </div>
 
           <div className="bg-white dark:bg-slate-800 p-5 rounded-md shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
-            <div className="flex items-center gap-2 mb-2">
-              <Icon.Share2 className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-              <p className="text-xs font-semibold text-indigo-700 dark:text-indigo-400 uppercase tracking-wider">Referral Code</p>
-            </div>
-            <div className="flex items-center justify-between cursor-pointer" onClick={copyReferral}>
-              <p className="text-lg font-semibold text-slate-900 dark:text-white tracking-wider font-mono">{customer?.referral_code || '------'}</p>
-              <button className="text-[10px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 dark:bg-indigo-500/10 dark:border-indigo-500/20 dark:text-indigo-300 px-2.5 py-1 rounded-sm uppercase tracking-wider">
-                {copied ? 'Copied' : 'Copy'}
-              </button>
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <Icon.Share2 className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                <p className="text-xs font-semibold text-indigo-700 dark:text-indigo-400 uppercase tracking-wider">Referral Code</p>
+              </div>
+              <div className="flex items-center justify-between cursor-pointer" onClick={copyReferral}>
+                <p className="text-lg font-semibold text-slate-900 dark:text-white tracking-wider font-mono">{customer?.referral_code || '------'}</p>
+                <button className="text-[10px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 dark:bg-indigo-500/10 dark:border-indigo-500/20 dark:text-indigo-300 px-2.5 py-1 rounded-sm uppercase tracking-wider">
+                  {copied ? 'Copied' : 'Copy'}
+                </button>
+              </div>
             </div>
           </div>
 

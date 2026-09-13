@@ -42,6 +42,12 @@ const Icon = {
       <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
+  Award: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <circle cx="12" cy="8" r="7" />
+      <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
   Spinner: (p: { className?: string }) => (
     <svg className={`animate-spin ${p.className}`} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
@@ -53,9 +59,11 @@ const Icon = {
 export default function NewOnlineOrderPage() {
   const router = useRouter();
   const [services, setServices] = useState<ServiceType[]>([]);
+  const [customer, setCustomer] = useState<any>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [useLoyalty, setUseLoyalty] = useState(false);
 
   // Order Details
   const [pickupTime, setPickupTime] = useState('');
@@ -75,18 +83,33 @@ export default function NewOnlineOrderPage() {
     }
     api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
 
-    const fetchServices = async () => {
+    const fetchData = async () => {
       try {
-        const response = await api.get('/services');
-        setServices(response.data);
+        const [servicesRes, profileRes] = await Promise.all([
+          api.get('/services'),
+          api.get('/customer/me')
+        ]);
+        
+        setServices(servicesRes.data);
+        const customerData = profileRes.data;
+        setCustomer(customerData);
+
+        // Check URL parameters for automatic loyalty redemption request
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('redeem') === 'true') {
+          const ptsWorth = (customerData.loyalty_balance || 0) * 0.40;
+          if (ptsWorth >= 200) {
+            setUseLoyalty(true);
+          }
+        }
       } catch (err) {
-        console.error('Failed to load services', err);
+        console.error('Failed to load data', err);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchServices();
+    fetchData();
   }, [router]);
 
   const addToCart = (rule: PricingRule) => {
@@ -110,7 +133,15 @@ export default function NewOnlineOrderPage() {
     setCart(cart.filter(item => item.unique_id !== unique_id));
   };
 
+  // Financial Calculations
   const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const loyaltyPoints = customer?.loyalty_balance || 0;
+  const pointsWorthKsh = loyaltyPoints * 0.40; // 25 pts = 10 KES => 1 pt = 0.40 KES
+  const canRedeem = pointsWorthKsh >= 200;
+  
+  // Calculate discount logic
+  const activeDiscount = (useLoyalty && canRedeem) ? Math.min(subtotal, pointsWorthKsh) : 0;
+  const finalTotal = Math.max(0, subtotal - activeDiscount);
 
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -121,6 +152,7 @@ export default function NewOnlineOrderPage() {
       const response = await api.post('/customer/orders', {
         collection_time: pickupTime,
         delivery_address: address,
+        use_loyalty_balance: useLoyalty && canRedeem,
         items: cart.map(item => ({
           pricing_rule_id: item.rule_id,
           quantity: item.quantity,
@@ -131,6 +163,7 @@ export default function NewOnlineOrderPage() {
       // Open review modal with the newly created order
       setCompletedOrder(response.data.order);
       setCart([]);
+      setUseLoyalty(false);
     } catch (err: any) {
       alert(`Error: ${err.response?.data?.message || 'Failed to submit order'}`);
     } finally {
@@ -231,9 +264,53 @@ export default function NewOnlineOrderPage() {
             </div>
 
             <form onSubmit={handleSubmitOrder} className="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-700">
-              <div className="flex justify-between items-end mb-1">
-                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Est. Total</span>
-                <span className="text-base font-semibold text-slate-900 dark:text-white tabular-nums">KES {subtotal.toLocaleString()}</span>
+              
+              {/* Loyalty Integration */}
+              {customer && (
+                <div className="mb-4">
+                  {canRedeem ? (
+                    <label className={`flex items-start gap-3 cursor-pointer border p-3 rounded-sm transition-colors ${useLoyalty ? 'bg-indigo-50 border-indigo-200 dark:bg-indigo-500/10 dark:border-indigo-500/30' : 'bg-slate-50 border-slate-200 dark:bg-slate-900/40 dark:border-slate-700'}`}>
+                      <div className="pt-0.5">
+                        <input 
+                          type="checkbox" 
+                          checked={useLoyalty} 
+                          onChange={(e) => setUseLoyalty(e.target.checked)} 
+                          className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-600 w-4 h-4 cursor-pointer" 
+                        />
+                      </div>
+                      <div>
+                        <p className={`text-xs font-semibold uppercase tracking-wider ${useLoyalty ? 'text-indigo-800 dark:text-indigo-400' : 'text-slate-700 dark:text-slate-300'}`}>Redeem Loyalty Points</p>
+                        <p className="text-[11px] text-slate-500 mt-0.5 tabular-nums">Balance: {loyaltyPoints.toLocaleString()} pts (KES {pointsWorthKsh.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })})</p>
+                      </div>
+                    </label>
+                  ) : (
+                    <div className="bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-700 p-3 rounded-sm flex items-start gap-3">
+                      <Icon.Award className="w-5 h-5 text-slate-400 shrink-0" />
+                      <div>
+                        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Loyalty Points</p>
+                        <p className="text-[11px] text-slate-400 mt-0.5 tabular-nums">Balance: {loyaltyPoints.toLocaleString()} pts (KES {pointsWorthKsh.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}). Min. KES 200 to redeem.</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Order Totals Summary */}
+              <div className="space-y-1.5 mb-4">
+                <div className="flex justify-between items-end">
+                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Subtotal</span>
+                  <span className="text-sm font-medium text-slate-700 dark:text-slate-300 tabular-nums">KES {subtotal.toLocaleString()}</span>
+                </div>
+                {activeDiscount > 0 && (
+                  <div className="flex justify-between items-end">
+                    <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Points Applied</span>
+                    <span className="text-sm font-medium text-indigo-600 dark:text-indigo-400 tabular-nums">- KES {activeDiscount.toLocaleString()}</span>
+                  </div>
+                )}
+                <div className="flex justify-between items-end border-t border-slate-200 dark:border-slate-700 pt-2 mt-2">
+                  <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">Est. Total</span>
+                  <span className="text-base font-bold text-slate-900 dark:text-white tabular-nums">KES {finalTotal.toLocaleString()}</span>
+                </div>
               </div>
 
               <div>

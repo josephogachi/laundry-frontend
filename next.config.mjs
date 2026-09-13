@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // output: 'export', // <-- Commented out to fix the build error and allow dynamic routes
+  output: 'export',
   images: {
     unoptimized: true,
   },

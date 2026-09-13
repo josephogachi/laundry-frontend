@@ -187,8 +187,12 @@ export default function POSPage() {
 
   const subtotalAmount = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
   
+  // Conversion rate: 25 points = Ksh 10 => 1 point = Ksh 0.40
+  const loyaltyPointsBalance = Number(customerData?.loyalty_balance || 0);
+  const maxLoyaltyDiscount = loyaltyPointsBalance * 0.40;
+
   const activeDiscount = (useLoyaltyBalance && customerData) 
-    ? Math.min(subtotalAmount, Number(customerData.loyalty_balance)) 
+    ? Math.min(subtotalAmount, maxLoyaltyDiscount) 
     : 0;
     
   const totalAmount = Math.max(0, subtotalAmount - activeDiscount);
@@ -308,6 +312,7 @@ export default function POSPage() {
             <span className="text-xs font-medium bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 px-2.5 py-1 rounded-sm">
               {cart.reduce((sum, item) => sum + item.quantity, 0)} Items
             </span>
+
           </div>
 
           {/* Cart Items List */}
@@ -476,7 +481,7 @@ export default function POSPage() {
               {/* Footer Area for Total and Button */}
               <div className="p-4 bg-slate-50 dark:bg-slate-900/40 border-t border-slate-200 dark:border-slate-700">
                 {/* Loyalty Display */}
-                {customerData && Number(customerData.loyalty_balance) > 0 && (
+                {customerData && loyaltyPointsBalance > 0 && (
                   <div 
                     className={`mb-4 flex items-center justify-between p-3 rounded-sm border transition-colors cursor-pointer select-none ${useLoyaltyBalance ? 'bg-indigo-50 border-indigo-200 dark:bg-indigo-500/10 dark:border-indigo-500/30' : 'bg-white border-slate-200 dark:bg-slate-800 dark:border-slate-700'}`} 
                     onClick={() => setUseLoyaltyBalance(!useLoyaltyBalance)}
@@ -487,10 +492,10 @@ export default function POSPage() {
                       </div>
                       <div>
                         <p className={`text-sm font-medium ${useLoyaltyBalance ? 'text-indigo-900 dark:text-indigo-300' : 'text-slate-700 dark:text-slate-300'}`}>Apply Loyalty Points</p>
-                        <p className="text-xs text-slate-500 tabular-nums">Balance: {Number(customerData.loyalty_balance).toLocaleString()} pts</p>
+                        <p className="text-xs text-slate-500 tabular-nums">Balance: {loyaltyPointsBalance.toLocaleString()} pts (Worth KES {maxLoyaltyDiscount.toLocaleString()})</p>
                       </div>
                     </div>
-                    {useLoyaltyBalance && <span className="text-sm font-semibold text-indigo-700 dark:text-indigo-400 tabular-nums">- {activeDiscount.toLocaleString()}</span>}
+                    {useLoyaltyBalance && <span className="text-sm font-semibold text-indigo-700 dark:text-indigo-400 tabular-nums">- KES {activeDiscount.toLocaleString()}</span>}
                   </div>
                 )}
 

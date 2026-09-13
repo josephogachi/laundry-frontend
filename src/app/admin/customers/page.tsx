@@ -22,9 +22,9 @@ const Icon = {
       <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
-  Filter: (p: { className?: string }) => (
+  Trash: (p: { className?: string }) => (
     <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-      <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2M10 11v6M14 11v6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
   Award: (p: { className?: string }) => (
@@ -64,6 +64,10 @@ export default function CustomersCRMPage() {
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState<'newest' | 'spend_high' | 'loyalty_high' | 'orders_high'>('newest');
   const [filterLoyalty, setFilterLoyalty] = useState<'all' | 'has_points'>('all');
+  
+  // Bulk Selection States
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
   
   const [selectedCustomer, setSelectedCustomer] = useState<any>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
@@ -105,6 +109,7 @@ export default function CustomersCRMPage() {
       }
 
       setCustomers(extractedList);
+      setSelectedIds([]); // reset selection on fetch
     } catch (err) {
       console.error('Failed to load customers', err);
       setCustomers([]);
@@ -182,6 +187,38 @@ export default function CustomersCRMPage() {
     }
   };
 
+  // Bulk Selection Handlers
+  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.checked) {
+      setSelectedIds(processedCustomers.map(c => c.id));
+    } else {
+      setSelectedIds([]);
+    }
+  };
+
+  const handleSelectOne = (id: number) => {
+    setSelectedIds(prev => 
+      prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedIds.length === 0) return;
+    if (!confirm(`Are you sure you want to delete ${selectedIds.length} selected customer(s)?`)) return;
+
+    setBulkDeleting(true);
+    try {
+      await api.post('/admin/customers/bulk-delete', { ids: selectedIds });
+      setNotification({ type: 'success', message: `${selectedIds.length} customer(s) deleted successfully.` });
+      setSelectedIds([]);
+      fetchCustomers();
+    } catch (err) {
+      setNotification({ type: 'error', message: 'Failed to delete selected customers. Ensure backend bulk-delete route is configured.' });
+    } finally {
+      setBulkDeleting(false);
+    }
+  };
+
   // Processed filtering and sorting
   const processedCustomers = customers
     .filter(c => {
@@ -200,7 +237,6 @@ export default function CustomersCRMPage() {
       if (sortBy === 'orders_high') {
         return Number(b.orders_count || 0) - Number(a.orders_count || 0);
       }
-      // default newest
       return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
     });
 
@@ -228,15 +264,27 @@ export default function CustomersCRMPage() {
             <Icon.Users className="w-5 h-5 text-slate-500" />
             Customer CRM & Loyalty
           </h1>
-          <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">Manage client profiles, review spending, and adjust loyalty balances.</p>
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">Manage client profiles, review spending, and adjust loyalty balances (Conversion: 25 pts = KES 10).</p>
         </div>
-        <button 
-          onClick={handleExportContacts}
-          className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 px-4 rounded-sm text-sm transition-colors shadow-sm flex items-center gap-2 whitespace-nowrap"
-        >
-          <Icon.Download className="w-4 h-4" />
-          Export Contacts (CSV)
-        </button>
+        <div className="flex items-center gap-3">
+          {selectedIds.length > 0 && (
+            <button 
+              onClick={handleBulkDelete}
+              disabled={bulkDeleting}
+              className="bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-sm text-sm transition-colors shadow-sm flex items-center gap-2 whitespace-nowrap disabled:opacity-50"
+            >
+              {bulkDeleting ? <Icon.Spinner className="w-4 h-4" /> : <Icon.Trash className="w-4 h-4" />}
+              Delete Selected ({selectedIds.length})
+            </button>
+          )}
+          <button 
+            onClick={handleExportContacts}
+            className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 px-4 rounded-sm text-sm transition-colors shadow-sm flex items-center gap-2 whitespace-nowrap"
+          >
+            <Icon.Download className="w-4 h-4" />
+            Export Contacts (CSV)
+          </button>
+        </div>
       </div>
 
       {/* Search & Filter Bar */}
@@ -302,50 +350,77 @@ export default function CustomersCRMPage() {
             <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
               <thead className="bg-slate-50 dark:bg-slate-900/40 text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400 tracking-wider border-b border-slate-200 dark:border-slate-700">
                 <tr>
+                  <th className="p-4 w-10">
+                    <input 
+                      type="checkbox" 
+                      onChange={handleSelectAll}
+                      checked={processedCustomers.length > 0 && selectedIds.length === processedCustomers.length}
+                      className="rounded border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer" 
+                    />
+                  </th>
                   <th className="p-4">Customer</th>
                   <th className="p-4">Contact Details</th>
                   <th className="p-4">Total Orders</th>
                   <th className="p-4">Total Spent</th>
-                  <th className="p-4">Loyalty Bal</th>
+                  <th className="p-4">Loyalty Points & Value</th>
                   <th className="p-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">
-                {processedCustomers.map((c) => (
-                  <tr key={c.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
-                    <td className="p-4">
-                      <div className="font-semibold text-slate-900 dark:text-white">{c.name}</div>
-                      <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mt-0.5">Joined {new Date(c.created_at).toLocaleDateString()}</div>
-                    </td>
-                    <td className="p-4">
-                      <div className="font-medium text-slate-800 dark:text-slate-200 tabular-nums">{c.phone}</div>
-                      <div className="text-xs text-slate-500">{c.email || 'No email provided'}</div>
-                    </td>
-                    <td className="p-4 font-medium text-slate-700 dark:text-slate-300 tabular-nums">{c.orders_count || 0} orders</td>
-                    <td className="p-4 font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">KES {Number(c.total_spent || 0).toLocaleString()}</td>
-                    <td className="p-4">
-                      <span className="bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-500/10 dark:text-indigo-400 dark:border-indigo-500/20 px-2.5 py-1 rounded-sm text-xs font-semibold tabular-nums">
-                        {c.loyalty_balance || 0} pts
-                      </span>
-                    </td>
-                    <td className="p-4 flex items-center justify-end gap-2">
-                      <button 
-                        onClick={() => handleQuickLoyalty(c)}
-                        className="bg-amber-50 hover:bg-amber-100 border border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/30 dark:text-amber-400 text-amber-700 px-3 py-1.5 rounded-sm text-xs font-semibold transition-colors flex items-center gap-1.5"
-                        title="Adjust Points"
-                      >
-                        <Icon.Award className="w-3.5 h-3.5" />
-                        Points
-                      </button>
-                      <button 
-                        onClick={() => handleViewCustomer(c.id)}
-                        className="bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white px-3 py-1.5 rounded-sm text-xs font-medium transition-colors shadow-sm"
-                      >
-                        View Profile
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {processedCustomers.map((c) => {
+                  const points = Number(c.loyalty_balance || 0);
+                  const worthKsh = points * 0.40; // 25 pts = 10 KES => 1 pt = 0.40 KES
+                  const isSelected = selectedIds.includes(c.id);
+
+                  return (
+                    <tr key={c.id} className={`hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors ${isSelected ? 'bg-indigo-50/40 dark:bg-indigo-950/20' : ''}`}>
+                      <td className="p-4">
+                        <input 
+                          type="checkbox" 
+                          checked={isSelected}
+                          onChange={() => handleSelectOne(c.id)}
+                          className="rounded border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer" 
+                        />
+                      </td>
+                      <td className="p-4">
+                        <div className="font-semibold text-slate-900 dark:text-white">{c.name}</div>
+                        <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mt-0.5">Joined {new Date(c.created_at).toLocaleDateString()}</div>
+                      </td>
+                      <td className="p-4">
+                        <div className="font-medium text-slate-800 dark:text-slate-200 tabular-nums">{c.phone}</div>
+                        <div className="text-xs text-slate-500">{c.email || 'No email provided'}</div>
+                      </td>
+                      <td className="p-4 font-medium text-slate-700 dark:text-slate-300 tabular-nums">{c.orders_count || 0} orders</td>
+                      <td className="p-4 font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">KES {Number(c.total_spent || 0).toLocaleString()}</td>
+                      <td className="p-4">
+                        <div className="flex flex-col">
+                          <span className="bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-500/10 dark:text-indigo-400 dark:border-indigo-500/20 px-2.5 py-1 rounded-sm text-xs font-semibold tabular-nums w-fit">
+                            {points.toLocaleString()} pts
+                          </span>
+                          <span className="text-[11px] font-medium text-slate-500 mt-1 tabular-nums">
+                            Worth KES {worthKsh.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="p-4 flex items-center justify-end gap-2">
+                        <button 
+                          onClick={() => handleQuickLoyalty(c)}
+                          className="bg-amber-50 hover:bg-amber-100 border border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/30 dark:text-amber-400 text-amber-700 px-3 py-1.5 rounded-sm text-xs font-semibold transition-colors flex items-center gap-1.5"
+                          title="Adjust Points"
+                        >
+                          <Icon.Award className="w-3.5 h-3.5" />
+                          Points
+                        </button>
+                        <button 
+                          onClick={() => handleViewCustomer(c.id)}
+                          className="bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white px-3 py-1.5 rounded-sm text-xs font-medium transition-colors shadow-sm"
+                        >
+                          View Profile
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -376,7 +451,12 @@ export default function CustomersCRMPage() {
                 </div>
                 <div className="bg-indigo-50 dark:bg-indigo-500/10 p-4 rounded-sm border border-indigo-200 dark:border-indigo-500/20">
                   <p className="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Loyalty Balance</p>
-                  <p className="text-lg font-semibold text-indigo-700 dark:text-indigo-300 mt-1 tabular-nums">{selectedCustomer.loyalty_balance || 0} pts</p>
+                  <p className="text-lg font-semibold text-indigo-700 dark:text-indigo-300 mt-1 tabular-nums">
+                    {Number(selectedCustomer.loyalty_balance || 0).toLocaleString()} pts
+                  </p>
+                  <p className="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 mt-0.5 tabular-nums">
+                    Worth KES {(Number(selectedCustomer.loyalty_balance || 0) * 0.40).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </p>
                 </div>
                 <div className="flex items-center">
                   <button 

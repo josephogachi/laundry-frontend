@@ -42,16 +42,13 @@ export default function AboutPage() {
   const [settings, setSettings] = useState<any>({});
 
   useEffect(() => {
-    // Fetch settings to get gallery images dynamically
     api.get('/settings')
       .then(res => setSettings(res.data || {}))
       .catch(err => console.error('Failed to load settings', err));
       
-    // Set page title dynamically since it's a client component
     document.title = 'About Us | FreshMark Dry Cleaners';
   }, []);
 
-  // Helper to format image paths properly (either full URL or prepended with storage path)
   const getImageUrl = (key: string) => {
     const val = settings[key];
     if (!val || typeof val !== 'string') return null;
@@ -59,19 +56,18 @@ export default function AboutPage() {
     return `https://api.freshmarkdrycleaners.co.ke/storage/${val}`;
   };
 
-  // Compile active images from settings (Checks URL inputs or File path inputs from the DB)
   const galleryImages = [
     getImageUrl('about_gallery_url_1') || getImageUrl('about_gallery_file_1'),
     getImageUrl('about_gallery_url_2') || getImageUrl('about_gallery_file_2'),
     getImageUrl('about_gallery_url_3') || getImageUrl('about_gallery_file_3'),
     getImageUrl('about_gallery_url_4') || getImageUrl('about_gallery_file_4'),
-  ].filter(Boolean); // Remove empty slots
+  ].filter(Boolean);
 
   return (
-    <div className="w-full bg-[#F4F5F7]">
+    <div className="w-full bg-[#F4F5F7] font-sans text-slate-800">
       
       {/* =========================================
-          1. HERO SECTION
+          1. HERO SECTION (Minimalist Typography)
       ========================================= */}
       <section className="relative bg-white border-b border-slate-200 overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:16px_16px] opacity-30"></div>
@@ -91,17 +87,14 @@ export default function AboutPage() {
       </section>
 
       {/* =========================================
-          2. MISSION & VISION (Two Column)
+          2. MISSION & VISION
       ========================================= */}
       <section className="py-16 md:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-20 items-center">
             
-            {/* Left Image / Branding Element */}
-            <div className="relative aspect-square md:aspect-auto md:h-[500px] bg-slate-100 rounded-sm border border-slate-200 flex items-center justify-center overflow-hidden">
-              <div className="absolute w-64 h-64 bg-[#1A1C4B] rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-blob"></div>
-              <div className="absolute w-64 h-64 bg-[#f97316] rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-blob animation-delay-2000 right-10 top-10"></div>
-              
+            <div className="relative aspect-square md:aspect-auto md:h-[450px] bg-white rounded-sm border border-slate-200 shadow-sm flex items-center justify-center p-8 overflow-hidden">
+              <div className="absolute inset-0 bg-slate-50/50"></div>
               <div className="relative z-10 text-center">
                 {settings.logo_url ? (
                   <img src={settings.logo_url} alt="Logo" className="h-16 w-auto object-contain mx-auto mb-4" />
@@ -109,21 +102,20 @@ export default function AboutPage() {
                   <div className="w-16 h-16 rounded-sm bg-[#1A1C4B] text-white flex items-center justify-center text-3xl font-bold mx-auto mb-4 shadow-sm">F</div>
                 )}
                 <h3 className="text-xl font-semibold text-[#1A1C4B] tracking-tight">{settings.business_name || 'FreshMark'}</h3>
-                <p className="text-xs text-slate-400 uppercase tracking-widest mt-1">Established</p>
+                <p className="text-xs text-slate-400 uppercase tracking-widest mt-1">Excellence in Fabric Care</p>
               </div>
             </div>
 
-            {/* Right Text Content */}
             <div className="space-y-10">
               <div>
-                <h2 className="text-2xl font-semibold text-[#1A1C4B] tracking-tight mb-4">Our Mission</h2>
+                <h2 className="text-2xl font-semibold text-[#1A1C4B] tracking-tight mb-3">Our Mission</h2>
                 <p className="text-sm text-slate-600 leading-relaxed font-normal">
                   To provide a flawless, tech-enabled laundry experience that gives our clients their time back. We handle every garment with precision, ensuring that you always step out looking your absolute best, without the hassle of traditional laundry days.
                 </p>
               </div>
 
               <div>
-                <h2 className="text-2xl font-semibold text-[#1A1C4B] tracking-tight mb-4">The Standard</h2>
+                <h2 className="text-2xl font-semibold text-[#1A1C4B] tracking-tight mb-3">The Standard</h2>
                 <p className="text-sm text-slate-600 leading-relaxed font-normal">
                   We don't just wash clothes; we care for fabrics. From delicate silks to heavy drapery, our facility is equipped with state-of-the-art cleaning technology. Combined with our strict quality control processes, we ensure your items are returned spotless, fresh, and perfectly pressed.
                 </p>
@@ -135,30 +127,78 @@ export default function AboutPage() {
       </section>
 
       {/* =========================================
-          3. DYNAMIC IMAGE GALLERY
+          3. CREATIVE ASYMMETRIC IMAGE GALLERY
       ========================================= */}
       {galleryImages.length > 0 && (
-        <section className="bg-white border-y border-slate-200 py-16 md:py-24">
+        <section className="bg-white border-y border-slate-200 py-20 md:py-28">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center max-w-2xl mx-auto mb-12">
-              <h2 className="text-3xl font-semibold text-[#1A1C4B] tracking-tight mb-4">Inside the Facility</h2>
-              <p className="text-sm text-slate-500 font-normal">
-                Take a look at our premium equipment, clean spaces, and dedicated team.
+            <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+              <div>
+                <span className="text-xs font-semibold text-[#f97316] uppercase tracking-widest block mb-2">Visual Showcase</span>
+                <h2 className="text-3xl md:text-4xl font-semibold text-[#1A1C4B] tracking-tight">Inside the Facility</h2>
+              </div>
+              <p className="text-sm text-slate-500 max-w-md font-normal">
+                A glimpse into our clean operational spaces, modern machinery, and meticulous handling processes.
               </p>
             </div>
 
-            <div className={`grid grid-cols-1 sm:grid-cols-2 ${galleryImages.length > 2 ? 'lg:grid-cols-4' : 'lg:grid-cols-2'} gap-4`}>
-              {galleryImages.map((imgSrc, idx) => (
-                <div key={idx} className="aspect-square rounded-sm overflow-hidden bg-slate-100 border border-slate-200 group relative">
-                  <img 
-                    src={imgSrc as string} 
-                    alt={`Gallery Feature ${idx + 1}`} 
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" 
-                  />
-                  <div className="absolute inset-0 bg-[#1A1C4B]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            {/* Creative Asymmetric Grid Layout */}
+            {galleryImages.length === 1 && (
+              <div className="max-w-4xl mx-auto h-[400px] md:h-[500px] rounded-sm overflow-hidden border border-slate-200 shadow-sm bg-slate-50">
+                <img src={galleryImages[0] as string} alt="Facility View" className="w-full h-full object-cover" />
+              </div>
+            )}
+
+            {galleryImages.length === 2 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-[400px]">
+                {galleryImages.map((img, idx) => (
+                  <div key={idx} className="rounded-sm overflow-hidden border border-slate-200 shadow-sm bg-slate-50 h-full">
+                    <img src={img as string} alt={`Facility View ${idx + 1}`} className="w-full h-full object-cover" />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {galleryImages.length === 3 && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 h-[400px]">
+                <div className="md:col-span-2 rounded-sm overflow-hidden border border-slate-200 shadow-sm bg-slate-50 h-full">
+                  <img src={galleryImages[0] as string} alt="Facility View 1" className="w-full h-full object-cover" />
                 </div>
-              ))}
-            </div>
+                <div className="flex flex-col gap-6 h-full">
+                  <div className="flex-1 rounded-sm overflow-hidden border border-slate-200 shadow-sm bg-slate-50">
+                    <img src={galleryImages[1] as string} alt="Facility View 2" className="w-full h-full object-cover" />
+                  </div>
+                  <div className="flex-1 rounded-sm overflow-hidden border border-slate-200 shadow-sm bg-slate-50">
+                    <img src={galleryImages[2] as string} alt="Facility View 3" className="w-full h-full object-cover" />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {galleryImages.length >= 4 && (
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                {/* Large Featured Left Image */}
+                <div className="md:col-span-7 h-[350px] md:h-[500px] rounded-sm overflow-hidden border border-slate-200 shadow-sm bg-slate-50">
+                  <img src={galleryImages[0] as string} alt="Facility Feature 1" className="w-full h-full object-cover" />
+                </div>
+
+                {/* Stacked Right Column */}
+                <div className="md:col-span-5 flex flex-col gap-6">
+                  <div className="h-[160px] md:h-[238px] rounded-sm overflow-hidden border border-slate-200 shadow-sm bg-slate-50">
+                    <img src={galleryImages[1] as string} alt="Facility Feature 2" className="w-full h-full object-cover" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-6 h-[160px] md:h-[238px]">
+                    <div className="rounded-sm overflow-hidden border border-slate-200 shadow-sm bg-slate-50 h-full">
+                      <img src={galleryImages[2] as string} alt="Facility Feature 3" className="w-full h-full object-cover" />
+                    </div>
+                    <div className="rounded-sm overflow-hidden border border-slate-200 shadow-sm bg-slate-50 h-full">
+                      <img src={galleryImages[3] as string} alt="Facility Feature 4" className="w-full h-full object-cover" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
           </div>
         </section>
       )}
@@ -166,10 +206,11 @@ export default function AboutPage() {
       {/* =========================================
           4. CORE VALUES GRID
       ========================================= */}
-      <section className="py-16 md:py-24">
+      <section className="py-20 md:py-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center max-w-2xl mx-auto mb-16">
+            <span className="text-xs font-semibold text-[#f97316] uppercase tracking-widest block mb-2">Our Pillars</span>
             <h2 className="text-3xl font-semibold text-[#1A1C4B] tracking-tight mb-4">Why Choose Us?</h2>
             <p className="text-sm text-slate-500 font-normal">
               We have built our service around four core pillars designed to provide you with total peace of mind.
@@ -229,7 +270,7 @@ export default function AboutPage() {
       ========================================= */}
       <section className="py-20 bg-[#1A1C4B] text-white text-center">
         <div className="max-w-3xl mx-auto px-4 sm:px-6">
-          <h2 className="text-3xl font-semibold tracking-tight mb-6">Experience the Difference.</h2>
+          <h2 className="text-3xl font-semibold tracking-tight mb-4">Experience the Difference.</h2>
           <p className="text-sm text-slate-300 font-normal mb-8 max-w-xl mx-auto leading-relaxed">
             Ready to take laundry off your to-do list? Create an account today to schedule your first pickup and start earning loyalty points.
           </p>

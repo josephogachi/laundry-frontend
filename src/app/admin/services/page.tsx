@@ -199,7 +199,7 @@ export default function AdminServicesPage() {
 
     try {
       const formData = new FormData();
-      formData.append('_method', 'PUT'); 
+      // REMOVED formData.append('_method', 'PUT') to strictly adhere to the POST route definition
       formData.append('name', editingService.name);
       formData.append('description', editingService.description || '');
       formData.append('long_description', editingService.long_description || '');
@@ -538,6 +538,8 @@ export default function AdminServicesPage() {
                             <label className="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Pricing Model</label>
                             <select className={inputClass} value={newPricing.pricing_model} onChange={e => setNewPricing({...newPricing, pricing_model: e.target.value})}>
                               <option value="per_piece">Per Piece / Item</option>
+                              <option value="per_pair">Per Pair</option>
+                              <option value="per_ft">Per Sq. Ft. (Carpet Size)</option>
                               <option value="per_kg">Per Kilogram (KG)</option>
                               <option value="bulk">Bulk Bag</option>
                               <option value="commercial">Commercial Rate</option>

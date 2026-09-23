@@ -552,23 +552,23 @@ export default function AdminSettingsPage() {
                     )}
                   </div>
 
-                  {/* Pricing Rates */}
+                  {/* Terms and Conditions */}
                   <div className="bg-slate-50/50 dark:bg-slate-900/20 p-5 rounded-sm border border-slate-200 dark:border-slate-700">
-                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3">Pricing Rates (PDF)</label>
+                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3">Terms and Conditions (PDF)</label>
                     <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
-                      <input type="file" name="rates_document_file" onChange={handleFileChange} accept=".pdf,.doc,.docx" className={fileInputClass} />
+                      <input type="file" name="terms_document_file" onChange={handleFileChange} accept=".pdf,.doc,.docx" className={fileInputClass} />
                       <span className="text-slate-400 text-xs font-semibold uppercase tracking-wider">OR</span>
-                      <input name="rates_document_url" value={settings.rates_document_url ?? ''} onChange={handleChange} placeholder="Paste Document URL" className={`flex-1 ${inputClass}`} />
+                      <input name="terms_document_url" value={settings.terms_document_url ?? ''} onChange={handleChange} placeholder="Paste Document URL" className={`flex-1 ${inputClass}`} />
                     </div>
-                    {settings.rates_document_url && typeof settings.rates_document_url === 'string' && (
+                    {settings.terms_document_url && typeof settings.terms_document_url === 'string' && (
                       <div className="mt-4 flex items-center gap-2 text-xs font-medium text-emerald-600 dark:text-emerald-400">
                         <Icon.CheckCircle className="w-4 h-4" />
-                        <span>Currently active: <a href={settings.rates_document_url} target="_blank" rel="noreferrer" className="underline hover:text-emerald-700">View Document</a></span>
+                        <span>Currently active: <a href={settings.terms_document_url} target="_blank" rel="noreferrer" className="underline hover:text-emerald-700">View Document</a></span>
                       </div>
                     )}
                   </div>
-
                 </div>
+
               </div>
             )}
 

@@ -52,47 +52,52 @@ const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: numbe
   return R * c;
 };
 
-// --- Uniform Line-Icon Set ---
+// --- Upgraded Premium Icon Set ---
 const Icon = {
   ArrowLeft: (p: { className?: string }) => (
-    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
       <line x1="19" y1="12" x2="5" y2="12" strokeLinecap="round" strokeLinejoin="round" />
       <polyline points="12 19 5 12 12 5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
   X: (p: { className?: string }) => (
-    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
       <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
   ShoppingBag: (p: { className?: string }) => (
-    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
       <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
   MapPin: (p: { className?: string }) => (
-    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
       <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" strokeLinecap="round" strokeLinejoin="round" />
       <circle cx="12" cy="10" r="3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
   CheckCircle: (p: { className?: string }) => (
-    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
       <path d="M22 11.08V12a10 10 0 11-5.93-9.14" strokeLinecap="round" strokeLinejoin="round" />
       <polyline points="22 4 12 14.01 9 11.01" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
   AlertTriangle: (p: { className?: string }) => (
-    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
       <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" strokeLinecap="round" strokeLinejoin="round" />
       <line x1="12" y1="9" x2="12" y2="13" strokeLinecap="round" strokeLinejoin="round" />
       <line x1="12" y1="17" x2="12.01" y2="17" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
   Award: (p: { className?: string }) => (
-    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
       <circle cx="12" cy="8" r="7" />
       <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  Plus: (p: { className?: string }) => (
+    <svg className={p.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M12 5v14M5 12h14" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
   Spinner: (p: { className?: string }) => (
@@ -256,37 +261,41 @@ export default function NewOnlineOrderPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F4F5F7] flex items-center justify-center p-4">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-4 border-slate-200 border-t-[#f97316] rounded-full animate-spin"></div>
-          <span className="font-semibold text-xs text-slate-500 uppercase tracking-widest">Loading Catalog...</span>
+      <div className="min-h-screen bg-[#F4F6F8] flex items-center justify-center p-4">
+        <div className="flex flex-col items-center gap-4">
+          <div className="relative flex justify-center items-center w-12 h-12">
+            <div className="absolute inset-0 rounded-full border-4 border-slate-200"></div>
+            <div className="absolute inset-0 rounded-full border-4 border-[#f97316] border-t-transparent animate-spin"></div>
+          </div>
+          <span className="font-semibold text-[11px] text-slate-500 uppercase tracking-widest">Loading Catalog</span>
         </div>
       </div>
     );
   }
 
-  const inputClass = "w-full border border-slate-200 bg-white rounded-sm px-4 py-2.5 text-sm font-medium outline-none focus:ring-1 focus:ring-[#f97316] focus:border-[#f97316] transition-all text-slate-900";
+  const inputClass = "w-full border border-slate-200 bg-white rounded-xl px-4 py-3 text-[13px] font-medium outline-none focus:ring-2 focus:ring-[#f97316]/20 focus:border-[#f97316] transition-all text-slate-900 shadow-sm placeholder:text-slate-400";
 
   return (
-    <div className="w-full font-sans text-slate-800 bg-[#F4F5F7] min-h-screen pt-24 sm:pt-28 pb-16">
+    <div className="w-full font-sans text-slate-800 bg-[#F4F6F8] min-h-screen pt-24 sm:pt-28 pb-16">
       <main className="max-w-6xl mx-auto px-4 sm:px-6 w-full space-y-6">
         
         {/* =========================================
-            1. MINIMALIST PAGE HEADER
+            1. PREMIUM PAGE HEADER
         ========================================= */}
-        <div className="bg-white border border-slate-200 rounded-md p-6 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-semibold text-[#1A1C4B] tracking-tight">
+        <div className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-slate-200/60 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative overflow-hidden">
+          <div className="absolute top-0 right-0 -mt-16 -mr-16 w-64 h-64 bg-gradient-to-br from-indigo-50 to-orange-50 rounded-full blur-3xl opacity-60 pointer-events-none"></div>
+          <div className="relative z-10">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#1A1C4B] tracking-tight mb-1.5">
               Schedule Pickup
             </h1>
-            <p className="text-sm text-slate-500 mt-1 font-medium">
+            <p className="text-[13px] text-slate-500 font-medium">
               Select your garments, set a collection time, and we'll handle the rest.
             </p>
           </div>
           <button 
             type="button" 
             onClick={() => router.push('/dashboard')} 
-            className="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 font-semibold px-4 py-2 rounded-sm text-sm transition-colors flex items-center gap-2"
+            className="relative z-10 bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 font-bold px-5 py-2.5 rounded-xl text-sm transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 flex items-center gap-2"
           >
             <Icon.ArrowLeft className="w-4 h-4" />
             Back to Dashboard
@@ -294,12 +303,18 @@ export default function NewOnlineOrderPage() {
         </div>
 
         {/* Location Status Pill */}
-        <div className={`p-3 rounded-sm border text-xs font-semibold flex items-center gap-2 transition-colors ${
-          isWithinZone === true ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 
-          isWithinZone === false ? 'bg-rose-50 text-rose-800 border-rose-200' : 
-          'bg-amber-50 text-amber-800 border-amber-200'
+        <div className={`p-4 rounded-2xl border text-[13px] font-bold flex items-center gap-3 transition-colors shadow-sm ${
+          isWithinZone === true ? 'bg-emerald-50/80 text-emerald-800 border-emerald-200/60' : 
+          isWithinZone === false ? 'bg-rose-50/80 text-rose-800 border-rose-200/60' : 
+          'bg-amber-50/80 text-amber-800 border-amber-200/60'
         }`}>
-          <Icon.MapPin className="w-4 h-4 shrink-0" />
+          <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
+            isWithinZone === true ? 'bg-emerald-100 text-emerald-600' : 
+            isWithinZone === false ? 'bg-rose-100 text-rose-600' : 
+            'bg-amber-100 text-amber-600'
+          }`}>
+            <Icon.MapPin className="w-4 h-4" />
+          </div>
           <span>{locationStatus}</span>
         </div>
 
@@ -311,26 +326,26 @@ export default function NewOnlineOrderPage() {
           {/* Service Menu (Left 2 Columns) */}
           <div className="lg:col-span-2 space-y-6">
             {services.map(service => (
-              <div key={service.id} className="bg-white rounded-md p-6 shadow-sm border border-slate-200">
-                <div className="flex items-center gap-2 mb-4 border-b border-slate-100 pb-3">
-                  <span className="w-2 h-2 rounded-full bg-[#f97316]"></span>
-                  <h3 className="text-base font-semibold text-[#1A1C4B] tracking-tight">{service.name}</h3>
+              <div key={service.id} className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-slate-200/60">
+                <div className="flex items-center gap-3 mb-6 border-b border-slate-100 pb-4">
+                  <div className="w-2.5 h-2.5 rounded-full bg-[#f97316] shadow-sm"></div>
+                  <h3 className="text-lg font-bold text-[#1A1C4B] tracking-tight">{service.name}</h3>
                 </div>
                 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {service.pricing_rules?.map(rule => (
                     <button 
                       type="button"
                       key={rule.id} 
                       onClick={() => addToCart(rule)} 
-                      className="p-3 text-left border border-slate-200 hover:border-[#f97316] bg-slate-50/50 hover:bg-orange-50/20 rounded-sm transition-all group flex justify-between items-center"
+                      className="p-4 text-left border border-slate-100 hover:border-orange-200 bg-slate-50/50 hover:bg-orange-50/30 rounded-xl transition-all shadow-sm hover:shadow-md group flex justify-between items-center"
                     >
                       <div>
-                        <p className="text-sm font-semibold text-slate-700 group-hover:text-[#1A1C4B]">{rule.item_name}</p>
-                        <p className="text-xs text-slate-500 font-medium mt-0.5 tabular-nums">KES {parseFloat(rule.price).toLocaleString()}</p>
+                        <p className="text-[13px] font-bold text-slate-700 group-hover:text-[#1A1C4B] transition-colors">{rule.item_name}</p>
+                        <p className="text-[11px] text-slate-500 font-medium mt-1 tabular-nums">KES {parseFloat(rule.price).toLocaleString()}</p>
                       </div>
-                      <div className="w-7 h-7 rounded-sm bg-slate-100 group-hover:bg-[#f97316] group-hover:text-white text-slate-400 flex items-center justify-center font-semibold transition-colors shrink-0 ml-2">
-                        +
+                      <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 group-hover:bg-[#f97316] group-hover:border-[#f97316] group-hover:text-white text-slate-400 flex items-center justify-center font-bold transition-colors shrink-0 ml-3 shadow-sm">
+                        <Icon.Plus className="w-4 h-4" />
                       </div>
                     </button>
                   ))}
@@ -341,29 +356,30 @@ export default function NewOnlineOrderPage() {
 
           {/* Cart & Checkout Form (Right Sidebar) */}
           <div className="w-full">
-            <div className="bg-white rounded-md p-6 shadow-sm border border-slate-200 sticky top-28">
-              <h2 className="text-sm font-semibold text-[#1A1C4B] mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
-                <Icon.ShoppingBag className="w-4 h-4 text-[#f97316]" />
+            <div className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-slate-200/60 sticky top-28">
+              <h2 className="text-base font-bold text-[#1A1C4B] mb-5 flex items-center gap-2.5 border-b border-slate-100 pb-4">
+                <Icon.ShoppingBag className="w-5 h-5 text-[#f97316]" />
                 Your Bag ({cart.reduce((sum, i) => sum + i.quantity, 0)})
               </h2>
               
-              <div className="space-y-2 max-h-48 overflow-y-auto mb-4 pr-2 custom-scrollbar">
+              <div className="space-y-3 max-h-64 overflow-y-auto mb-6 pr-2 custom-scrollbar">
                 {cart.length === 0 ? (
-                  <div className="text-center py-8 bg-slate-50 rounded-sm border border-dashed border-slate-200">
-                    <p className="text-xs text-slate-500 font-medium">Your bag is empty.</p>
-                    <p className="text-[10px] text-slate-400 mt-1">Select items from the catalog.</p>
+                  <div className="text-center py-10 bg-slate-50/50 rounded-xl border border-dashed border-slate-200">
+                    <Icon.ShoppingBag className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+                    <p className="text-[13px] text-slate-600 font-bold">Your bag is empty</p>
+                    <p className="text-[11px] text-slate-400 mt-1 font-medium">Select items from the catalog.</p>
                   </div>
                 ) : (
                   cart.map(item => (
-                    <div key={item.unique_id} className="flex justify-between items-center bg-slate-50 p-2.5 rounded-sm border border-slate-100">
+                    <div key={item.unique_id} className="flex justify-between items-center bg-slate-50/80 p-3.5 rounded-xl border border-slate-100 group hover:border-slate-200 transition-colors">
                       <div>
-                        <p className="text-xs font-semibold text-slate-700">
-                          {item.item_name} <span className="text-[#f97316] ml-1">x{item.quantity}</span>
+                        <p className="text-[13px] font-bold text-[#1A1C4B]">
+                          {item.item_name} <span className="text-[#f97316] ml-1 bg-orange-100 px-1.5 py-0.5 rounded-md text-[10px]">x{item.quantity}</span>
                         </p>
-                        <p className="text-[11px] text-slate-500 font-medium tabular-nums mt-0.5">KES {(item.price * item.quantity).toLocaleString()}</p>
+                        <p className="text-[11px] text-slate-500 font-medium tabular-nums mt-1">KES {(item.price * item.quantity).toLocaleString()}</p>
                       </div>
-                      <button type="button" onClick={() => removeFromCart(item.unique_id)} className="text-slate-400 hover:text-red-500 p-1.5 rounded-sm hover:bg-red-50 transition-colors">
-                        <Icon.X className="w-3.5 h-3.5" />
+                      <button type="button" onClick={() => removeFromCart(item.unique_id)} className="text-slate-400 hover:text-rose-500 p-2 rounded-lg hover:bg-rose-50 transition-colors" title="Remove Item">
+                        <Icon.X className="w-4 h-4" />
                       </button>
                     </div>
                   ))
@@ -372,53 +388,54 @@ export default function NewOnlineOrderPage() {
 
               {/* Loyalty Redemption Section */}
               {loyaltyPoints > 0 && (
-                <div className="mb-4 p-3 bg-orange-50/50 border border-orange-200 rounded-sm space-y-2">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 text-orange-800">
-                      <Icon.Award className="w-4 h-4" />
-                      <span className="text-xs font-semibold">Loyalty Points ({loyaltyPoints.toLocaleString()} available)</span>
-                    </div>
+                <div className="mb-6 p-4 bg-gradient-to-br from-orange-50 to-orange-100/40 border border-orange-200/60 rounded-xl shadow-inner">
+                  <div className="flex items-center gap-2 text-orange-800 mb-2.5">
+                    <Icon.Award className="w-4 h-4" />
+                    <span className="text-[13px] font-bold tracking-tight">Loyalty Points ({loyaltyPoints.toLocaleString()} available)</span>
                   </div>
-                  <label className="flex items-center gap-2 cursor-pointer pt-1">
-                    <input 
-                      type="checkbox" 
-                      checked={useLoyalty} 
-                      onChange={e => setUseLoyalty(e.target.checked)}
-                      className="rounded border-slate-300 text-[#f97316] focus:ring-[#f97316]" 
-                    />
-                    <span className="text-xs text-slate-700 font-medium">
-                      Redeem points (Save KES {(loyaltyPoints * 0.40).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
+                  <label className="flex items-center gap-3 cursor-pointer group">
+                    <div className="relative flex items-center">
+                      <input 
+                        type="checkbox" 
+                        checked={useLoyalty} 
+                        onChange={e => setUseLoyalty(e.target.checked)}
+                        className="peer sr-only" 
+                      />
+                      <div className="w-10 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-[#f97316]/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#f97316]"></div>
+                    </div>
+                    <span className="text-[11px] text-slate-700 font-bold">
+                      Redeem & Save KES {(loyaltyPoints * 0.40).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </label>
                 </div>
               )}
 
-              <form onSubmit={handleSubmitOrder} className="space-y-4 pt-4 border-t border-slate-200">
-                <div className="space-y-1 bg-slate-50 p-3 rounded-sm border border-slate-100">
-                  <div className="flex justify-between items-center text-xs text-slate-500">
+              <form onSubmit={handleSubmitOrder} className="space-y-5 pt-5 border-t border-slate-100">
+                <div className="space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-100 shadow-sm">
+                  <div className="flex justify-between items-center text-[13px] text-slate-500 font-medium">
                     <span>Subtotal</span>
-                    <span className="tabular-nums">KES {subtotal.toLocaleString()}</span>
+                    <span className="tabular-nums font-bold text-slate-700">KES {subtotal.toLocaleString()}</span>
                   </div>
                   {useLoyalty && loyaltyDiscountKsh > 0 && (
-                    <div className="flex justify-between items-center text-xs text-emerald-600 font-medium">
+                    <div className="flex justify-between items-center text-[13px] text-emerald-600 font-bold">
                       <span>Loyalty Discount</span>
                       <span className="tabular-nums">- KES {loyaltyDiscountKsh.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     </div>
                   )}
-                  <div className="flex justify-between items-center pt-2 border-t border-slate-200/60 font-semibold text-[#1A1C4B]">
-                    <span className="text-xs uppercase tracking-wider">Total Due</span>
-                    <span className="text-base tabular-nums">KES {finalTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                  <div className="flex justify-between items-center pt-3 mt-1 border-t border-slate-200 font-bold text-[#1A1C4B]">
+                    <span className="text-[11px] uppercase tracking-widest text-slate-500">Total Due</span>
+                    <span className="text-lg tabular-nums tracking-tight">KES {finalTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                   </div>
                 </div>
 
                 {orderError && (
-                  <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold p-3 rounded-sm">
+                  <div className="bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold p-3.5 rounded-xl shadow-inner">
                     {orderError}
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Pickup Time</label>
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-2">Pickup Time</label>
                   <input 
                     type="datetime-local" 
                     required 
@@ -429,7 +446,7 @@ export default function NewOnlineOrderPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Pickup Address / Room</label>
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-2">Pickup Address / Room</label>
                   <input 
                     type="text" 
                     required
@@ -443,14 +460,14 @@ export default function NewOnlineOrderPage() {
                 <button 
                   type="submit" 
                   disabled={submitting || cart.length === 0 || isWithinZone === false} 
-                  className="w-full bg-[#f97316] hover:bg-[#ea580c] text-white font-semibold py-3 rounded-sm text-sm transition-colors shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
+                  className="w-full bg-[#f97316] hover:bg-[#ea580c] text-white font-bold py-3.5 rounded-xl text-[13px] uppercase tracking-widest transition-all shadow-md shadow-orange-500/20 hover:shadow-orange-500/30 hover:-translate-y-0.5 flex items-center justify-center gap-2 disabled:opacity-70 disabled:hover:translate-y-0 mt-4"
                 >
                   {submitting && <Icon.Spinner className="w-4 h-4" />}
                   {submitting ? 'Submitting...' : 'Request Pickup'}
                 </button>
                 
                 {isWithinZone === false && (
-                  <p className="text-[10px] text-center text-rose-600 font-semibold mt-2">
+                  <p className="text-[11px] text-center text-rose-600 font-bold mt-3">
                     Orders disabled: Outside delivery radius.
                   </p>
                 )}
@@ -467,41 +484,41 @@ export default function NewOnlineOrderPage() {
 
       {/* Out of Zone Modal */}
       {showOutOfZoneModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in">
-          <div className="bg-white rounded-md max-w-sm w-full p-6 sm:p-8 shadow-lg border border-slate-200 text-center">
-            <div className="w-12 h-12 bg-rose-50 text-rose-600 border border-rose-200 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Icon.AlertTriangle className="w-6 h-6" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-md p-4 animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-3xl max-w-sm w-full p-8 shadow-2xl border border-slate-200 text-center relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-full h-1.5 bg-rose-500"></div>
+            <div className="w-16 h-16 bg-rose-50 text-rose-500 border-4 border-white shadow-sm rounded-full flex items-center justify-center mx-auto mb-5 -mt-2">
+              <Icon.AlertTriangle className="w-7 h-7" />
             </div>
-            <h2 className="text-lg font-semibold text-[#1A1C4B] mb-2">Outside Service Area</h2>
-            <p className="text-xs text-slate-500 mb-6 font-medium leading-relaxed">
+            <h2 className="text-xl font-bold text-[#1A1C4B] mb-2 tracking-tight">Outside Service Area</h2>
+            <p className="text-[13px] text-slate-500 mb-8 font-medium leading-relaxed">
               We currently only offer pickup and delivery services within a <strong>{MAX_RADIUS_KM}km radius</strong> of Kitengela Town. Your current location is outside this zone. You are still welcome to drop off your garments at our store!
             </p>
-            <div className="space-y-2">
-              <button
-                onClick={() => setShowOutOfZoneModal(false)}
-                className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 rounded-sm text-xs uppercase tracking-wider transition-colors"
-              >
-                Okay, Understood
-              </button>
-            </div>
+            <button
+              onClick={() => setShowOutOfZoneModal(false)}
+              className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3.5 rounded-xl text-xs uppercase tracking-widest transition-colors"
+            >
+              Okay, Understood
+            </button>
           </div>
         </div>
       )}
 
       {/* Success Modal */}
       {showSuccessModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in">
-          <div className="bg-white rounded-md max-w-sm w-full p-6 sm:p-8 shadow-lg border border-slate-200 text-center">
-            <div className="w-12 h-12 bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Icon.CheckCircle className="w-6 h-6" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-md p-4 animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-3xl max-w-sm w-full p-8 shadow-2xl border border-slate-200 text-center relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-full h-1.5 bg-emerald-500"></div>
+            <div className="w-16 h-16 bg-emerald-50 text-emerald-500 border-4 border-white shadow-sm rounded-full flex items-center justify-center mx-auto mb-5 -mt-2">
+              <Icon.CheckCircle className="w-7 h-7" />
             </div>
-            <h2 className="text-lg font-semibold text-[#1A1C4B] mb-2">Pickup Requested!</h2>
-            <p className="text-xs text-slate-500 mb-6 font-medium leading-relaxed">
+            <h2 className="text-xl font-bold text-[#1A1C4B] mb-2 tracking-tight">Pickup Requested!</h2>
+            <p className="text-[13px] text-slate-500 mb-8 font-medium leading-relaxed">
               Your order has been placed successfully. Our dispatch team will collect your items from your specified location shortly.
             </p>
             <button
               onClick={() => router.push('/dashboard')}
-              className="w-full bg-[#1A1C4B] hover:bg-[#25286a] text-white font-semibold py-2.5 rounded-sm text-xs uppercase tracking-wider shadow-sm transition-colors"
+              className="w-full bg-[#1A1C4B] hover:bg-[#25286a] text-white font-bold py-3.5 rounded-xl text-xs uppercase tracking-widest shadow-md hover:shadow-lg transition-all hover:-translate-y-0.5"
             >
               Track My Order
             </button>

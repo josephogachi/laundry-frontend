@@ -650,7 +650,8 @@ export default function HomePage() {
                       {service.description || 'Premium care tailored for your garments, optimizing fabric lifespan.'}
                     </p>
                     
-                    <Link href={`/services/${service.id}`} className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-500 bg-orange-50 hover:bg-orange-100 px-5 py-2.5 rounded-lg w-max transition-colors">
+                    {/* UPDATED: Dynamic Route Link to use query parameters */}
+                    <Link href={`/service?id=${service.id}`} className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-500 bg-orange-50 hover:bg-orange-100 px-5 py-2.5 rounded-lg w-max transition-colors">
                       View Details 
                       <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                     </Link>
